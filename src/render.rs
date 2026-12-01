@@ -10,7 +10,13 @@ pub const UI_MIME: &str = "text/html;profile=mcp-app";
 const LICENSE: &str = include_str!("../LICENSE");
 const HTML: &str = include_str!("../web/view.html");
 const CSS: &str = include_str!("../web/view.css");
-const JS: &str = include_str!("../web/view.js");
+const JS: &str = concat!(
+    include_str!("../web/mission.js"),
+    "\n",
+    include_str!("../web/view.js")
+);
+const MISSION_HTML: &str = include_str!("../web/mission.html");
+const MISSION_CSS: &str = include_str!("../web/mission.css");
 
 fn asset_preview(media: &Media) -> Option<String> {
     let source = match media.asset_path.as_deref()? {
@@ -19,6 +25,37 @@ fn asset_preview(media: &Media) -> Option<String> {
         }
         "data/assets/paris-carnavalet-ph83254.jpg" => {
             include_bytes!("../data/assets/paris-carnavalet-ph83254.jpg").as_slice()
+        }
+        "data/assets/s69-39525.jpg" => include_bytes!("../data/assets/s69-39525.jpg").as_slice(),
+        "data/assets/as11-36-5355.jpg" => {
+            include_bytes!("../data/assets/as11-36-5355.jpg").as_slice()
+        }
+        "data/assets/as11-44-6550.jpg" => {
+            include_bytes!("../data/assets/as11-44-6550.jpg").as_slice()
+        }
+        "data/assets/as11-44-6574.jpg" => {
+            include_bytes!("../data/assets/as11-44-6574.jpg").as_slice()
+        }
+        "data/assets/as11-40-5961.jpg" => {
+            include_bytes!("../data/assets/as11-40-5961.jpg").as_slice()
+        }
+        "data/assets/as11-44-6642.jpg" => {
+            include_bytes!("../data/assets/as11-44-6642.jpg").as_slice()
+        }
+        "data/assets/as11-44-6667.jpg" => {
+            include_bytes!("../data/assets/as11-44-6667.jpg").as_slice()
+        }
+        "data/assets/apollo11-usn-splashdown.jpg" => {
+            include_bytes!("../data/assets/apollo11-usn-splashdown.jpg").as_slice()
+        }
+        "data/assets/as11-36-5298.jpg" => {
+            include_bytes!("../data/assets/as11-36-5298.jpg").as_slice()
+        }
+        "data/assets/as11-36-5313.jpg" => {
+            include_bytes!("../data/assets/as11-36-5313.jpg").as_slice()
+        }
+        "data/assets/as11-44-6692.jpg" => {
+            include_bytes!("../data/assets/as11-44-6692.jpg").as_slice()
         }
         _ => return None,
     };
@@ -79,7 +116,8 @@ fn document(script: &str, data: &str) -> String {
 */
 {script}"
     );
-    HTML.replacen("/*__VIEW_CSS__*/", CSS, 1)
+    HTML.replacen("/*__VIEW_CSS__*/", &format!("{CSS}\n{MISSION_CSS}"), 1)
+        .replacen("<!--__MISSION_HTML__-->", MISSION_HTML, 1)
         .replacen("/*__VIEW_JS__*/", &script, 1)
         .replacen("__VIEW_DATA__", data, 1)
 }

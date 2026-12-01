@@ -30,7 +30,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
                 serde_json::from_slice(&fs::read(input)?)?;
             let catalogue = Catalogue::load()?;
             let pack = catalogue
-                .pack(&draft.intent.scope.topic_id)
+                .pack_for_draft(&draft)
                 .ok_or("Unknown checked topic")?;
             fs::write(output, export_draft(&draft, pack)?)?;
             Ok(())

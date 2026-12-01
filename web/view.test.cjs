@@ -5,6 +5,8 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const { changeSelection, dateMatch, overviewState, visibleRecords, sourceURL, previewURL } = require("./view.js");
 
+const { checkpoints, clockString } = require("./mission.js");
+
 const day = (date) => ({ from: "1910-01-" + date, through: "1910-01-" + date, precision: "day" });
 const event = (id, label, date, place_ids, claim_ids) => ({ id, label, date, place_ids, claim_ids });
 const view = {
@@ -98,3 +100,20 @@ test("sources are web URLs and exported previews are local raster data", () => {
 });
 
 module.exports = view;
+
+
+test("mission replay orders selected events by their clock and preserves date or place filters via the standard view", () => {
+  const pack = require("../data/packs/apollo11/v2.json");
+  const selected = [pack.events.at(-1), pack.events[0], pack.events[6]];
+  const mission = {
+    presentation: pack.presentation,
+    initial_state: {},
+    components: [{ type: "timeline@0.1" }],
+    events: selected,
+  };
+  assert.deepEqual(checkpoints(mission).map((event) => event.id), ["launch", "landing", "splashdown"]);
+  assert.equal(clockString(pack.events.at(-1).flight_checkpoint.elapsed_seconds), "195:18:35");
+  assert.deepEqual(checkpoints({ ...mission, initial_state: { date_range: pack.scope } }), []);
+  assert.deepEqual(checkpoints({ ...mission, initial_state: { place_id: "tranquility" } }), []);
+  assert.deepEqual(checkpoints({ ...mission, presentation: undefined }), []);
+});

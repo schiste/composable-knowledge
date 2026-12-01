@@ -114,7 +114,7 @@ impl ServerHandler for KnowledgeServer {
                 .with_mime_type("application/schema+json"),
         ];
         resources.extend(self.catalogue.packs.iter().map(|pack| {
-            Resource::new(pack.uri.clone(), pack.id.clone())
+            Resource::new(pack.uri.clone(), format!("{}-{}", pack.id, pack.version))
                 .with_title(pack.title.clone())
                 .with_mime_type("application/json")
         }));
@@ -207,7 +207,7 @@ impl KnowledgeServer {
             target,
             base,
         } = request;
-        let Some(pack) = self.catalogue.pack(&draft.intent.scope.topic_id) else {
+        let Some(pack) = self.catalogue.pack_for_draft(&draft) else {
             return repair(
                 "UNKNOWN_TOPIC",
                 "/draft/intent/scope/topic_id",

@@ -232,6 +232,55 @@ async fn streamable_http_tools_keep_evidence_through_render_revision_and_export(
         )
         .await;
     let draft = &apollo["structuredContent"]["draft"];
+    assert_eq!(draft["resources"][0]["version"], "v2");
+    let embedded = mcp
+        .tool(
+            "render_creation",
+            json!({"draft": draft, "target": "mcp_app"}),
+        )
+        .await;
+    assert_eq!(
+        embedded["isError"], false,
+        "{}",
+        embedded["structuredContent"]
+    );
+    let view = &embedded["structuredContent"]["view"];
+    assert_eq!(view["presentation"], "apollo11-flight@0.1");
+    let checkpoints = view["events"].as_array().unwrap();
+    assert_eq!(checkpoints.len(), 12);
+    assert_eq!(
+        checkpoints[11]["flight_checkpoint"]["elapsed_seconds"],
+        703_115
+    );
+    assert_eq!(
+        checkpoints[6]["flight_checkpoint"]["transmission"]["evidence"]["source_id"],
+        "nasa-pao"
+    );
+    assert_eq!(view["media"].as_array().unwrap().len(), 12);
+    assert!(
+        view["fallback"]
+            .as_str()
+            .unwrap()
+            .contains("Altitude at burn start")
+    );
+
+    let older = mcp
+        .tool("get_resource", json!({"id":"knowledge://apollo11/core/v1"}))
+        .await;
+    assert_eq!(older["structuredContent"]["pack"]["version"], "v1");
+    let mut previous = draft.clone();
+    previous["resources"] =
+        json!([{"id":"core","uri":"knowledge://apollo11/core/v1","version":"v1"}]);
+    previous["selection"]["event_ids"] = json!(["launch", "landing", "moonwalk", "splashdown"]);
+    previous["selection"]["media_ids"] = json!(["aldrin-photo"]);
+    let legacy = mcp
+        .tool(
+            "validate_creation",
+            json!({"draft":previous,"target":"mcp_app"}),
+        )
+        .await;
+    assert_eq!(legacy["isError"], false, "{}", legacy["structuredContent"]);
+
     let export = mcp
         .tool(
             "render_creation",

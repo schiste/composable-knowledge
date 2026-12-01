@@ -34,6 +34,8 @@ pub struct Pack {
     pub summary: String,
     pub scope: DateRange,
     pub languages: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub presentation: Option<Presentation>,
     pub sources: Vec<Source>,
     pub claims: Vec<Claim>,
     pub events: Vec<Event>,
@@ -41,6 +43,12 @@ pub struct Pack {
     pub media: Vec<Media>,
     #[serde(flatten)]
     pub metadata: BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+pub enum Presentation {
+    #[serde(rename = "apollo11-flight@0.1")]
+    Apollo11Flight,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -81,6 +89,41 @@ pub struct Measurement {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct FlightCheckpoint {
+    pub elapsed_seconds: u32,
+    pub approximate: bool,
+    pub phase: FlightPhase,
+    pub stage: String,
+    pub evidence: Vec<Citation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transmission: Option<Transmission>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FlightPhase {
+    Launch,
+    EarthOrbit,
+    MoonBurn,
+    Outbound,
+    LunarOrbit,
+    LunarDescent,
+    Landing,
+    Moonwalk,
+    LunarAscent,
+    EarthBurn,
+    Reentry,
+    Splashdown,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Transmission {
+    pub speaker: String,
+    pub text: String,
+    pub evidence: Citation,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Event {
     pub id: String,
     pub title: String,
@@ -89,6 +132,8 @@ pub struct Event {
     pub description: Option<String>,
     pub claim_ids: Vec<String>,
     pub place_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flight_checkpoint: Option<FlightCheckpoint>,
     #[serde(flatten)]
     pub metadata: BTreeMap<String, serde_json::Value>,
 }
@@ -579,6 +624,17 @@ pub fn validate(draft: &Draft, pack: &Pack, target: Target) -> Validation {
                     path.clone(),
                     "Choose an event with pinned claims and source locators.",
                 );
+                if let Some(checkpoint) = &event.flight_checkpoint {
+                    check(
+                        sources(&checkpoint.evidence)
+                            && checkpoint.transmission.as_ref().is_none_or(|transmission| {
+                                sources(std::slice::from_ref(&transmission.evidence))
+                            }),
+                        "UNRESOLVED_FLIGHT_EVIDENCE",
+                        path.clone(),
+                        "Choose checkpoints with sourced mission timing and transcripts.",
+                    );
+                }
                 check(
                     event.place_ids.iter().all(|id| places.contains(id)),
                     "MISSING_RELATED_PLACE",
@@ -1071,6 +1127,13 @@ pub fn starter_draft(pack: &Pack, target: Target, goal: &str, language: &str) ->
         narrative: pack
             .claims
             .iter()
+            .filter(|claim| {
+                claim
+                    .metadata
+                    .get("supporting_detail")
+                    .and_then(serde_json::Value::as_bool)
+                    != Some(true)
+            })
             .map(|claim| Block {
                 id: claim.id.clone(),
                 kind: BlockKind::Factual,
@@ -1090,6 +1153,8 @@ pub fn starter_draft(pack: &Pack, target: Target, goal: &str, language: &str) ->
 #[derive(Clone, Debug, Serialize)]
 pub struct View {
     pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub presentation: Option<Presentation>,
     pub scope_note: Option<String>,
     pub language: String,
     pub labels_language: String,
@@ -1130,6 +1195,8 @@ pub struct ViewEvent {
     pub place_ids: Vec<String>,
     pub claim_ids: Vec<String>,
     pub measurements: Vec<Measurement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flight_checkpoint: Option<FlightCheckpoint>,
     #[serde(flatten)]
     pub references: References,
 }
@@ -1251,6 +1318,16 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
         .iter()
         .filter_map(|id| {
             let event = pack.events.iter().find(|event| event.id == *id)?;
+            let evidence = selected_claims(pack, &event.claim_ids)
+                .flat_map(|claim| claim.evidence.iter().cloned())
+                .chain(event.flight_checkpoint.iter().flat_map(|checkpoint| {
+                    checkpoint.evidence.iter().cloned().chain(
+                        checkpoint
+                            .transmission
+                            .iter()
+                            .map(|record| record.evidence.clone()),
+                    )
+                }));
             Some(ViewEvent {
                 id: event.id.clone(),
                 label: event.title.clone(),
@@ -1266,7 +1343,8 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
                 measurements: selected_claims(pack, &event.claim_ids)
                     .filter_map(|claim| claim.measurement.clone())
                     .collect(),
-                references: references(&event.claim_ids),
+                flight_checkpoint: event.flight_checkpoint.clone(),
+                references: References::new(evidence),
             })
         })
         .collect();
@@ -1364,6 +1442,7 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
     });
     let mut view = View {
         title: pack.title.clone(),
+        presentation: pack.presentation,
         scope_note,
         language: draft.intent.language.clone(),
         labels_language: pack
@@ -1530,14 +1609,37 @@ fn fallback(view: &View) -> String {
                 display_date(event.date.as_ref(), french),
                 event.label
             );
-            if focused
-                && !narrative.iter().any(|block| {
-                    block
-                        .block
-                        .claim_ids
-                        .iter()
-                        .any(|id| event.claim_ids.contains(id))
-                })
+            if let Some(checkpoint) = &event.flight_checkpoint {
+                let elapsed = checkpoint.elapsed_seconds;
+                let approximate = if checkpoint.approximate { "≈" } else { "" };
+                let _ = write!(
+                    text,
+                    " · {approximate}{:03}:{:02}:{:02} GET · {}",
+                    elapsed / 3600,
+                    elapsed / 60 % 60,
+                    elapsed % 60,
+                    checkpoint.stage
+                );
+                for measurement in &event.measurements {
+                    let _ = write!(
+                        text,
+                        " · {}: {} {}",
+                        measurement.quantity, measurement.value, measurement.unit
+                    );
+                }
+                if let Some(transmission) = &checkpoint.transmission {
+                    let _ = write!(text, " · {}: “{}”", transmission.speaker, transmission.text);
+                }
+            }
+            if (event.flight_checkpoint.is_some()
+                || focused
+                    && !narrative.iter().any(|block| {
+                        block
+                            .block
+                            .claim_ids
+                            .iter()
+                            .any(|id| event.claim_ids.contains(id))
+                    }))
                 && let Some(description) = &event.description
             {
                 let _ = write!(text, " · {description}");

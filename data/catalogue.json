@@ -900,10 +900,10 @@
     {
       "id": "apollo11",
       "title": "Apollo 11",
-      "version": "v1",
+      "version": "v2",
       "kind": "topic_pack",
-      "uri": "knowledge://apollo11/core/v1",
-      "summary": "Follow the 1969 mission from launch to the first crewed Moon landing, the moonwalk and the Pacific splashdown. Mission dates use Universal Time.",
+      "uri": "knowledge://apollo11/core/v2",
+      "summary": "Follow twelve documented flight checkpoints from Saturn V launch through Eagle’s landing and Columbia’s return. Includes mission clocks, measurements, radio excerpts and archival photographs. Mission dates use Universal Time.",
       "capabilities": [
         "experience.historical_event"
       ],

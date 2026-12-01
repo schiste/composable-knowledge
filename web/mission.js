@@ -1,0 +1,384 @@
+/* SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors */
+/* SPDX-License-Identifier: MIT */
+
+(() => {
+  const phases = {
+    launch: { art: "saturn", burn: true },
+    earth_orbit: { art: "upper" },
+    moon_burn: { art: "upper", burn: true },
+    outbound: { art: "docked" },
+    lunar_orbit: { art: "docked", burn: true },
+    lunar_descent: { art: "eagle", burn: true },
+    landing: { art: "eagle" },
+    moonwalk: { art: "eagle" },
+    lunar_ascent: { art: "ascent", burn: true },
+    earth_burn: { art: "csm", burn: true },
+    reentry: { art: "capsule", burn: true },
+    splashdown: { art: "parachute" },
+  };
+  const phaseOrder = Object.keys(phases);
+  const svgNS = "http://www.w3.org/2000/svg";
+  const checkpointDuration = 4800;
+  const flightStart = 0.57;
+  const clockString = (seconds) => [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map((part, index) => String(part).padStart(index === 0 ? 3 : 2, "0")).join(":");
+
+  function checkpoints(view) {
+    if (view.presentation !== "apollo11-flight@0.1") return [];
+    if (!view.components.some((component) => component.type === "timeline@0.1")) return [];
+    if (view.initial_state.place_id || view.initial_state.date_range) return [];
+    if (!view.events.every((event) => Object.hasOwn(phases, event.flight_checkpoint?.phase))) return [];
+    return [...view.events].sort((a, b) => a.flight_checkpoint.elapsed_seconds - b.flight_checkpoint.elapsed_seconds);
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { checkpoints, clockString };
+  }
+  if (typeof document === "undefined") return;
+
+  const textElement = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+
+  function seedStars(container) {
+    // Stable positions make exported and embedded versions of the flight chart equivalent.
+    let state = 19690716;
+    const random = () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+    for (let index = 0; index < 146; index += 1) {
+      const star = document.createElementNS(svgNS, "circle");
+      star.setAttribute("cx", (random() * 960).toFixed(1));
+      star.setAttribute("cy", (random() * 350).toFixed(1));
+      star.setAttribute("r", index % 17 === 0 ? "1.35" : "0.6");
+      star.setAttribute("opacity", (0.18 + random() * 0.62).toFixed(2));
+      container.append(star);
+    }
+  }
+
+  function mount(root, view, services) {
+    const events = checkpoints(view);
+    if (events.length < 2) return null;
+    const template = document.getElementById("mission-template");
+    root.replaceChildren(template.content.cloneNode(true));
+    root.hidden = false;
+
+    const query = (selector) => root.querySelector(selector);
+    const queryAll = (selector) => [...root.querySelectorAll(selector)];
+    const scene = query(".mission-scene");
+    const pointer = query(".mission-pointer");
+    const range = query("#mission-range");
+    const milestoneList = query(".mission-milestones");
+    const live = query(".mission-live");
+    const prev = query(".mission-prev");
+    const next = query(".mission-next");
+    const play = query(".mission-play");
+    const reset = query(".mission-reset");
+    const citation = query(".mission-citation");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const lang = view.labels_language;
+    const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
+    const date = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const paths = new Map(queryAll("[data-arrival]").map((path) => [path.dataset.arrival, path]));
+    const rawPositions = new Map([["launch", { x: 134, y: 165 }]]);
+    for (const [phase, path] of paths) rawPositions.set(phase, path.getPointAtLength(path.getTotalLength()));
+    let selected = Math.max(0, events.findIndex((event) => event.id === view.initial_state.event_id));
+    const initial = selected;
+    let playing = false;
+    let progress = 0;
+    let frame = 0;
+    let lastFrame;
+    let lastArt;
+
+    seedStars(query(".mission-stars"));
+    const moonPhoto = view.media.find((item) => item.id === "moon-return-photo");
+    const moonTexture = moonPhoto && services.preview(moonPhoto);
+    if (moonTexture) {
+      query(".mission-moon-texture").setAttribute("href", moonTexture);
+      const credit = query(".mission-texture-credit");
+      credit.hidden = false;
+      credit.addEventListener("click", () => {
+        pause();
+        services.inspect(moonPhoto, credit);
+      });
+    }
+
+    function setText(selector, text) {
+      query(selector).textContent = text;
+    }
+
+    function recordButton(label, record, className = "mission-citation") {
+      const button = textElement("button", label, className);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        pause();
+        services.inspect(record, button);
+      });
+      return button;
+    }
+
+    const milestones = events.map((event, index) => {
+      const item = textElement("li");
+      const node = textElement("button", "", "mission-milestone");
+      node.type = "button";
+      node.append(
+        textElement("span", String(index + 1).padStart(2, "0"), "mission-milestone-number"),
+        textElement("span", event.label, "mission-milestone-label"),
+      );
+      node.addEventListener("click", () => seek(index));
+      item.append(node);
+      milestoneList.append(item);
+      return node;
+    });
+    const points = events.map((event, index) => {
+      const position = rawPositions.get(event.flight_checkpoint.phase);
+      const marker = document.createElementNS(svgNS, "g");
+      marker.setAttribute("transform", `translate(${position.x} ${position.y})`);
+      const node = document.createElementNS(svgNS, "circle");
+      node.setAttribute("r", index === 0 ? "4" : "3.4");
+      const hitArea = document.createElementNS(svgNS, "circle");
+      hitArea.setAttribute("class", "mission-hit-area");
+      hitArea.setAttribute("r", "10");
+      const label = document.createElementNS(svgNS, "title");
+      label.textContent = event.label;
+      marker.append(node, hitArea, label);
+      // Each graphical stop has a full-size, keyboard-operable timeline button.
+      marker.addEventListener("click", () => seek(index));
+      query(".mission-nodes").append(marker);
+      return node;
+    });
+    range.max = String(events.length - 1);
+
+    const narrative = query(".mission-narrative");
+    for (const block of view.narrative) {
+      const account = textElement("div", "", "mission-account-block");
+      const prose = textElement("p", block.text);
+      prose.lang = view.language;
+      account.append(prose);
+      if (block.source_ids?.length) account.append(recordButton("Sources", block));
+      narrative.append(account);
+    }
+    const sourceList = query(".mission-source-index ul");
+    for (const source of view.sources) {
+      const item = textElement("li");
+      item.append(recordButton(source.title, { source_ids: [source.id] }));
+      sourceList.append(item);
+    }
+
+    function renderArchive(event) {
+      const photos = query(".mission-photos");
+      const radio = query(".mission-radio");
+      const archive = query(".mission-archive");
+      photos.replaceChildren();
+      radio.replaceChildren();
+      const available = view.media.filter((item) => item.event_ids.includes(event.id));
+      const transmission = event.flight_checkpoint.transmission;
+      archive.classList.toggle("mission-with-photo", !!available.length);
+      archive.classList.toggle("mission-with-radio", !!transmission);
+      photos.hidden = !available.length;
+      radio.hidden = !transmission;
+      if (!available.length && !transmission) {
+        photos.hidden = false;
+        photos.append(textElement("p", "No photograph or radio excerpt is linked to this checkpoint.", "mission-empty"));
+      }
+      for (const item of available) {
+        const figure = textElement("figure");
+        const preview = services.preview(item);
+        if (preview) {
+          const photo = textElement("img");
+          photo.alt = item.alt || item.caption;
+          photo.src = preview;
+          photo.decoding = "async";
+          photo.addEventListener("error", () => photo.replaceWith(textElement("p", "Photograph preview unavailable.", "mission-empty")));
+          figure.append(photo);
+        } else {
+          figure.append(textElement("p", "Photograph preview unavailable. Open its catalogue record for details.", "mission-empty"));
+        }
+        const caption = textElement("figcaption");
+        const details = textElement("div");
+        details.append(textElement("p", item.caption, "mission-photo-title"));
+        const recorded = services.dateLabel(item.date);
+        const credit = [item.credit, recorded && `${recorded} UTC`].filter(Boolean).join(" · ");
+        if (credit) details.append(textElement("p", credit, "mission-credit"));
+        caption.append(details, recordButton("Photo record", item));
+        figure.append(caption);
+        photos.append(figure);
+      }
+      if (transmission) {
+        const quote = textElement("blockquote");
+        quote.append(textElement("p", `“${transmission.text}”`));
+        radio.append(
+          textElement("p", "Air-to-ground excerpt", "mission-label"),
+          quote,
+          textElement("p", transmission.speaker, "mission-credit"),
+          recordButton("Transcript", { evidence: [transmission.evidence] }),
+        );
+      }
+    }
+
+    function positionVehicle() {
+      const phase = events[selected].flight_checkpoint.phase;
+      const upcoming = events[selected + 1]?.flight_checkpoint.phase;
+      const amount = playing && !reducedMotion.matches
+        ? Math.max(0, (progress - flightStart) / (1 - flightStart))
+        : 0;
+      let position = rawPositions.get(phase);
+      if (upcoming && amount > 0) {
+        const segment = paths.get(upcoming);
+        if (phaseOrder.indexOf(upcoming) === phaseOrder.indexOf(phase) + 1) {
+          position = segment.getPointAtLength(segment.getTotalLength() * amount);
+        } else {
+          const end = rawPositions.get(upcoming);
+          position = { x: position.x + (end.x - position.x) * amount, y: position.y + (end.y - position.y) * amount };
+        }
+      }
+      if (!playing && progress > flightStart && !reducedMotion.matches && upcoming) {
+        // A paused view keeps the last painted frame until a seek or resume.
+        return;
+      }
+      pointer.setAttribute("transform", `translate(${position.x.toFixed(2)} ${position.y.toFixed(2)})`);
+      let art = phases[phase].art;
+      const staging = phase === "launch" && upcoming === "earth_orbit" && amount > .08;
+      if (staging && amount > .8) art = "upper";
+      scene.classList.toggle("mission-staging-one", staging);
+      scene.classList.toggle("mission-staging-two", staging && amount > .52);
+      if (lastArt !== art) {
+        scene.dataset.art = art;
+        lastArt = art;
+      }
+    }
+
+    function renderCheckpoint(announce = true) {
+      const current = events[selected];
+      const data = current.flight_checkpoint;
+      const timestamp = `${data.approximate ? "≈" : ""}${clockString(data.elapsed_seconds)}`;
+      setText(".mission-step", `Checkpoint ${String(selected + 1).padStart(2, "0")} / ${String(events.length).padStart(2, "0")}`);
+      const eventDate = query(".mission-date");
+      eventDate.dateTime = current.date?.from || "";
+      eventDate.textContent = current.date ? `${date.format(new Date(`${current.date.from}T00:00:00Z`))} UTC` : "";
+      setText("#mission-phase-title", current.label);
+      setText(".mission-clock strong", timestamp);
+      setText(".mission-vehicle strong", data.stage);
+      const adapted = view.narrative.find((block) => block.lineage === "adapted_from_claims"
+        && block.claim_ids?.some((id) => current.claim_ids.includes(id)));
+      const description = query(".mission-description");
+      description.textContent = adapted?.text || current.description || "";
+      description.lang = adapted ? view.language : lang;
+      scene.dataset.burn = String(!!phases[data.phase].burn);
+      scene.dataset.phase = data.phase;
+      const telemetry = query(".mission-telemetry");
+      telemetry.replaceChildren(...current.measurements.map((entry) => {
+        const measure = textElement("div");
+        measure.append(
+          textElement("dt", entry.quantity),
+          textElement("dd", `${number.format(entry.value)} ${entry.unit}`),
+        );
+        return measure;
+      }));
+      range.value = String(selected);
+      range.style.setProperty("--mission-progress", `${selected * 100 / (events.length - 1)}%`);
+      range.setAttribute("aria-valuetext", `${current.label}, checkpoint ${selected + 1} of ${events.length}`);
+      prev.setAttribute("aria-disabled", String(selected === 0));
+      next.setAttribute("aria-disabled", String(selected === events.length - 1));
+      const selectedPhase = phaseOrder.indexOf(data.phase);
+      for (const [phase, path] of paths) {
+        const reached = phaseOrder.indexOf(phase);
+        path.classList.toggle("mission-reached", reached <= selectedPhase);
+        path.classList.toggle("mission-leg", reached === selectedPhase);
+      }
+      milestones.forEach((milestone, index) => {
+        milestone.setAttribute("aria-current", index === selected ? "step" : "false");
+        points[index].classList.toggle("mission-point-active", index === selected);
+      });
+      const selectedButton = milestones[selected];
+      const clip = milestoneList.getBoundingClientRect();
+      const item = selectedButton.getBoundingClientRect();
+      if (item.left < clip.left) milestoneList.scrollLeft -= clip.left - item.left;
+      if (item.right > clip.right) milestoneList.scrollLeft += item.right - clip.right;
+      if (announce) live.textContent = `${current.label}. Ground elapsed time ${timestamp}. ${data.stage}.`;
+      renderArchive(current);
+      positionVehicle();
+    }
+
+    function showPlaying() {
+      scene.dataset.playing = String(playing);
+      setText(".mission-play-icon", playing ? "Ⅱ" : "▶");
+      setText(".mission-play-label", playing ? "Pause" : "Play journey");
+    }
+
+    function pause() {
+      playing = false;
+      cancelAnimationFrame(frame);
+      lastFrame = undefined;
+      showPlaying();
+    }
+
+    function seek(index) {
+      if (index < 0 || index >= events.length) return;
+      pause();
+      selected = index;
+      progress = 0;
+      renderCheckpoint();
+    }
+
+    function tick(now) {
+      if (!playing) return;
+      if (lastFrame !== undefined) progress += (now - lastFrame) / checkpointDuration;
+      lastFrame = now;
+      if (progress >= 1) {
+        progress = 0;
+        selected += 1;
+        renderCheckpoint();
+        if (selected === events.length - 1) {
+          pause();
+          return;
+        }
+      }
+      positionVehicle();
+      frame = requestAnimationFrame(tick);
+    }
+
+    play.addEventListener("click", () => {
+      if (playing) {
+        pause();
+        return;
+      }
+      if (selected === events.length - 1) seek(0);
+      playing = true;
+      showPlaying();
+      frame = requestAnimationFrame(tick);
+    });
+    prev.addEventListener("click", () => seek(selected - 1));
+    next.addEventListener("click", () => seek(selected + 1));
+    reset.addEventListener("click", () => seek(initial));
+    range.addEventListener("input", () => seek(Number(range.value)));
+    citation.addEventListener("click", () => {
+      pause();
+      const event = events[selected];
+      const adaptedBlocks = view.narrative.filter((block) => block.lineage === "adapted_from_claims"
+        && block.claim_ids?.some((id) => event.claim_ids.includes(id)));
+      services.inspect({
+        evidence: [...event.evidence, ...adaptedBlocks.flatMap((block) => block.evidence || [])],
+      }, citation);
+    });
+    query(".mission-archive").addEventListener("focusin", () => { if (playing) pause(); });
+    for (const link of queryAll('a[href^="#mission-"]')) {
+      link.addEventListener("click", () => { if (playing) pause(); });
+    }
+    const pauseOnHide = () => { if (document.hidden && playing) pause(); };
+    document.addEventListener("visibilitychange", pauseOnHide);
+    renderCheckpoint(false);
+    return () => {
+      pause();
+      document.removeEventListener("visibilitychange", pauseOnHide);
+      root.replaceChildren();
+      root.hidden = true;
+    };
+  }
+
+  globalThis.ckMission = { mount };
+})();

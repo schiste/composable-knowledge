@@ -91,6 +91,7 @@
   let labelsLanguage;
   let narrativeLanguage;
   let sendLink;
+  let unmountMission;
   const dialog = byId("source-dialog");
   const dateFilter = byId("date-filter");
   const from = dateFilter.elements.namedItem("from");
@@ -150,23 +151,25 @@
     }
   }
 
-  function openSource(reference, trigger) {
+  function openSource(reference, trigger, asset) {
     const source = sourceById.get(reference.source_id);
     if (!source) return;
-    opener = trigger;
+    if (!dialog.open || !dialog.contains(trigger)) opener = trigger;
     const title = byId("source-title");
     title.textContent = source.title;
     title.lang = labelsLanguage;
     const details = byId("source-details");
     details.replaceChildren();
     if (reference.locator) details.append(el("p", reference.locator));
-    if (source.credit) details.append(el("p", source.credit));
+    const credit = asset?.credit || source.credit;
+    if (credit) details.append(el("p", credit));
     if (source.version) details.append(el("p", "Record version " + source.version, "detail"));
     if (source.retrieved_on) details.append(el("p", "Retrieved " + source.retrieved_on, "detail"));
-    addRights(details, source);
+    addRights(details, asset || source);
     const link = externalLink(source.url, "Open original record");
     if (link) details.append(link);
     if (!dialog.open) dialog.showModal();
+    else dialog.querySelector(".dialog-close button").focus();
   }
 
   dialog.addEventListener("close", () => {
@@ -190,6 +193,30 @@
     if (reference.locator) node.setAttribute("aria-label", source.title + ", " + reference.locator);
     node.addEventListener("click", () => openSource(reference, node));
     return node;
+  }
+
+  function inspectEvidence(record, trigger) {
+    const cited = references(record);
+    if (cited.length === 1) {
+      openSource(cited[0], trigger, record.rights_status ? record : undefined);
+      return;
+    }
+    opener = trigger;
+    byId("source-title").textContent = "Checkpoint sources";
+    const details = byId("source-details");
+    details.replaceChildren();
+    const list = el("ul", "", "source-list");
+    const unique = new Map(cited.map((reference) => [JSON.stringify(reference), reference]));
+    for (const reference of unique.values()) {
+      const button = sourceButton(reference);
+      if (!button) continue;
+      const item = el("li");
+      item.append(button);
+      if (reference.locator) item.append(el("p", reference.locator, "detail"));
+      list.append(item);
+    }
+    if (list.childElementCount) details.append(list);
+    if (!dialog.open) dialog.showModal();
   }
 
   function addEvidence(container, record) {
@@ -298,16 +325,20 @@
     }
   }
 
+  function mediaPreview(item) {
+    const bundled = globalThis.ckBundledPreviews?.[item.id];
+    return components.get("media@0.1")?.mode === "preview"
+      ? previewURL(item.preview_url ?? bundled)
+      : null;
+  }
+
   function renderMedia(media) {
     const list = byId("media-list");
     list.replaceChildren();
     if (!media.length) list.append(el("p", "No media in this selection.", "detail"));
     for (const item of media) {
       const figure = el("figure");
-      const bundled = globalThis.ckBundledPreviews?.[item.id];
-      const preview = components.get("media@0.1")?.mode === "preview"
-        ? previewURL(item.preview_url ?? bundled)
-        : null;
+      const preview = mediaPreview(item);
       if (preview) {
         const image = el("img");
         image.alt = item.alt || item.caption;
@@ -408,8 +439,15 @@
     render();
   }
 
+  function clearMission() {
+    unmountMission?.();
+    unmountMission = undefined;
+    document.documentElement.classList.remove("ck-mission");
+  }
+
   function setView(data) {
     if (dialog.open) dialog.close();
+    clearMission();
     view = data;
     state = { ...overviewState(), ...view.initial_state };
     sourceById = new Map(view.sources.map((source) => [source.id, source]));
@@ -418,6 +456,17 @@
     narrativeLanguage = languageTag(view.language);
     formatDate = new Intl.DateTimeFormat(labelsLanguage, { dateStyle: "long", timeZone: "UTC" });
     document.title = view.title;
+    unmountMission = globalThis.ckMission?.mount(byId("mission-experience"), view, {
+      inspect: inspectEvidence,
+      preview: mediaPreview,
+      dateLabel: (date) => date ? dateLabel(date, null) : null,
+    });
+    if (unmountMission) {
+      document.documentElement.classList.add("ck-mission");
+      byId("app-status").hidden = true;
+      byId("experience").hidden = true;
+      return;
+    }
     byId("title").lang = labelsLanguage;
     byId("title").textContent = view.title;
     byId("scope").textContent = view.scope_note || "";
@@ -452,6 +501,7 @@
   });
 
   function fallback(text) {
+    clearMission();
     byId("experience").hidden = true;
     const status = byId("app-status");
     status.textContent = text || "Use the text result in the conversation to read the collection.";

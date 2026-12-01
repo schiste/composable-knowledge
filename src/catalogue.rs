@@ -53,6 +53,7 @@ impl Catalogue {
     pub fn load() -> Result<Self, serde_json::Error> {
         let packs = [
             include_str!("../data/packs/paris1910/v1.json"),
+            include_str!("../data/packs/apollo11/v2.json"),
             include_str!("../data/packs/apollo11/v1.json"),
         ]
         .into_iter()
@@ -101,6 +102,16 @@ impl Catalogue {
             .find(|pack| pack.id == id || pack.uri == id)
     }
 
+    pub fn pack_for_draft(&self, draft: &crate::package::Draft) -> Option<&Pack> {
+        let topic = &draft.intent.scope.topic_id;
+        draft
+            .resources
+            .first()
+            .and_then(|resource| self.pack(&resource.uri))
+            .filter(|pack| &pack.id == topic)
+            .or_else(|| self.pack(topic))
+    }
+
     pub fn entry(&self, id: &str) -> Option<&Value> {
         values(&self.directory["entries"])
             .iter()
@@ -118,7 +129,7 @@ impl Catalogue {
             return json!({
                 "status":"insufficient_evidence",
                 "message":"No checked topic pack matched this scope. Ask for the intended topic if ambiguous, or answer from separately verified sources.",
-                "available_topics":self.packs.iter().map(|pack| &pack.title).collect::<Vec<_>>(),
+                "available_topics":self.packs.iter().map(|pack| &pack.title).collect::<std::collections::BTreeSet<_>>(),
             });
         };
         let concise = [

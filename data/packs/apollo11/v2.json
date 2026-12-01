@@ -1,0 +1,1988 @@
+{
+  "id": "apollo11",
+  "uri": "knowledge://apollo11/core/v2",
+  "version": "v2",
+  "presentation": "apollo11-flight@0.1",
+  "title": "Apollo 11",
+  "summary": "Follow Apollo 11 from the Saturn V launch through lunar landing, the first moonwalk and return to Earth. Twelve sourced checkpoints link documented measurements and archival records to a schematic flight replay.",
+  "scope": {
+    "from": "1969-07-16",
+    "through": "1969-07-24"
+  },
+  "languages": [
+    "en"
+  ],
+  "aliases": [
+    "Apollo 11",
+    "first Moon landing",
+    "Neil Armstrong",
+    "Buzz Aldrin",
+    "Tranquility Base"
+  ],
+  "identifiers": [
+    {
+      "id": "Q43653",
+      "label": "Apollo 11",
+      "provider_id": "wikidata",
+      "revision": 2570300573,
+      "url": "https://www.wikidata.org/w/index.php?title=Q43653&oldid=2570300573",
+      "use": "topic_identification",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "bounded_item_lookup",
+        "scope": "Item identity and label for topic discovery."
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    }
+  ],
+  "publication": {
+    "status": "curated",
+    "published_on": "2026-12-01",
+    "import_method": "bounded_manual_review"
+  },
+  "sources": [
+    {
+      "id": "nasa-nssdca",
+      "title": "Apollo 11 mission data",
+      "provider_id": "nasa",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo11info.html",
+      "upstream_id": "1969-059A",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_page",
+        "scope": "Mission date and time fields, Sea of Tranquility location and rounded lunar coordinates."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": null,
+        "attribution": null,
+        "note": null
+      },
+      "credit": "NASA / NSSDCA"
+    },
+    {
+      "id": "nasa-sourcebook",
+      "title": "Apollo by the Numbers: Apollo 11",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm",
+      "upstream_id": "NASA SP-2000-4029",
+      "version": "NASA SP-2000-4029",
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_page",
+        "scope": "Apollo 11 mission chronology with both GMT and Eastern daylight times."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": null,
+        "attribution": null,
+        "note": null
+      },
+      "credit": "NASA"
+    },
+    {
+      "id": "nasa-history",
+      "title": "Apollo 11 Mission Overview",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/history/apollo-11-mission-overview/",
+      "upstream_id": "apollo-11-mission-overview",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_page",
+        "scope": "Mission Highlights section for launch, crew, landing and splashdown place."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": null,
+        "attribution": null,
+        "note": null
+      },
+      "credit": "NASA"
+    },
+    {
+      "id": "nasa-as11-40-5903",
+      "title": "Astronaut on the Moon",
+      "provider_id": "nasa",
+      "url": "https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_40_5903.html",
+      "upstream_id": "AS11-40-5903",
+      "version": "2015-09-24",
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_photo_record_and_asset",
+        "scope": "Photo ID, photographer, subject and Universal Time date. The caption and mission record support the landing area; photo coordinate metadata was excluded."
+      },
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "Neil Armstrong / NASA",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "credit": "Neil Armstrong / NASA"
+    },
+    {
+      "id": "nasa-timeline",
+      "title": "Apollo 11 Timeline",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm",
+      "credit": "NASA",
+      "version": "NASA SP-4029",
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    },
+    {
+      "id": "nasa-science-report",
+      "title": "Apollo 11 Preliminary Science Report",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/as11psr.pdf#page=15",
+      "credit": "NASA",
+      "version": "NASA SP-214",
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    },
+    {
+      "id": "nasa-pao",
+      "title": "Apollo 11 Mission Report for Public Affairs",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/A11_PAOMissionReport.html",
+      "credit": "NASA",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    },
+    {
+      "id": "nasa-first-step-journal",
+      "title": "One Small Step · Lunar Surface Journal",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.step.html",
+      "credit": "NASA / Eric M. Jones",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    },
+    {
+      "id": "nasa-photo-gallery",
+      "title": "Apollo 11 Image Gallery",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/apollo.html",
+      "credit": "NASA History Office / NASA JSC Media Services Center",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    },
+    {
+      "id": "nasa-earth-photo",
+      "title": "Astronaut Photo AS11-36-5355",
+      "provider_id": "nasa",
+      "url": "https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?frame=5355&mission=AS11&roll=36",
+      "credit": "NASA Johnson Space Center",
+      "version": "AS11-36-5355",
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    },
+    {
+      "id": "nasa-recovery",
+      "title": "The Recovery of Apollo 11",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/history/50-years-ago-hornet-3-the-recovery-of-apollo-11/",
+      "credit": "NASA / U.S. Navy",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    },
+    {
+      "id": "nasa-anniversary-photos",
+      "title": "Apollo 11 at 55: mission photographs",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/history/55-years-ago-apollo-11s-one-small-step-one-giant-leap/",
+      "credit": "NASA",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    },
+    {
+      "id": "nasa-as11-44-6642",
+      "title": "Apollo 11 ascent stage in lunar orbit",
+      "provider_id": "nasa",
+      "url": "https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_44_6642.html",
+      "credit": "Michael Collins / NASA",
+      "version": "AS11-44-6642",
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    },
+    {
+      "id": "nasa-saturn-v",
+      "title": "What Was the Saturn V?",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/learning-resources/for-kids-and-students/what-was-the-saturn-v/",
+      "credit": "NASA",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Specified evidence locators."
+      }
+    }
+  ],
+  "claims": [
+    {
+      "id": "mission-launched",
+      "title": "Apollo 11 launched",
+      "statement": "Apollo 11 launched on 16 July 1969 with Neil Armstrong, Michael Collins and Buzz Aldrin aboard.",
+      "evidence": [
+        {
+          "source_id": "nasa-nssdca",
+          "locator": "Launched and crew fields"
+        },
+        {
+          "source_id": "nasa-history",
+          "locator": "Mission Highlights, first paragraph"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "lunar-landing",
+      "title": "Eagle landed",
+      "statement": "The lunar module Eagle landed in the Sea of Tranquility on 20 July 1969 (UT).",
+      "evidence": [
+        {
+          "source_id": "nasa-nssdca",
+          "locator": "Landed on Moon and Landing Site fields"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "first-step",
+      "title": "First steps on the Moon",
+      "statement": "Neil Armstrong first stepped onto the lunar surface on 21 July 1969 at 02:56 GMT, still 20 July in the eastern United States.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Surface operations, first contact with lunar surface"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "pacific-splashdown",
+      "title": "Pacific splashdown",
+      "statement": "Apollo 11 returned to Earth and splashed down in the Pacific Ocean on 24 July 1969.",
+      "evidence": [
+        {
+          "source_id": "nasa-nssdca",
+          "locator": "Returned to Earth field"
+        },
+        {
+          "source_id": "nasa-history",
+          "locator": "Mission Highlights, re-entry and splashdown paragraph"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "launch-pad",
+      "statement": "From Pad 39A, the first stage of Saturn V lifted the three astronauts off the Florida coast. The first two stages were discarded before the third placed Apollo 11 in orbit.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Ascent Phase"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "launch-height",
+      "statement": "The Saturn V launch vehicle stood 363 feet tall.",
+      "evidence": [
+        {
+          "source_id": "nasa-saturn-v",
+          "locator": "How Big Was the Saturn V?"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Rocket height",
+        "value": 363,
+        "unit": "ft"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "earth-orbit-parking",
+      "statement": "The third stage carried Apollo 11 into a low parking orbit. The crew checked spacecraft systems before the burn toward the Moon.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Ascent Phase and end of Earth Orbit Phase"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "earth-orbit-perigee",
+      "statement": "The initial Earth orbit had a perigee of 98.9 nautical miles.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Ascent Phase, parking orbit conditions"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Orbit low point",
+        "value": 98.9,
+        "unit": "nmi"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "earth-orbit-apogee",
+      "statement": "The initial Earth orbit had an apogee of 100.4 nautical miles.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Ascent Phase, parking orbit conditions"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Orbit high point",
+        "value": 100.4,
+        "unit": "nmi"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "moon-burn-duration",
+      "statement": "The third stage ignited a second time and burned for 346.83 seconds to put Apollo 11 on its path to the Moon. Columbia later turned around, docked with Eagle and pulled it free of the spent stage.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Earth Orbit Phase and Translunar Phase"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Engine burn",
+        "value": 346.83,
+        "unit": "s"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "moon-burn-speed",
+      "statement": "At translunar injection, NASA recorded an inertial velocity of 35,545.6 feet per second.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Earth Orbit Phase, translunar injection conditions"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Speed after burn",
+        "value": 35545.6,
+        "unit": "ft/s"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "outbound-range",
+      "statement": "With Eagle docked to Columbia, the crew coasted toward the Moon. At about 25 hours into the flight, they photographed Earth from more than 100,000 nautical miles away.",
+      "evidence": [
+        {
+          "source_id": "nasa-science-report",
+          "locator": "Figure 1-6 and preceding mission account"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Lower bound of distance from Earth",
+        "value": 100000,
+        "unit": "nmi"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "lunar-orbit-brake",
+      "statement": "Behind the Moon, Columbia fired its main engine against the direction of travel so lunar gravity could capture the spacecraft into orbit.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Translunar Phase and Lunar Orbit/Lunar Surface Phase"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "lunar-orbit-altitude",
+      "statement": "The lunar orbit insertion burn began 86.7 nautical miles above the Moon.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Translunar Phase, lunar orbit insertion"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Altitude at burn start",
+        "value": 86.7,
+        "unit": "nmi"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "eagle-descent-undock",
+      "statement": "Armstrong and Aldrin undocked Eagle while Collins remained in lunar orbit in Columbia. Eagle later fired its engine to begin the descent.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, undocking and descent orbit insertion"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "eagle-descent-altitude",
+      "statement": "Eagle undocked from Columbia 62.9 nautical miles above the Moon.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, undocking"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Altitude at undocking",
+        "value": 62.9,
+        "unit": "nmi"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "landing-descent",
+      "statement": "Armstrong took manual control during the final descent and set Eagle down in the Sea of Tranquility.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, powered descent and touchdown"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "landing-altitude",
+      "statement": "Eagle was on the lunar surface.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, lunar landing"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Height at touchdown",
+        "value": 0,
+        "unit": "m"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "moonwalk-samples",
+      "statement": "Armstrong and Aldrin explored the site, gathered samples and set up experiments while Collins stayed in lunar orbit.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, surface activity and sample return"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "moonwalk-walked",
+      "statement": "The two astronauts covered approximately 3,300 feet during the excursion.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, total distance traveled on the surface"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Approximate distance covered on foot",
+        "value": 3300,
+        "unit": "ft"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "moonwalk-sample-mass",
+      "statement": "The crew collected 21.55 kilograms of lunar samples on the surface.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, total samples"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Samples collected",
+        "value": 21.55,
+        "unit": "kg"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "lunar-liftoff-rendezvous",
+      "statement": "Eagle’s upper half lifted off, leaving the descent stage on the Moon. Armstrong and Aldrin rejoined Collins in lunar orbit and carried the samples into Columbia.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, ascent, docking and crew transfer"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "lunar-liftoff-altitude",
+      "statement": "The initial orbit of the ascent stage had a low point 9.4 nautical miles above the Moon.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, initial ascent orbit"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Altitude at orbit low point after ascent",
+        "value": 9.4,
+        "unit": "nmi"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "earth-burn-burn",
+      "statement": "With all three astronauts aboard and Eagle’s ascent stage released, Columbia fired its main engine to leave lunar orbit for Earth.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, ascent-stage release and transearth injection"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "earth-burn-altitude",
+      "statement": "The maneuver to return to Earth began 52.4 nautical miles above the Moon.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Lunar Orbit/Lunar Surface Phase, transearth injection"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Altitude at burn start",
+        "value": 52.4,
+        "unit": "nmi"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "reentry-heat-shield",
+      "statement": "The service module separated before entry. The command module returned heat-shield first, slowing in the atmosphere before deploying its parachutes.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Transearth Phase and the NASA recovery account"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "reentry-altitude",
+      "statement": "NASA recorded the entry interface at an altitude of 400,000 feet.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Transearth Phase, entry conditions"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Entry interface altitude",
+        "value": 400000,
+        "unit": "ft"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "reentry-velocity",
+      "statement": "The capsule entered at 36,194.4 feet per second.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Transearth Phase, entry conditions"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Entry speed",
+        "value": 36194.4,
+        "unit": "ft/s"
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "splashdown-recovery",
+      "statement": "Three main parachutes lowered Columbia to the Pacific. The USS Hornet and its helicopters recovered the crew.",
+      "evidence": [
+        {
+          "source_id": "nasa-recovery",
+          "locator": "Recovery in the Pacific"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "splashdown-range",
+      "statement": "Columbia splashed down 13 nautical miles from USS Hornet.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Transearth Phase, distance from recovery ship"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim and measurement role."
+      },
+      "measurement": {
+        "quantity": "Distance from USS Hornet",
+        "value": 13,
+        "unit": "nmi"
+      },
+      "supporting_detail": true
+    }
+  ],
+  "events": [
+    {
+      "id": "launch",
+      "title": "Liftoff",
+      "date": {
+        "from": "1969-07-16",
+        "through": "1969-07-16",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "mission-launched",
+        "launch-pad",
+        "launch-height"
+      ],
+      "place_ids": [
+        "kennedy"
+      ],
+      "flight_checkpoint": {
+        "elapsed_seconds": 0,
+        "approximate": false,
+        "phase": "launch",
+        "stage": "Saturn V",
+        "evidence": [
+          {
+            "source_id": "nasa-timeline",
+            "locator": "Range zero / liftoff on 16 July 1969"
+          }
+        ]
+      },
+      "description": "From Pad 39A, the first stage of Saturn V lifted the three astronauts off the Florida coast. The first two stages were discarded before the third placed Apollo 11 in orbit."
+    },
+    {
+      "id": "earth-orbit",
+      "claim_ids": [
+        "earth-orbit-parking",
+        "earth-orbit-perigee",
+        "earth-orbit-apogee"
+      ],
+      "place_ids": [],
+      "title": "Earth orbit",
+      "date": {
+        "from": "1969-07-16",
+        "through": "1969-07-16",
+        "precision": "day"
+      },
+      "flight_checkpoint": {
+        "elapsed_seconds": 709,
+        "approximate": false,
+        "phase": "earth_orbit",
+        "stage": "S-IVB third stage",
+        "evidence": [
+          {
+            "source_id": "nasa-timeline",
+            "locator": "Earth orbit insertion, 000:11:49.33"
+          }
+        ]
+      },
+      "description": "The third stage carried Apollo 11 into a low parking orbit. The crew checked spacecraft systems before the burn toward the Moon."
+    },
+    {
+      "id": "moon-burn",
+      "claim_ids": [
+        "moon-burn-duration",
+        "moon-burn-speed"
+      ],
+      "place_ids": [],
+      "title": "Burn for the Moon",
+      "date": {
+        "from": "1969-07-16",
+        "through": "1969-07-16",
+        "precision": "day"
+      },
+      "flight_checkpoint": {
+        "elapsed_seconds": 9856,
+        "approximate": false,
+        "phase": "moon_burn",
+        "stage": "S-IVB third stage",
+        "evidence": [
+          {
+            "source_id": "nasa-timeline",
+            "locator": "S-IVB second burn ignition, 002:44:16.2"
+          }
+        ]
+      },
+      "description": "The third stage ignited a second time and burned for 346.83 seconds to put Apollo 11 on its path to the Moon. Columbia later turned around, docked with Eagle and pulled it free of the spent stage."
+    },
+    {
+      "id": "outbound",
+      "claim_ids": [
+        "outbound-range"
+      ],
+      "place_ids": [],
+      "title": "Outbound coast",
+      "date": {
+        "from": "1969-07-17",
+        "through": "1969-07-17",
+        "precision": "day"
+      },
+      "flight_checkpoint": {
+        "elapsed_seconds": 90000,
+        "approximate": true,
+        "phase": "outbound",
+        "stage": "Columbia + Eagle",
+        "evidence": [
+          {
+            "source_id": "nasa-science-report",
+            "locator": "Figure 1-6, approximately 25 hours after liftoff"
+          }
+        ]
+      },
+      "description": "With Eagle docked to Columbia, the crew coasted toward the Moon. At about 25 hours into the flight, they photographed Earth from more than 100,000 nautical miles away."
+    },
+    {
+      "id": "lunar-orbit",
+      "claim_ids": [
+        "lunar-orbit-brake",
+        "lunar-orbit-altitude"
+      ],
+      "place_ids": [],
+      "title": "Lunar orbit",
+      "date": {
+        "from": "1969-07-19",
+        "through": "1969-07-19",
+        "precision": "day"
+      },
+      "flight_checkpoint": {
+        "elapsed_seconds": 272990,
+        "approximate": false,
+        "phase": "lunar_orbit",
+        "stage": "Columbia + Eagle",
+        "evidence": [
+          {
+            "source_id": "nasa-timeline",
+            "locator": "Lunar orbit insertion ignition, 075:49:50.37"
+          }
+        ]
+      },
+      "description": "Behind the Moon, Columbia fired its main engine against the direction of travel so lunar gravity could capture the spacecraft into orbit."
+    },
+    {
+      "id": "eagle-descent",
+      "claim_ids": [
+        "eagle-descent-undock",
+        "eagle-descent-altitude"
+      ],
+      "place_ids": [],
+      "title": "Eagle separates",
+      "date": {
+        "from": "1969-07-20",
+        "through": "1969-07-20",
+        "precision": "day"
+      },
+      "flight_checkpoint": {
+        "elapsed_seconds": 360720,
+        "approximate": false,
+        "phase": "lunar_descent",
+        "stage": "Eagle lunar module",
+        "evidence": [
+          {
+            "source_id": "nasa-timeline",
+            "locator": "CSM/LM undocked at 100:12:00"
+          }
+        ]
+      },
+      "description": "Armstrong and Aldrin undocked Eagle while Collins remained in lunar orbit in Columbia. Eagle later fired its engine to begin the descent."
+    },
+    {
+      "id": "landing",
+      "title": "Touchdown",
+      "date": {
+        "from": "1969-07-20",
+        "through": "1969-07-20",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "lunar-landing",
+        "landing-descent",
+        "landing-altitude"
+      ],
+      "place_ids": [
+        "tranquility"
+      ],
+      "flight_checkpoint": {
+        "elapsed_seconds": 369940,
+        "approximate": false,
+        "phase": "landing",
+        "stage": "Eagle lunar module",
+        "evidence": [
+          {
+            "source_id": "nasa-nssdca",
+            "locator": "Lunar landing, ground elapsed time 102:45:40 (rounded to a second)"
+          }
+        ],
+        "transmission": {
+          "speaker": "Neil Armstrong",
+          "text": "Houston, Tranquility Base here. The Eagle has landed.",
+          "evidence": {
+            "source_id": "nasa-pao",
+            "locator": "Landing account, Armstrong’s report from Tranquility Base"
+          }
+        }
+      },
+      "description": "Armstrong took manual control during the final descent and set Eagle down in the Sea of Tranquility."
+    },
+    {
+      "id": "moonwalk",
+      "title": "First steps",
+      "date": {
+        "from": "1969-07-21",
+        "through": "1969-07-21",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "first-step",
+        "moonwalk-samples",
+        "moonwalk-walked",
+        "moonwalk-sample-mass"
+      ],
+      "place_ids": [
+        "tranquility"
+      ],
+      "flight_checkpoint": {
+        "elapsed_seconds": 393855,
+        "approximate": false,
+        "phase": "moonwalk",
+        "stage": "Tranquility Base",
+        "evidence": [
+          {
+            "source_id": "nasa-timeline",
+            "locator": "First step on lunar surface, 109:24:15, mission timeline value"
+          }
+        ],
+        "transmission": {
+          "speaker": "Neil Armstrong",
+          "text": "That’s one small step for [a] man, one giant leap for mankind.",
+          "evidence": {
+            "source_id": "nasa-first-step-journal",
+            "locator": "First step exchange at approximately 109:24 GET. Brackets preserve the edited transcript’s uncertainty."
+          }
+        }
+      },
+      "description": "Armstrong and Aldrin explored the site, gathered samples and set up experiments while Collins stayed in lunar orbit."
+    },
+    {
+      "id": "lunar-liftoff",
+      "claim_ids": [
+        "lunar-liftoff-rendezvous",
+        "lunar-liftoff-altitude"
+      ],
+      "place_ids": [
+        "tranquility"
+      ],
+      "title": "Lunar liftoff",
+      "date": {
+        "from": "1969-07-21",
+        "through": "1969-07-21",
+        "precision": "day"
+      },
+      "flight_checkpoint": {
+        "elapsed_seconds": 447720,
+        "approximate": false,
+        "phase": "lunar_ascent",
+        "stage": "Eagle ascent stage",
+        "evidence": [
+          {
+            "source_id": "nasa-timeline",
+            "locator": "Lunar module ascent ignition, 124:22:00.79"
+          }
+        ]
+      },
+      "description": "Eagle’s upper half lifted off, leaving the descent stage on the Moon. Armstrong and Aldrin rejoined Collins in lunar orbit and carried the samples into Columbia."
+    },
+    {
+      "id": "earth-burn",
+      "claim_ids": [
+        "earth-burn-burn",
+        "earth-burn-altitude"
+      ],
+      "place_ids": [],
+      "title": "Burn for Earth",
+      "date": {
+        "from": "1969-07-22",
+        "through": "1969-07-22",
+        "precision": "day"
+      },
+      "flight_checkpoint": {
+        "elapsed_seconds": 487422,
+        "approximate": false,
+        "phase": "earth_burn",
+        "stage": "Columbia CSM",
+        "evidence": [
+          {
+            "source_id": "nasa-timeline",
+            "locator": "Transearth injection ignition, 135:23:42.28"
+          }
+        ]
+      },
+      "description": "With all three astronauts aboard and Eagle’s ascent stage released, Columbia fired its main engine to leave lunar orbit for Earth."
+    },
+    {
+      "id": "reentry",
+      "claim_ids": [
+        "reentry-heat-shield",
+        "reentry-altitude",
+        "reentry-velocity"
+      ],
+      "place_ids": [],
+      "title": "Earth reentry",
+      "date": {
+        "from": "1969-07-24",
+        "through": "1969-07-24",
+        "precision": "day"
+      },
+      "flight_checkpoint": {
+        "elapsed_seconds": 702185,
+        "approximate": false,
+        "phase": "reentry",
+        "stage": "Columbia capsule",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Entry into atmosphere, 195:03:05.7 (whole seconds shown)"
+          }
+        ]
+      },
+      "description": "The service module separated before entry. The command module returned heat-shield first, slowing in the atmosphere before deploying its parachutes."
+    },
+    {
+      "id": "splashdown",
+      "title": "Splashdown",
+      "date": {
+        "from": "1969-07-24",
+        "through": "1969-07-24",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "pacific-splashdown",
+        "splashdown-recovery",
+        "splashdown-range"
+      ],
+      "place_ids": [
+        "pacific"
+      ],
+      "flight_checkpoint": {
+        "elapsed_seconds": 703115,
+        "approximate": false,
+        "phase": "splashdown",
+        "stage": "Columbia capsule",
+        "evidence": [
+          {
+            "source_id": "nasa-timeline",
+            "locator": "Splashdown, 195:18:35"
+          }
+        ]
+      },
+      "description": "Three main parachutes lowered Columbia to the Pacific. The USS Hornet and its helicopters recovered the crew."
+    }
+  ],
+  "places": [
+    {
+      "id": "kennedy",
+      "title": "Kennedy Space Center",
+      "role": "launch_site",
+      "geometry": null,
+      "geometry_note": "The mission record names the launch site. This pack does not admit a launch pad coordinate.",
+      "evidence": [
+        {
+          "source_id": "nasa-history",
+          "locator": "Mission Highlights, launch paragraph"
+        },
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Launch Pad 39A"
+        }
+      ]
+    },
+    {
+      "id": "tranquility",
+      "title": "Tranquility Base, Moon",
+      "role": "landing_site",
+      "geometry": null,
+      "geometry_note": "NASA lists the lunar landing site at about 0.67° N, 23.47° E. Lunar coordinates are given here in text.",
+      "evidence": [
+        {
+          "source_id": "nasa-nssdca",
+          "locator": "Landing Site field"
+        }
+      ]
+    },
+    {
+      "id": "pacific",
+      "title": "Pacific splashdown site",
+      "role": "recovery_site",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -169.15,
+          13.317
+        ],
+        "role": "spacecraft_splashdown",
+        "precision": "one_arc_minute",
+        "source_id": "nasa-history"
+      },
+      "geometry_note": "NASA reports 13°19′ N, 169°09′ W.",
+      "evidence": [
+        {
+          "source_id": "nasa-history",
+          "locator": "Mission Highlights, splashdown coordinates"
+        }
+      ]
+    }
+  ],
+  "media": [
+    {
+      "id": "aldrin-photo",
+      "title": "Buzz Aldrin during the Apollo 11 moonwalk",
+      "date": {
+        "from": "1969-07-21",
+        "through": "1969-07-21",
+        "precision": "day"
+      },
+      "place_ids": [
+        "tranquility"
+      ],
+      "event_ids": [
+        "moonwalk"
+      ],
+      "source_id": "nasa-as11-40-5903",
+      "url": "https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_40_5903.html",
+      "attribution": "Neil Armstrong / NASA",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "Neil Armstrong / NASA",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "alt": "Buzz Aldrin stands on the lunar surface, with Neil Armstrong and part of the lunar module reflected in his visor.",
+      "asset_path": "data/assets/as11-40-5903.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://nssdc.gsfc.nasa.gov/imgcat/higher_res/apollo/as11_40_5903.jpg",
+        "source_sha256": "5faf379bb46f48ef253ce0d8f2db0a4a716d833932b8c8d2362a4ab9631edcd3",
+        "sha256": "896abf6e5307fe00735cdff4d73f6912fdef8cdc9ab4dbeee819bd404d239dec",
+        "modification": "Resized to 1200 pixels on the longest side and re-encoded as JPEG."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-as11-40-5903",
+          "locator": "Photo caption, NASA Image ID and Date/Time (UT)"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_photo_metadata_and_mission_chronology",
+        "scope": "Depicted person, moonwalk, Universal Time date and asset credit."
+      }
+    },
+    {
+      "id": "liftoff-photo",
+      "title": "Apollo 11 lifts off from Pad 39A",
+      "alt": "Flame pours from Saturn V as the rocket rises past its launch tower.",
+      "date": {
+        "from": "1969-07-16",
+        "through": "1969-07-16",
+        "precision": "day"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "launch"
+      ],
+      "source_id": "nasa-photo-gallery",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/39525.jpg",
+      "attribution": "NASA",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "NASA",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/s69-39525.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/39525.jpg",
+        "source_sha256": "0e07de8c7f8c8183003349e7e2be6ee450ae892778e9a5b4a1125ad45d45a71c",
+        "sha256": "473b4e3562c2727c42f7023edba3e1d7f71ce4545b7d47126a8606473b56ca2a",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-photo-gallery",
+          "locator": "S69-39525"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "earth-orbit-photo",
+      "title": "Cloud systems seen from Earth orbit",
+      "alt": "White cloud bands cover Earth beneath the spacecraft.",
+      "date": {
+        "from": "1969-07-16",
+        "through": "1969-07-16",
+        "precision": "day"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "earth-orbit"
+      ],
+      "source_id": "nasa-anniversary-photos",
+      "url": "https://www.nasa.gov/wp-content/uploads/2024/07/moon-landing-22-orbit-1-low-pressure-system-5298.jpg",
+      "attribution": "NASA / Apollo 11 crew",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "NASA / Apollo 11 crew",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/as11-36-5298.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/2024/07/moon-landing-22-orbit-1-low-pressure-system-5298.jpg",
+        "source_sha256": "24b7d6856aa1540cbd01f14e7f882edc01eefba783ede5a522118db0480f7f65",
+        "sha256": "a38bae2478c810b6466cd5e949349a91ee22d3e3abc4c01c3bba8f52c61aff7f",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-anniversary-photos",
+          "locator": "Launch-day photos, right image in the launch, staging and Earth orbit series (AS11-36-5298)"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "docking-photo",
+      "title": "Eagle still attached to the third stage",
+      "alt": "The lunar module sits in the open end of Saturn V’s spent third stage, seen from Columbia.",
+      "date": {
+        "from": "1969-07-16",
+        "through": "1969-07-16",
+        "precision": "day"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "moon-burn"
+      ],
+      "source_id": "nasa-science-report",
+      "url": "https://www.nasa.gov/wp-content/uploads/2024/07/moon-landing-23-fd1-lm-during-td-5313.jpg",
+      "attribution": "NASA / Apollo 11 crew",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "NASA / Apollo 11 crew",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/as11-36-5313.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/2024/07/moon-landing-23-fd1-lm-during-td-5313.jpg",
+        "source_sha256": "13fecae94f47a9c1ce175cb0b3bc293ce395727929f4715529484603d06fcedd",
+        "sha256": "c19f4ada3f0a713aaf62a6e10441841ca4d08cf89d30ec93b6cc3950947878dd",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-science-report",
+          "locator": "Figure 1-5, AS11-36-5313, after the burn and before docking"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "earth-photo",
+      "title": "Earth seen on the outbound coast",
+      "alt": "Sunlit Earth with cloud bands over Africa, Europe and Asia, surrounded by space.",
+      "date": {
+        "from": "1969-07-17",
+        "through": "1969-07-17",
+        "precision": "day"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "outbound"
+      ],
+      "source_id": "nasa-earth-photo",
+      "url": "https://nssdc.gsfc.nasa.gov/imgcat/higher_res/apollo/as11_36_5355.jpg",
+      "attribution": "NASA / Apollo 11 crew",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "NASA / Apollo 11 crew",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/as11-36-5355.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://nssdc.gsfc.nasa.gov/imgcat/higher_res/apollo/as11_36_5355.jpg",
+        "source_sha256": "192b061c2b4bbccb011f71cb5dadb740ceb76cb261ab349a358eee34014fc87d",
+        "sha256": "daf4c95d4ff83f20f10dbb3161c6803b25f78d8f09b397bd5db96fb02a294f9f",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-earth-photo",
+          "locator": "AS11-36-5355"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "earthrise-photo",
+      "title": "Earthrise from lunar orbit",
+      "alt": "Earth appears above the curved lunar horizon.",
+      "date": {
+        "from": "1969-07-19",
+        "through": "1969-07-20",
+        "precision": "range"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "lunar-orbit"
+      ],
+      "source_id": "nasa-photo-gallery",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/6550.jpg",
+      "attribution": "NASA / Apollo 11 crew",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "NASA / Apollo 11 crew",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/as11-44-6550.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/6550.jpg",
+        "source_sha256": "a20302d1728a47544bae8e1715c06dcc2a562c159f0ca418e965dc9ed34ff1c1",
+        "sha256": "8d70564c60cec614537aad008cd48c5bd29a1950d3c32a997d21856627e04683",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-photo-gallery",
+          "locator": "AS11-44-6550, Earthrise viewed in lunar orbit before landing, within 19–20 July UTC"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "eagle-undocked-photo",
+      "title": "Eagle after undocking",
+      "alt": "The lunar module, with its landing legs deployed, floats against black space.",
+      "date": {
+        "from": "1969-07-20",
+        "through": "1969-07-20",
+        "precision": "day"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "eagle-descent"
+      ],
+      "source_id": "nasa-photo-gallery",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/6574.jpg",
+      "attribution": "Michael Collins / NASA",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "Michael Collins / NASA",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/as11-44-6574.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/6574.jpg",
+        "source_sha256": "171447b47fdb43ae8f3025994e7d2e8e257bd4c22312941ea167d794203f6577",
+        "sha256": "3e447739d88025d7816691380ea16976274d5441cfd6c6f72f2c13015d4072c6",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-photo-gallery",
+          "locator": "AS11-44-6574"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "eagle-surface-photo",
+      "title": "Eagle on the lunar surface",
+      "alt": "Eagle stands on the lunar plain, seen from a distance.",
+      "date": {
+        "from": "1969-07-21",
+        "through": "1969-07-21",
+        "precision": "day"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "landing"
+      ],
+      "source_id": "nasa-photo-gallery",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/5961.jpg",
+      "attribution": "Neil Armstrong / NASA",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "Neil Armstrong / NASA",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/as11-40-5961.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/5961.jpg",
+        "source_sha256": "35c87c8f8092b549929ddf67e725b8a00e98d8f1422f2caad8251d77cb168821",
+        "sha256": "a27072fcd9d9b01aa511820c91375c357cb3eb98a2526a3c2be26e6ff971fe8b",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-photo-gallery",
+          "locator": "AS11-40-5961, photographed during surface EVA after touchdown"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "eagle-return-photo",
+      "title": "Eagle’s ascent stage approaches Columbia",
+      "alt": "The ascent stage floats above the Moon with Earth rising in the distance.",
+      "date": {
+        "from": "1969-07-21",
+        "through": "1969-07-21",
+        "precision": "day"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "lunar-liftoff"
+      ],
+      "source_id": "nasa-as11-44-6642",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/6642.jpg",
+      "attribution": "Michael Collins / NASA",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "Michael Collins / NASA",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/as11-44-6642.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/6642.jpg",
+        "source_sha256": "02c19b45107a9f3810127f2c67d6ec1a0c1da5cf7778fbf7c81bbfc04efc0bd7",
+        "sha256": "245428feb08797a83071398d98a3ada2c24ce622eeccdf77bd6ba5863f8dd376",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-as11-44-6642",
+          "locator": "AS11-44-6642, photographed after the ascent during rendezvous"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "moon-return-photo",
+      "title": "The Moon on the return flight",
+      "alt": "The nearly full lunar disc, with maria and craters, against dark space.",
+      "date": {
+        "from": "1969-07-22",
+        "through": "1969-07-24",
+        "precision": "range"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "earth-burn"
+      ],
+      "source_id": "nasa-photo-gallery",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/6667.jpg",
+      "attribution": "NASA / Apollo 11 crew",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "NASA / Apollo 11 crew",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/as11-44-6667.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/6667.jpg",
+        "source_sha256": "1f1e67b25338f2b337c872dfa8b6e4e749874be0a541beb2b5ce020468b72e1c",
+        "sha256": "36a964cdb89b7397dd9c0c6009e9f79cbd378a394276845ce49d79800dfb9202",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-photo-gallery",
+          "locator": "AS11-44-6667, during the return coast"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "earth-return-photo",
+      "title": "Earth grows larger on the approach home",
+      "alt": "Clouds cover the bright side of Earth, with darkness beyond its curved horizon.",
+      "date": {
+        "from": "1969-07-24",
+        "through": "1969-07-24",
+        "precision": "day"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "reentry"
+      ],
+      "source_id": "nasa-anniversary-photos",
+      "url": "https://www.nasa.gov/wp-content/uploads/2024/07/moon-landing-53-earth-approach-jul-24-1969-as11-44-6692.jpg",
+      "attribution": "NASA / Apollo 11 crew",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "NASA / Apollo 11 crew",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/as11-44-6692.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/2024/07/moon-landing-53-earth-approach-jul-24-1969-as11-44-6692.jpg",
+        "source_sha256": "ec52cf5b85b160522c7465fa43b79ad5a68ec2dbbf4a16dc25abfa57786aa88a",
+        "sha256": "fca4ea65a04d9f6a3c7c57898fb8cd2dd4908f3dd20aa809acd4b76b402cf28a",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-anniversary-photos",
+          "locator": "Day of return photos, Earth approach image AS11-44-6692, taken before reentry"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    },
+    {
+      "id": "splashdown-photo",
+      "title": "Columbia splashes down in the Pacific",
+      "alt": "Apollo 11’s main parachutes sink toward the ocean as the capsule hits the water.",
+      "date": {
+        "from": "1969-07-24",
+        "through": "1969-07-24",
+        "precision": "day"
+      },
+      "place_ids": [],
+      "event_ids": [
+        "splashdown"
+      ],
+      "source_id": "nasa-recovery",
+      "url": "https://www.nasa.gov/wp-content/uploads/2019/07/apollo_11_splashdown_us_navy_photo.jpg",
+      "attribution": "Mitch Bucklew / U.S. Navy via NASA",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "Mitch Bucklew / U.S. Navy via NASA",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "asset_path": "data/assets/apollo11-usn-splashdown.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://www.nasa.gov/wp-content/uploads/2019/07/apollo_11_splashdown_us_navy_photo.jpg",
+        "source_sha256": "e0ad08b5687265a17794f3fbe44592b5ffcc9e17243cbe074cdd211337822032",
+        "sha256": "831212e8134827465a002f97a016192c9a6e6a9de8c4e6209e19e77c0b152e8f",
+        "modification": "Re-encoded as JPEG, longest side at most 840 pixels."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-recovery",
+          "locator": "The moment Apollo 11 splashed down, U.S. Navy helicopter photo"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "Depicted subject, relationship to event, date precision and credit."
+      }
+    }
+  ]
+}

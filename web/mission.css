@@ -1,0 +1,161 @@
+/* SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors */
+/* SPDX-License-Identifier: MIT */
+
+:root.ck-mission {
+  color-scheme: dark;
+  --canvas: #0c0f16;
+  --ink: #f0eee8;
+  --muted: #a4adbb;
+  --line: #2a3241;
+  --panel: #151a25;
+  --wash: #1b2230;
+  --accent: #ffb379;
+  --on-accent: #1c110b;
+  --focus: #ffcd8b;
+  font-family: system-ui, sans-serif;
+}
+
+.ck-mission main { width: min(100% - clamp(2rem, 8vw, 8rem), 89rem); padding-top: clamp(1.05rem, 3.8vw, 3rem); }
+.mission { --mono: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+.mission-header { display: flex; justify-content: space-between; align-items: flex-end; gap: .75rem; margin-bottom: clamp(1.25rem, 2.7vw, 2.2rem); }
+.mission-header h1 { font: 820 clamp(3.1rem, 10.4vw, 8.15rem)/.87 system-ui, sans-serif; text-transform: uppercase; letter-spacing: -.072em; margin: .36rem 0 .45rem -.05em; }
+.mission-header h1 span { color: var(--accent); margin-left: .05em; }
+.mission-subtitle { color: var(--muted); font-size: clamp(.88rem, 1.5vw, 1.04rem); }
+.mission-label { color: var(--muted); font: 650 .68rem/1.35 var(--mono); letter-spacing: .11em; text-transform: uppercase; }
+.mission-dates { color: var(--accent); }
+.mission-record-link { color: var(--ink); text-decoration: none; white-space: nowrap; padding: .5rem 0 .5rem .3rem; font-size: .83rem; }
+.mission-record-link span { color: var(--accent); padding-left: .32rem; }
+.mission-record-link:hover { text-decoration: underline; }
+
+.mission-workspace { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(17rem, 1fr); align-items: stretch; border: 1px solid var(--line); background: #101520; }
+.mission-scene { min-width: 0; min-height: 23rem; position: relative; display: grid; align-items: center; padding: 2rem .65rem 1.25rem; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 29% 56%, #162536 0, #0c1421 39%, #0a101a 68%, #0b1019 100%); }
+.mission-scene-label { position: absolute; z-index: 1; top: .85rem; left: 1rem; display: grid; gap: .1rem; pointer-events: none; }
+.mission-scene-label span:last-child { color: var(--muted); font-size: .69rem; }
+.mission-chart { width: 100%; display: block; overflow: visible; }
+.mission-chart-labels { fill: #b6c4d2; font: 650 12px var(--mono); letter-spacing: .24em; }
+.mission-stars { fill: #ccd9ee; }
+.mission-moon-texture { opacity: .8; }
+.mission-routes path { stroke: #8094af; stroke-width: 1.45; opacity: .74; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+.mission-routes path.mission-reached { stroke: #c3906e; stroke-dasharray: none; opacity: .77; }
+.mission-routes path.mission-leg { stroke: #ffb379; stroke-width: 2; opacity: 1; }
+.mission-nodes circle { fill: #1b2b3c; stroke: #a9bad0; stroke-width: 1.5; }
+.mission-nodes g { cursor: pointer; }
+.mission-nodes g:hover circle:first-of-type { stroke: var(--accent); fill: #b4774e; }
+.mission-nodes circle.mission-hit-area { fill: transparent; stroke: none; }
+.mission-nodes circle.mission-point-active, .mission-position-dot { fill: #ffd2ad; stroke: #fdb27a; }
+.mission-halo { stroke: #ffb379; stroke-width: 1.5; stroke-opacity: .55; }
+.mission-drawing [data-art] { display: none; }
+.mission-scene[data-art="saturn"] [data-art="saturn"],
+.mission-scene[data-art="upper"] [data-art="upper"],
+.mission-scene[data-art="docked"] [data-art="docked"],
+.mission-scene[data-art="eagle"] [data-art="eagle"],
+.mission-scene[data-art="ascent"] [data-art="ascent"],
+.mission-scene[data-art="csm"] [data-art="csm"],
+.mission-scene[data-art="capsule"] [data-art="capsule"],
+.mission-scene[data-art="parachute"] [data-art="parachute"] { display: inline; }
+.mission-flame { opacity: 0; transform-box: fill-box; transform-origin: center top; }
+.mission-scene[data-burn="true"] .mission-flame { opacity: .9; }
+.mission-scene[data-playing="true"][data-burn="true"] .mission-flame { animation: mission-thrust .26s ease-in-out infinite alternate; }
+.mission-scene[data-playing="true"] .mission-halo { animation: mission-pulse 1.5s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.mission-saturn-base, .mission-saturn-middle, .mission-launch-flame { transition: transform .53s ease-in, opacity .53s ease-in; }
+.mission-staging-one .mission-saturn-base, .mission-staging-one .mission-launch-flame { transform: translate(-18px, 42px) rotate(9deg); opacity: 0; animation: none !important; }
+.mission-staging-two .mission-saturn-middle { transform: translate(-25px, 35px) rotate(8deg); opacity: 0; }
+.mission-vehicle { position: absolute; right: 1rem; bottom: .7rem; display: flex; align-items: baseline; gap: .65rem; max-width: calc(100% - 2rem); padding: .1rem .24rem .12rem .5rem; background: #0b111cbd; }
+.mission button.mission-texture-credit { position: absolute; left: .95rem; bottom: .45rem; color: var(--muted); background: transparent; border: 0; padding: 0 .1rem; text-decoration: underline; text-underline-offset: .2em; font-size: .68rem; min-height: 1.75rem; }
+.mission button.mission-texture-credit:hover { color: var(--ink); }
+.mission-vehicle strong { font: 630 .78rem/1.35 var(--mono); }
+@keyframes mission-thrust { from { transform: scaleY(.66); opacity: .66; } to { transform: scaleY(1.1); opacity: 1; } }
+@keyframes mission-pulse { from { transform: scale(.8); opacity: .95; } to { transform: scale(1.4); opacity: .24; } }
+
+main .mission section { margin: 0; border-top: 0; padding: 0; }
+main .mission .mission-brief { padding: clamp(1rem, 2.1vw, 1.65rem); border-left: 1px solid var(--line); }
+.mission-stamp { display: flex; align-items: baseline; justify-content: space-between; gap: .45rem; }
+.mission-step { color: var(--accent); }
+.mission-date { color: var(--muted); font: .67rem/1.35 var(--mono); text-align: right; }
+.mission h2 { font: 690 clamp(1.6rem, 3vw, 2.55rem)/1.08 system-ui, sans-serif; letter-spacing: -.055em; }
+.mission-brief h2 { margin: .63rem 0 1.02rem; }
+.mission-clock { display: grid; gap: .16rem; padding: .68rem .8rem; border-inline-start: 2px solid #ec9f69; background: #0d111b; }
+.mission-clock strong { font: 500 clamp(1.6rem, 3.5vw, 2.55rem)/1.05 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.06em; white-space: nowrap; }
+.mission-clock > span:last-child { color: var(--muted); font: .68rem/1.35 var(--mono); }
+.mission-description { margin-top: .9rem; color: #d3dae2; font-size: .89rem; line-height: 1.58; }
+.mission-telemetry { display: grid; gap: .45rem; margin: .9rem 0 .3rem; }
+.mission-telemetry > div { display: grid; grid-template-columns: 1fr auto; gap: .45rem; align-items: baseline; padding: .35rem 0 0; border-top: 1px solid var(--line); }
+.mission-telemetry dt { color: var(--muted); font-size: .75rem; }
+.mission-telemetry dd { color: var(--ink); font: 590 .77rem/1.45 var(--mono); margin: 0; text-align: right; }
+.mission button.mission-citation { color: var(--accent); font-size: .77rem; text-decoration: underline; text-underline-offset: .2em; text-align: start; padding: .38rem 0; background: transparent; border: 0; border-radius: 0; min-height: 2rem; }
+.mission button.mission-citation:hover { color: var(--ink); }
+.mission-brief-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: .05rem .85rem; }
+.mission-brief-links a { font-size: .77rem; }
+.mission-brief-links a:hover { color: var(--ink); }
+
+main .mission .mission-controls { display: grid; grid-template-columns: auto minmax(3.5rem, 1fr) auto; align-items: end; gap: .75rem .95rem; padding: .95rem 1rem .25rem; background: #111621; border: 1px solid var(--line); border-top: 0; }
+.mission-transport { display: flex; align-items: center; gap: .38rem; }
+.mission button { border-radius: .24rem; }
+.mission button.mission-arrow, .mission button.mission-reset { color: var(--ink); background: #1a2230; border: 1px solid #333e51; min-height: 2.65rem; }
+.mission button.mission-arrow { padding: 0; width: 2.65rem; font-size: 1.35rem; }
+.mission button.mission-reset { padding-inline: .62rem; font: 610 .78rem/1.1 system-ui, sans-serif; }
+.mission button.mission-play { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; min-height: 2.65rem; padding-inline: .66rem; min-width: 7.5rem; white-space: nowrap; font-size: .78rem; }
+.mission-play-icon { font: 760 .86rem/1 var(--mono); }
+.mission button[aria-disabled="true"] { opacity: .5; cursor: default; }
+.mission-scrub { display: grid; gap: .1rem; min-width: 0; align-self: stretch; align-content: end; }
+.mission input[type="range"] { appearance: none; width: 100%; min-width: 0; display: block; border: 0; border-radius: .28rem; background: transparent; padding: 0; min-height: 1.8rem; margin: 0; cursor: pointer; }
+.mission input[type="range"]::-webkit-slider-runnable-track { height: .3rem; border-radius: 10px; background: linear-gradient(90deg, var(--accent) var(--mission-progress), #455166 var(--mission-progress)); }
+.mission input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.1rem; height: 1.1rem; margin-top: -.4rem; border-radius: .2rem; border: 2px solid #111621; background: var(--accent); }
+.mission input[type="range"]::-moz-range-track { height: .3rem; border-radius: 10px; background: #455166; }
+.mission input[type="range"]::-moz-range-progress { height: .3rem; border-radius: 10px; background: var(--accent); }
+.mission input[type="range"]::-moz-range-thumb { height: .92rem; width: .92rem; background: var(--accent); border: 2px solid #111621; border-radius: .2rem; }
+.mission ol.mission-milestones { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(4.65rem, 1fr); grid-column: 1 / -1; margin: 0; padding: 0 .2rem .4rem; list-style: none; overflow-x: auto; scrollbar-color: #475368 transparent; }
+.mission button.mission-milestone { color: #d4dce6; display: grid; align-content: start; gap: .2rem; width: 100%; height: 100%; background: transparent; border: 0; border-top: 1px solid #354154; text-align: start; padding: .46rem .38rem .5rem; min-height: 3.7rem; border-radius: 0; }
+.mission-milestone-number { font: 600 .68rem/1 var(--mono); color: #a0adbf; }
+.mission-milestone-label { font: 550 .73rem/1.18 system-ui, sans-serif; }
+.mission button.mission-milestone:hover, .mission button.mission-milestone[aria-current="step"] { border-top-color: var(--accent); background: #ffb3790d; }
+.mission button.mission-milestone[aria-current="step"] { color: var(--ink); }
+.mission-milestone[aria-current="step"] .mission-milestone-number { color: var(--accent); }
+.mission button.mission-milestone:focus-visible { outline-offset: -2px; }
+.mission-live { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+
+main .mission .mission-archive, main .mission .mission-account { margin-top: clamp(1.45rem, 3.6vw, 3rem); }
+.mission-archive h2, .mission-account h2 { padding-bottom: .67rem; border-bottom: 1px solid var(--line); }
+.mission-archive-grid { display: grid; gap: 1.1rem clamp(1.1rem, 4vw, 3.35rem); margin-top: .85rem; }
+.mission-with-photo .mission-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.mission-with-photo.mission-with-radio .mission-archive-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.mission-archive figure { margin: 0; }
+.mission-archive figure img { width: 100%; height: clamp(12rem, 29vw, 24rem); display: block; object-fit: contain; background: #080b11; }
+.mission-archive figcaption { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem 1rem; padding: .55rem 0; }
+.mission-photo-title { font-size: .92rem; font-weight: 630; }
+.mission-credit { color: var(--muted); font-size: .77rem; }
+.mission-photo-title + .mission-credit { margin-top: .2rem; }
+.mission-empty { color: var(--muted); font-size: .86rem; }
+.mission-radio { min-width: 0; padding: .75rem 0 .25rem 1.03rem; border-inline-start: 2px solid var(--accent); }
+.mission-radio blockquote { margin: .75rem 0; font: 570 clamp(1.23rem, 2.4vw, 2.15rem)/1.3 system-ui, sans-serif; letter-spacing: -.035em; }
+.mission-narrative { columns: 2 17rem; column-gap: clamp(1.15rem, 5vw, 4.5rem); margin: .9rem 0; }
+.mission-account-block { break-inside: avoid; margin-bottom: .6rem; color: #d6dde4; font-size: .9rem; }
+.mission-source-index { border-top: 1px solid var(--line); padding-top: .72rem; color: var(--muted); font-size: .86rem; }
+.mission-source-index summary { cursor: pointer; }
+.mission-source-index ul { columns: 2 17rem; list-style: none; padding: 0; margin: .3rem 0 0; }
+.mission-source-index li { break-inside: avoid; }
+
+@media (max-width: 960px) {
+  .mission-workspace { grid-template-columns: minmax(0, 1.75fr) minmax(16rem, 1fr); }
+  .mission-scene { min-height: 20rem; }
+}
+
+@media (max-width: 650px) {
+  .ck-mission main { width: min(100% - 1.4rem, 89rem); }
+  .mission-header { align-items: start; }
+  .mission-header h1 { font-size: clamp(2.85rem, 12vw, 5rem); }
+  .mission-workspace, .mission-with-photo.mission-with-radio .mission-archive-grid { grid-template-columns: 1fr; }
+  .mission-scene { min-height: 0; padding-block: 3rem 1.5rem; }
+  .mission-scene-label { top: .65rem; left: .65rem; }
+  .mission-vehicle { bottom: .4rem; right: .5rem; }
+  .mission button.mission-texture-credit { left: .55rem; bottom: .15rem; }
+  main .mission .mission-brief { border-left: 0; border-top: 1px solid var(--line); }
+  main .mission .mission-controls { grid-template-columns: minmax(0, 1fr) auto; gap: .45rem .6rem; padding: .65rem .65rem .2rem; }
+  .mission-scrub { grid-column: 1 / -1; grid-row: 2; }
+  .mission-reset { grid-column: 2; grid-row: 1; }
+  .mission button.mission-milestone { min-height: 3.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission *, .mission *::before, .mission *::after { animation: none !important; transition: none !important; }
+}

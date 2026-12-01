@@ -4,6 +4,7 @@
 | --- | --- |
 | Project software, schemas, executable examples and project automation | [MIT](LICENSE) |
 | Original documentation, ADRs, recipes, illustrative catalogue records and other project-authored content | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+| Aethyme-generated policy, skills and helpers | [Apache 2.0](LICENSES/Apache-2.0.txt), with [Aethyme attribution](THIRD_PARTY_NOTICES.md) |
 | Third-party content, including imported data, quotations and media | The terms recorded for that source or asset |
 
 The path annotations in [REUSE.toml](REUSE.toml) cover the material currently in the repository. When adding a directory or a third-party file, record its applicable licence. An explicit notice for third-party material governs that material.

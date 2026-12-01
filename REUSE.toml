@@ -1,13 +1,31 @@
 version = 1
 
 [[annotations]]
-path = ["README.md", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "LICENSING.md", "docs/**", "examples/catalogue/**"]
+path = ["CONTRIBUTING.md", "LICENSING.md", "THIRD_PARTY_NOTICES.md", "docs/**", "examples/catalogue/**", ".aethyme/overrides/agents.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Christophe Henner and Composable Knowledge contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
-path = ["LICENSE", "REUSE.toml", ".gitignore", ".gitattributes", ".aethyme/**", ".github/**", "scripts/**", "schemas/**", "src/**", "tests/**"]
+path = ["README.md", "AGENTS.md", "CLAUDE.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2026 Christophe Henner and Composable Knowledge contributors", "2026 Aethyme contributors"]
+SPDX-License-Identifier = "CC-BY-4.0 AND Apache-2.0"
+
+[[annotations]]
+path = [".aethyme/config.toml", ".aethyme/generated/**", ".aethyme/repository.json", ".claude/hooks/**", ".claude/skills/**", ".codex/skills/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Aethyme contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [".gitignore"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2026 Christophe Henner and Composable Knowledge contributors", "2026 Aethyme contributors"]
+SPDX-License-Identifier = "MIT AND Apache-2.0"
+
+[[annotations]]
+path = ["LICENSE", "REUSE.toml", ".gitattributes", ".aethyme/gates.toml", ".github/**", "scripts/**", "schemas/**", "src/**", "tests/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Christophe Henner and Composable Knowledge contributors"
 SPDX-License-Identifier = "MIT"

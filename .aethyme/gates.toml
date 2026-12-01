@@ -1,0 +1,9 @@
+schema = 1
+reviewed = true
+
+[[gate]]
+name = "repository-check"
+command = "python3 scripts/check_repository.py"
+cost = 1
+timeout_seconds = 30
+triggers = ["**"]

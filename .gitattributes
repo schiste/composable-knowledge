@@ -1,0 +1,3 @@
+# Aethyme writes these generated skills with a trailing blank line.
+.claude/skills/repo-act/SKILL.md whitespace=-blank-at-eof
+.codex/skills/repo-act/SKILL.md whitespace=-blank-at-eof

@@ -14,3 +14,21 @@ The first demonstration follows the January 1910 Paris flood through documented 
 ## Licence
 
 Project software, schemas and executable examples are licensed under [MIT](LICENSE). Original project documentation, recipes, and authored example content are licensed under [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt). See [licensing and attribution](LICENSING.md) for the scope of each licence and how third-party material is handled.
+
+<!-- AETHYME:BEGIN skill-learning -->
+
+## Skill learning and maintenance
+
+Skills are editable procedures. After meaningful work, review confirmed fixes,
+user corrections, pitfalls, and repeatable techniques for a reusable lesson.
+
+- Read the relevant existing skill before changing it; prefer the skill used
+  for the work. Correct inaccurate guidance and add missing durable steps.
+- Keep skills focused on reusable procedures. Exclude session transcripts,
+  secrets, one-off details, and unconfirmed guesses.
+- Create a new skill only for a reusable class of work with no suitable home.
+- Follow this repository's skill conventions in `.codex/skills/` and
+  `.claude/skills/`; keep matching mirrors aligned where the repository
+  requires it. Respect ownership and do not edit system or plugin caches.
+
+<!-- AETHYME:END skill-learning -->

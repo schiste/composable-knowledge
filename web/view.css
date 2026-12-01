@@ -272,3 +272,29 @@ main:has(#experience.has-scenes:not([hidden])) { width: min(100% - 2rem, 68rem);
 @media (prefers-reduced-motion: reduce) {
   .featured-with-media #featured-scene-content { transition: none; }
 }
+
+.paris-map {
+  min-height: 0;
+  aspect-ratio: 650 / 465.3;
+  background: #eae2d0;
+}
+.paris-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.paris-parks { fill: #b7c19a; }
+.paris-river { fill: none; stroke: #427a91; stroke-width: 13; stroke-linejoin: round; }
+.paris-map svg text { fill: #174b62; font: italic 27px Georgia, serif; }
+.paris-pin-label {
+  position: absolute;
+  left: calc(100% + .23rem);
+  top: 50%;
+  transform: translateY(-50%);
+  color: #242a24;
+  background: #fffaf0;
+  border-radius: .2rem;
+  padding: .12rem .28rem;
+  font-size: .75rem;
+  line-height: 1.15;
+  width: max-content;
+  max-width: 7rem;
+  text-align: start;
+}
+.paris-pin-label-left { left: auto; right: calc(100% + .23rem); }

@@ -1406,6 +1406,7 @@ pub fn starter_draft(pack: &Pack, target: Target, goal: &str, language: &str) ->
 
 #[derive(Clone, Debug, Serialize)]
 pub struct View {
+    pub topic_id: String,
     pub title: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub presentation: Option<Presentation>,
@@ -1889,6 +1890,7 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
         }
     });
     let mut view = View {
+        topic_id: pack.id.clone(),
         title: pack.title.clone(),
         presentation: pack.presentation,
         scope_note,

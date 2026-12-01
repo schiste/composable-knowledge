@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.89 --profile minimal --component rustfmt,clippy
+      - run: cargo +1.89 fmt --all --check
+      - run: cargo +1.89 clippy --locked --all-targets -- -D warnings
+      - run: cargo +1.89 test --locked
+      - run: node --test web/view.test.cjs
+      - run: python3 scripts/check_repository.py
+      - run: |
+          cargo +1.89 build --release --locked
+          PORT=8787 sh -c "$(sed -n 's/^web: //p' Procfile)" &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          python3 scripts/smoke_mcp.py http://127.0.0.1:8787/mcp

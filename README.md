@@ -1,9 +1,19 @@
 # Composable Knowledge
 
-Composable Knowledge is an open framework for helping assistants turn ordinary questions into useful, sourced experiences. The proposed MCP service supplies curated data, recipes and reusable components. The host assistant composes the experience. The service validates it and delivers sourced text, an interactive view or an exportable site.
+Composable Knowledge is an open framework for helping assistants turn ordinary questions into useful, sourced experiences. The Rust MCP service supplies curated data, recipes and reusable components. The host assistant composes the experience. The service validates it and delivers sourced text, an interactive view or an exportable site.
 
-The first demonstration follows the January 1910 Paris flood through documented events, places and historical photographs. The repository currently contains the design, proposed architecture decisions and catalogue examples. The MCP service and reviewed topic pack are planned.
+The first release candidate covers the January 1910 Paris flood and Apollo 11. Both use a shared recipe and a linked view of documented events, places, media and source records. The catalogue includes Wikimedia projects, institutional providers and capability-indexed tool entries. Signed-in ChatGPT and Claude acceptance is pending.
 
+```sh
+cargo run --locked -- serve
+cargo run --locked -- export paris1910 paris-flood.html
+```
+
+The MCP endpoint defaults to `http://127.0.0.1:8787/mcp`. Open the exported HTML in a browser to explore the fixed Paris fixture.
+
+- [Setup, MCP connection and export](docs/getting-started.md)
+- [Toolforge deployment](docs/toolforge.md)
+- [Host acceptance](docs/host-acceptance.md)
 - [Architecture decisions](docs/adr/README.md)
 - [First-build design](docs/design/README.md)
 - [Curated sources](docs/design/source-catalogue.md)

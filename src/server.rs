@@ -1,0 +1,351 @@
+use std::sync::Arc;
+
+use axum::{Router, response::Html, routing::get};
+use rmcp::transport::streamable_http_server::{
+    StreamableHttpServerConfig, StreamableHttpService, session::local::LocalSessionManager,
+};
+use rmcp::{ErrorData, RoleServer, ServerHandler, model::*, service::RequestContext};
+use serde::{Deserialize, de::DeserializeOwned};
+use serde_json::{Value, json};
+
+use crate::{
+    catalogue::{CATALOGUE_URI, Catalogue, GUIDE, GUIDE_URI, Prepare, SCHEMA_URI, Search},
+    package::{Draft, Pack, Target, build_view, evidence_unchanged, readable_fallback, validate},
+    render::{UI_MIME, UI_URI, app_html, export_html},
+};
+
+const SERVICE_HOME: &str = r#"<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composable Knowledge</title>
+<main>
+<h1>Composable Knowledge</h1>
+<p>An open-source MCP service for exploring sourced Wikimedia and archival records in existing assistants.</p>
+<p>Connect your assistant to the <code>/mcp</code> endpoint.</p>
+<p><a href="https://github.com/schiste/composable-knowledge">Source and setup</a></p>
+<p><a href="https://wikitech.wikimedia.org/wiki/Cloud_Services_End_User_Terms_of_use">Wikimedia Cloud Services End User Terms of Use</a></p>
+</main>
+</html>"#;
+
+#[derive(Clone)]
+struct KnowledgeServer {
+    catalogue: Arc<Catalogue>,
+    app: Arc<str>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ResourceRequest {
+    id: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CreationRequest {
+    draft: Draft,
+    target: Target,
+    #[serde(default)]
+    base: Option<BaseRevision>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BaseRevision {
+    draft: Draft,
+    target: Target,
+    digest: String,
+}
+
+pub fn router(
+    catalogue: Catalogue,
+    hosts: Vec<String>,
+    origins: Vec<String>,
+) -> Result<Router, serde_json::Error> {
+    let app = app_html(&catalogue.packs)?.into();
+    let knowledge = KnowledgeServer {
+        catalogue: Arc::new(catalogue),
+        app,
+    };
+    let config = StreamableHttpServerConfig::default()
+        .with_allowed_hosts(hosts)
+        .with_allowed_origins(origins)
+        .enforce_origin_validation()
+        .with_max_request_body_bytes(256 * 1024)
+        .with_json_response(true);
+    let service = StreamableHttpService::new(
+        move || Ok(knowledge.clone()),
+        Arc::new(LocalSessionManager::default()),
+        config,
+    );
+    Ok(Router::new()
+        .route_service("/mcp", service)
+        .route("/healthz", get(|| async { "ok\n" }))
+        .route("/", get(|| async { Html(SERVICE_HOME) })))
+}
+
+impl ServerHandler for KnowledgeServer {
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_resources().build())
+            .with_server_info(Implementation::new("composable-knowledge", env!("CARGO_PKG_VERSION")))
+            .with_instructions("For ordinary learning questions about the January 1910 Paris flood or the first Moon landing, call prepare_creation with the user's goal. Follow the returned recipe and pin its evidence. Return a short sourced answer for concise requests. Render the interactive view when exploring recorded dates and places helps. Use search_catalogue to discover sources or tools by capability. Send only the learning goal and relevant presentation preferences.")
+    }
+
+    async fn list_tools(
+        &self,
+        _: Option<PaginatedRequestParams>,
+        _: RequestContext<RoleServer>,
+    ) -> Result<ListToolsResult, ErrorData> {
+        Ok(ListToolsResult::with_all_items(tools()))
+    }
+
+    async fn list_resources(
+        &self,
+        _: Option<PaginatedRequestParams>,
+        _: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, ErrorData> {
+        let mut resources = vec![
+            Resource::new(UI_URI, "knowledge-experience")
+                .with_title("Knowledge experience")
+                .with_mime_type(UI_MIME),
+            Resource::new(GUIDE_URI, "historical-event-recipe").with_mime_type("text/markdown"),
+            Resource::new(CATALOGUE_URI, "knowledge-catalogue").with_mime_type("application/json"),
+            Resource::new(SCHEMA_URI, "creation-package-schema")
+                .with_mime_type("application/schema+json"),
+        ];
+        resources.extend(self.catalogue.packs.iter().map(|pack| {
+            Resource::new(pack.uri.clone(), pack.id.clone())
+                .with_title(pack.title.clone())
+                .with_mime_type("application/json")
+        }));
+        Ok(ListResourcesResult::with_all_items(resources))
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceResponse, ErrorData> {
+        let uri = request.uri;
+        let record = match uri.as_str() {
+            UI_URI => ResourceContents::text(self.app.to_string(), &uri)
+                .with_mime_type(UI_MIME)
+                .with_meta(MetaObject(object(json!({"ui": {"csp": {"connectDomains": [], "resourceDomains": []}, "prefersBorder": true}})))),
+            GUIDE_URI => ResourceContents::text(GUIDE, &uri).with_mime_type("text/markdown"),
+            SCHEMA_URI => ResourceContents::text(
+                serde_json::to_string(&schemars::schema_for!(Draft)).map_err(internal_error)?,
+                &uri,
+            ).with_mime_type("application/schema+json"),
+            CATALOGUE_URI => ResourceContents::text(self.catalogue.directory.to_string(), &uri).with_mime_type("application/json"),
+            _ => {
+                let pack = self.catalogue.packs.iter().find(|pack| pack.uri == uri)
+                    .ok_or_else(|| ErrorData::resource_not_found("Unknown catalogue URI", None))?;
+                let data = serde_json::to_string(pack).map_err(internal_error)?;
+                ResourceContents::text(data, &uri).with_mime_type("application/json")
+            }
+        };
+        Ok(ReadResourceResult::new(vec![record]).into())
+    }
+
+    async fn call_tool(
+        &self,
+        request: CallToolRequestParams,
+        _: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, ErrorData> {
+        let args = Value::Object(request.arguments.unwrap_or_default());
+        let result = match request.name.as_ref() {
+            "prepare_creation" => parse(args, |input: Prepare| {
+                if input.goal.trim().is_empty() || input.goal.len() > 2_000 {
+                    return repair(
+                        "INVALID_GOAL",
+                        "/goal",
+                        "Supply a goal between 1 and 2,000 bytes.",
+                    );
+                }
+                CallToolResult::structured(self.catalogue.prepare(input))
+            }),
+            "search_catalogue" => parse(args, |input: Search| {
+                CallToolResult::structured(self.catalogue.search(&input))
+            }),
+            "get_resource" => parse(args, |input: ResourceRequest| self.get_resource(&input.id)),
+            "validate_creation" => {
+                parse(args, |input: CreationRequest| self.creation(input, false))
+            }
+            "render_creation" => parse(args, |input: CreationRequest| self.creation(input, true)),
+            _ => return Err(ErrorData::invalid_params("Unknown tool", None)),
+        };
+        Ok(result.into())
+    }
+}
+
+impl KnowledgeServer {
+    fn get_resource(&self, id: &str) -> CallToolResult {
+        let catalogue = &self.catalogue;
+        let result = match id {
+            GUIDE_URI | "historical-event" => json!({"uri":GUIDE_URI,"recipe":GUIDE}),
+            SCHEMA_URI => json!({"uri":SCHEMA_URI,"schema":schemars::schema_for!(Draft)}),
+            _ => {
+                if let Some(pack) = catalogue.pack(id) {
+                    json!({"uri":pack.uri,"pack":pack})
+                } else if let Some(entry) = catalogue.entry(id) {
+                    json!({"entry":entry})
+                } else {
+                    return repair(
+                        "UNKNOWN_RESOURCE",
+                        "/id",
+                        "Use a known ID or exact pack URI returned by preparation or search.",
+                    );
+                }
+            }
+        };
+        CallToolResult::structured(result)
+    }
+
+    fn creation(&self, request: CreationRequest, render: bool) -> CallToolResult {
+        let CreationRequest {
+            draft,
+            target,
+            base,
+        } = request;
+        let Some(pack) = self.catalogue.pack(&draft.intent.scope.topic_id) else {
+            return repair(
+                "UNKNOWN_TOPIC",
+                "/draft/intent/scope/topic_id",
+                "Run prepare_creation for a checked topic.",
+            );
+        };
+        if let Some(base) = &base {
+            let check = validate(&base.draft, pack, base.target);
+            if !check.valid || check.digest != base.digest {
+                return repair(
+                    "STALE_REVISION",
+                    "/base/digest",
+                    "Provide the preceding validated draft and exact digest for its target.",
+                );
+            }
+            if !evidence_unchanged(&base.draft, &draft) {
+                return repair(
+                    "EVIDENCE_CHANGED",
+                    "/draft",
+                    "Keep the pinned evidence, selected records and referenced claim IDs for this revision. Start a new creation for a different scope.",
+                );
+            }
+        }
+        let check = validate(&draft, pack, target);
+        if !check.valid {
+            let fallback = readable_fallback(&draft, pack);
+            let mut result = CallToolResult::structured_error(
+                json!({"status":"needs_repair","validation":check,"fallback":fallback}),
+            );
+            if let Some(text) = fallback {
+                result.content.push(ContentBlock::text(text));
+            }
+            return result;
+        }
+        let view = build_view(&draft, pack);
+        let fallback = view.fallback.clone();
+        let mut result = if render && target != Target::Text {
+            let export = if target == Target::SiteExport {
+                match export_html(view.clone(), pack) {
+                    Ok(html) => Some(html),
+                    Err(_) => {
+                        return repair(
+                            "EXPORT_FAILED",
+                            "/draft",
+                            "Retry the export or use the sourced text.",
+                        );
+                    }
+                }
+            } else {
+                None
+            };
+            let mut result = CallToolResult::structured(json!({
+                "status":"rendered", "target":target, "validation":check, "draft":draft,
+                "base_digest":base.as_ref().map(|base| &base.digest), "view":view,
+                "delivery":{"export_available":export.is_some(),"offline":export.is_some()}
+            }));
+            if let Some(html) = export {
+                result = result.with_meta(Some(MetaObject(object(json!({"export_html":html})))));
+            }
+            result
+        } else {
+            CallToolResult::structured(
+                json!({"status":"validated","validation":check,"fallback":fallback}),
+            )
+        };
+        result.content = vec![ContentBlock::text(fallback)];
+        result
+    }
+}
+
+fn parse<T: DeserializeOwned>(
+    args: Value,
+    call: impl FnOnce(T) -> CallToolResult,
+) -> CallToolResult {
+    match serde_json::from_value(args) {
+        Ok(value) => call(value),
+        Err(error) => repair(
+            "INVALID_ARGUMENTS",
+            "",
+            &format!("Match the tool's input contract. {error}"),
+        ),
+    }
+}
+
+fn repair(code: &str, path: &str, repair: &str) -> CallToolResult {
+    CallToolResult::structured_error(json!({"status":"needs_repair","issues":[{
+        "code":code,"path":path,"severity":"blocking","repair":repair
+    }]}))
+}
+
+fn internal_error(_: serde_json::Error) -> ErrorData {
+    ErrorData::internal_error("Could not serialize the catalogue record", None)
+}
+
+fn object(value: Value) -> JsonObject {
+    value
+        .as_object()
+        .expect("schema and metadata must be objects")
+        .clone()
+}
+
+fn tool(name: &'static str, title: &'static str, description: &'static str, schema: Value) -> Tool {
+    Tool::new(name, description, object(schema))
+        .with_title(title)
+        .with_annotations(
+            ToolAnnotations::with_title(title)
+                .read_only(true)
+                .destructive(false)
+                .idempotent(true)
+                .open_world(false),
+        )
+}
+
+fn tools() -> Vec<Tool> {
+    let targets = json!({"type":"string","enum":["text","mcp_app","site_export"]});
+    let creation = json!({"type":"object","additionalProperties":false,"required":["draft","target"],"properties":{
+        "draft":{"type":"object","description":"The complete draft returned by prepare_creation, with narrative adapted and evidence references intact."},
+        "target":targets,
+        "base":{"type":"object","additionalProperties":false,"required":["draft","target","digest"],"description":"Use for a follow-up that preserves the previous result's evidence.","properties":{"draft":{"type":"object"},"target":targets,"digest":{"type":"string"}}}
+    }});
+    vec![
+        tool("prepare_creation", "Plan a sourced knowledge experience", "Use for ordinary questions about the Paris flood of January 1910 (including the early twentieth century flood), the Seine's 1910 peak, or Apollo 11 and the first Moon landing. Return the best available recipe, scope assumption, evidence gaps and a pinned starter draft. Prefer text for brief factual questions or when the host cannot display an MCP App. For other subjects use independently verified sources.",
+            json!({"type":"object","additionalProperties":false,"required":["goal"],"properties":{"goal":{"type":"string","minLength":1,"maxLength":2000},"audience":{"type":"string"},"language":{"type":"string","description":"Language tag, e.g. en or fr"},"output_preference":targets,"host_capabilities":{"type":"object","additionalProperties":false,"properties":{"mcp_apps":{"type":"boolean","description":"Set only when the host can report MCP App support"}}},"topic_id":{"type":"string","description":"An already resolved topic ID for follow-up requests"}}})),
+        tool("search_catalogue", "Find knowledge sources and tools", "Search providers, reviewed topic packs and tools by capability, such as a map generator accepting GeoJSON. Results describe review, availability and reuse limitations. Call only configured tools in the host, according to their own contracts.",
+            json!({"type":"object","additionalProperties":false,"properties":{"query":{"type":"string"},"kind":{"type":"string"},"capabilities":{"type":"array","items":{"type":"string"}},"input_format":{"type":"string"},"output_format":{"type":"string"},"target":targets,"offline":{"type":"boolean"},"cursor":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":25}}})),
+        tool("get_resource", "Read a catalogue record", "Retrieve one bounded pinned topic pack, provider, tool entry or recipe by its returned ID or URI. Use the source and claim records when adapting an explanation.",
+            json!({"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string"}}})),
+        tool("validate_creation", "Check a sourced draft", "Validate the package and get actionable checks plus a readable sourced fallback on success. Use target text for a sourced response without a widget. A schema pass does not verify authored prose.", creation.clone()),
+        tool("render_creation", "Show the sourced experience", "Display a validated historical experience with linked events, places, images and sources, or offer downloadable standalone HTML for site_export. Use after adapting and validating the prepared draft. Provide the same draft and target and keep the result's validated digest for follow-ups.", creation)
+            .with_meta(MetaObject(object(json!({"ui":{"resourceUri":UI_URI}})))),
+    ]
+}
+
+pub fn export_draft(draft: &Draft, pack: &Pack) -> Result<String, String> {
+    let report = validate(draft, pack, Target::SiteExport);
+    if report.valid {
+        export_html(build_view(draft, pack), pack).map_err(|error| error.to_string())
+    } else {
+        Err(serde_json::to_string_pretty(&report).expect("validation report serializes"))
+    }
+}

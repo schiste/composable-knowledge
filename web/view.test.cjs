@@ -1,0 +1,100 @@
+// SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors
+// SPDX-License-Identifier: MIT
+
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const { changeSelection, dateMatch, overviewState, visibleRecords, sourceURL, previewURL } = require("./view.js");
+
+const day = (date) => ({ from: "1910-01-" + date, through: "1910-01-" + date, precision: "day" });
+const event = (id, label, date, place_ids, claim_ids) => ({ id, label, date, place_ids, claim_ids });
+const view = {
+  title: "The January 1910 Paris flood",
+  language: "en-GB",
+  scope_note: "This collection covers January 1910 in Paris.",
+  narrative: [
+    { id: "navigation-stopped", text: "Navigation on the Seine stopped in Paris on 20 January.", claim_ids: ["navigation-stopped"] },
+    { id: "station-flooded", text: "Flooding at Saint-Lazare station interrupted suburban trains.", claim_ids: ["station-flooded"] },
+    { id: "gauge-peak", text: "The reading was 8.62 m at Pont d’Austerlitz.", claim_ids: ["gauge-peak"], evidence: [{ source_id: "archives", locator: "Page 1, 28 January entry" }] },
+    { id: "combined", text: "The station flooded before the flood peak.", claim_ids: ["station-flooded", "gauge-peak"] },
+  ],
+  events: [
+    event("navigation", "Navigation stopped", day("20"), [], ["navigation-stopped"]),
+    event("station", "Saint-Lazare station flooded", day("26"), ["saint-lazare"], ["station-flooded"]),
+    event("peak", "Flood peak at Austerlitz gauge", day("28"), ["austerlitz"], ["gauge-peak"]),
+  ],
+  places: [
+    { id: "saint-lazare", label: "Saint-Lazare station", role: "event_site" },
+    { id: "austerlitz", label: "Pont d’Austerlitz", role: "measurement_site", coordinates: { latitude: 48.844, longitude: 2.365 } },
+    { id: "grands-augustins", label: "Quai des Grands-Augustins", role: "depicted_place", coordinates: { latitude: 48.854, longitude: 2.345 } },
+  ],
+  media: [{
+    id: "quai-photo", date: day("28"), place_ids: ["grands-augustins"], event_ids: [],
+    caption: "Quai des Grands-Augustins on 28 January", credit: "Agence Rol / BnF",
+    url: "https://catalogue.bnf.fr/ark:/12148/cb40479361t",
+    preview_url: "https://example.test/unavailable.jpg",
+  }],
+  sources: [{ id: "archives", title: "Archives de Paris chronology", url: "https://archives.paris.fr/" }],
+  components: ["timeline", "place-list", "map", "media", "explanation", "source-inspector"]
+    .map((type) => ({ type: type + "@0.1", mode: type === "media" ? "preview" : null })),
+  initial_state: overviewState(),
+};
+
+function expectRecords(state, events, places, media) {
+  const records = visibleRecords(view, state);
+  const ids = (records) => records.map((record) => record.id);
+  assert.deepEqual(ids(records.events), events);
+  assert.deepEqual(ids(records.places), places);
+  assert.deepEqual(ids(records.media), media);
+  return records;
+}
+
+test("Paris overview, date, event, place and reset share one linked selection", () => {
+  let state = overviewState();
+  expectRecords(state, ["navigation", "station", "peak"], ["saint-lazare", "austerlitz", "grands-augustins"], ["quai-photo"]);
+  state = changeSelection(state, "date", day("20"));
+  expectRecords(state, ["navigation"], [], []);
+  state = changeSelection(state, "date", day("28"));
+  const records = expectRecords(state, ["peak"], ["austerlitz", "grands-augustins"], ["quai-photo"]);
+  assert.deepEqual(records.narrative.map((record) => record.id), ["gauge-peak"]);
+  const eventState = changeSelection(state, "event", "peak");
+  assert.equal(eventState.date_range, null);
+  expectRecords(eventState, ["peak"], ["austerlitz"], []);
+  state = changeSelection(state, "place", "grands-augustins");
+  expectRecords(state, [], ["grands-augustins"], ["quai-photo"]);
+  const cleared = changeSelection(state, "clear-place");
+  expectRecords(cleared, ["peak"], ["austerlitz", "grands-augustins"], ["quai-photo"]);
+  state = changeSelection(state, "date", day("26"));
+  assert.equal(state.place_id, null);
+  expectRecords(state, ["station"], ["saint-lazare"], []);
+  state = changeSelection(state, "date", day("27"));
+  expectRecords(state, [], [], []);
+  assert.deepEqual(changeSelection(state, "reset"), overviewState());
+});
+
+test("date matching preserves uncertainty and excludes unknown dates from filtering", () => {
+  const interval = { from: "1910-01-25", through: "1910-01-28", precision: "approximate" };
+  assert.equal(dateMatch(interval, day("28")), "possible");
+  assert.equal(dateMatch(interval, day("27")), "possible");
+  assert.equal(dateMatch(interval, day("26")), "possible");
+  assert.equal(dateMatch(interval, day("20")), null);
+  assert.equal(dateMatch(interval, { from: "1910-01-25", through: "1910-01-28" }), "documented");
+  assert.equal(dateMatch(null, day("28")), null);
+  assert.equal(dateMatch(null, null), "unknown");
+});
+
+test("explicit event relation can include undated media independently of a calendar date", () => {
+  const linked = { ...view, media: [{ ...view.media[0], date: null, event_ids: ["peak"] }] };
+  assert.equal(visibleRecords(linked, changeSelection(overviewState(), "event", "peak")).media[0].id, "quai-photo");
+  assert.equal(visibleRecords(linked, changeSelection(overviewState(), "date", day("28"))).media.length, 0);
+});
+
+test("sources are web URLs and exported previews are local raster data", () => {
+  assert.equal(sourceURL("javascript:alert(1)"), null);
+  assert.equal(sourceURL("https://user:pass@example.com/"), null);
+  assert.equal(sourceURL("https://example.com/record#locator"), "https://example.com/record#locator");
+  assert.equal(previewURL("data:image/svg+xml;base64,YQ=="), null);
+  assert.equal(previewURL("data:image/png;base64,YQ=="), "data:image/png;base64,YQ==");
+  assert.equal(previewURL("https://example.com/photo.jpg"), null);
+});
+
+module.exports = view;

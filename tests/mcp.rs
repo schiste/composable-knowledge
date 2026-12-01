@@ -1,0 +1,263 @@
+use std::time::Duration;
+
+use axum::{
+    Router,
+    body::{Body, to_bytes},
+    http::{HeaderMap, Request, StatusCode},
+};
+use composable_knowledge::{catalogue::Catalogue, server::router};
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+struct Client {
+    service: Router,
+    next_id: u64,
+    session: Option<String>,
+    protocol: Option<String>,
+}
+
+impl Client {
+    fn new() -> Self {
+        let hosts = vec!["localhost".into(), "example.toolforge.org".into()];
+        Self {
+            service: router(Catalogue::load().unwrap(), hosts, Vec::new()).unwrap(),
+            next_id: 0,
+            session: None,
+            protocol: None,
+        }
+    }
+
+    async fn exchange(
+        &self,
+        message: Value,
+        host: &str,
+        origin: Option<&str>,
+    ) -> (StatusCode, HeaderMap, String) {
+        let mut request = Request::post("/mcp")
+            .header("host", host)
+            .header("content-type", "application/json")
+            .header("accept", "application/json, text/event-stream");
+        if let Some(origin) = origin {
+            request = request.header("origin", origin);
+        }
+        if let Some(session) = &self.session {
+            request = request.header("mcp-session-id", session);
+        }
+        if let Some(protocol) = &self.protocol {
+            request = request.header("mcp-protocol-version", protocol);
+        }
+        let response = self
+            .service
+            .clone()
+            .oneshot(request.body(Body::from(message.to_string())).unwrap())
+            .await
+            .unwrap();
+        let (parts, body) = response.into_parts();
+        let bytes = tokio::time::timeout(Duration::from_secs(5), to_bytes(body, 3 * 1024 * 1024))
+            .await
+            .unwrap()
+            .unwrap();
+        (
+            parts.status,
+            parts.headers,
+            String::from_utf8(bytes.to_vec()).unwrap(),
+        )
+    }
+
+    async fn request(&mut self, method: &str, params: Value) -> Value {
+        self.next_id += 1;
+        let message = json!({"jsonrpc":"2.0","id":self.next_id,"method":method,"params":params});
+        let (status, headers, body) = self.exchange(message, "example.toolforge.org", None).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        if let Some(session) = headers.get("mcp-session-id") {
+            self.session = Some(session.to_str().unwrap().into());
+        }
+        let reply = if headers
+            .get("content-type")
+            .is_some_and(|value| value.as_bytes().starts_with(b"text/event-stream"))
+        {
+            body.lines()
+                .filter_map(|line| line.strip_prefix("data:"))
+                .filter_map(|data| serde_json::from_str::<Value>(data.trim_start()).ok())
+                .find(|reply| reply["id"] == self.next_id)
+                .unwrap_or_else(|| panic!("No MCP reply for {method}."))
+        } else {
+            serde_json::from_str::<Value>(&body)
+                .unwrap_or_else(|error| panic!("Invalid MCP reply for {method}: {error}"))
+        };
+        assert_eq!(reply["id"], self.next_id);
+        assert!(reply.get("error").is_none(), "{reply}");
+        reply["result"].clone()
+    }
+
+    async fn tool(&mut self, name: &str, arguments: Value) -> Value {
+        self.request("tools/call", json!({"name":name,"arguments":arguments}))
+            .await
+    }
+
+    async fn initialize(&mut self) {
+        let result = self.request("initialize", json!({
+            "protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"acceptance-test","version":"0.1"}
+        })).await;
+        assert!(result["capabilities"]["tools"].is_object());
+        self.protocol = result["protocolVersion"].as_str().map(str::to_owned);
+        let message = json!({"jsonrpc":"2.0","method":"notifications/initialized"});
+        let (status, _, body) = self.exchange(message, "example.toolforge.org", None).await;
+        assert_eq!(status, StatusCode::ACCEPTED, "{body}");
+    }
+}
+
+#[tokio::test]
+async fn streamable_http_tools_keep_evidence_through_render_revision_and_export() {
+    let mut mcp = Client::new();
+    mcp.initialize().await;
+    let list = mcp.request("tools/list", json!({})).await;
+    let tools = list["tools"].as_array().unwrap();
+    let render = tools
+        .iter()
+        .find(|item| item["name"] == "render_creation")
+        .unwrap();
+    let uri = &render["_meta"]["ui"]["resourceUri"];
+    let app = mcp.request("resources/read", json!({"uri":uri})).await;
+    let html = app["contents"][0]["text"].as_str().unwrap();
+    assert_eq!(app["contents"][0]["mimeType"], "text/html;profile=mcp-app");
+    assert!(html.contains("ui/initialize") && html.contains("quai-photo-carnavalet"));
+
+    let discovery = mcp
+        .tool(
+            "search_catalogue",
+            json!({"query":"map generator","input_format":"geojson","offline":true}),
+        )
+        .await;
+    let discovery = &discovery["structuredContent"];
+    assert_eq!(discovery["matched_capability"], "map.generate");
+    assert_eq!(discovery["entries"].as_array().unwrap().len(), 2);
+    assert!(
+        discovery["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|entry| entry["access"]["status"] == "example")
+    );
+
+    let prepared = mcp.tool("prepare_creation", json!({"goal":"I want to know more about the Paris flood of the early twentieth century."})).await;
+    let plan = &prepared["structuredContent"];
+    assert_eq!(plan["topic"]["id"], "paris1910");
+    let schema = mcp
+        .request("resources/read", json!({"uri":plan["package_schema_uri"]}))
+        .await;
+    assert_eq!(schema["contents"][0]["mimeType"], "application/schema+json");
+    let pack = mcp
+        .tool("get_resource", json!({"id":plan["topic"]["uri"]}))
+        .await;
+    assert_eq!(pack["structuredContent"]["pack"]["id"], "paris1910");
+
+    let args = json!({"draft":plan["draft"],"target":plan["target"]});
+    let checked = mcp.tool("validate_creation", args.clone()).await;
+    let digest = &checked["structuredContent"]["validation"]["digest"];
+    assert_eq!(checked["isError"], false, "{checked}");
+    let rendered = mcp.tool("render_creation", args.clone()).await;
+    let result = &rendered["structuredContent"];
+    assert_eq!(&result["validation"]["digest"], digest);
+    assert_eq!(result["view"]["media"].as_array().unwrap().len(), 2);
+    assert!(
+        rendered["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("8.62")
+    );
+
+    let mut revised = plan["draft"].clone();
+    revised["intent"]["audience"] = json!("nine-year-old");
+    revised["interaction"]["initial_state"]["place_id"] = json!("grands-augustins");
+    let revision = mcp.tool("render_creation", json!({
+        "draft":revised, "target":"mcp_app", "base":{"draft":plan["draft"],"target":"mcp_app","digest":digest}
+    })).await;
+    let result = &revision["structuredContent"];
+    assert_eq!(&result["base_digest"], digest);
+    assert_ne!(&result["validation"]["digest"], digest);
+    assert_eq!(result["draft"]["selection"], plan["draft"]["selection"]);
+    assert_eq!(
+        result["view"]["initial_state"]["place_id"],
+        "grands-augustins"
+    );
+
+    revised["selection"]["media_ids"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!("wrong-media"));
+    let invalid = mcp
+        .tool(
+            "render_creation",
+            json!({"draft":revised,"target":"mcp_app"}),
+        )
+        .await;
+    assert_eq!(invalid["isError"], true);
+    assert!(
+        invalid["structuredContent"]["validation"]["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|issue| issue["code"] == "UNKNOWN_MEDIA")
+    );
+
+    let concise = mcp
+        .tool(
+            "prepare_creation",
+            json!({"goal":"In one sentence, what did 8.62 metres mean at Austerlitz?"}),
+        )
+        .await;
+    let concise = &concise["structuredContent"];
+    assert_eq!(concise["target"], "text");
+    let fallback = mcp
+        .tool(
+            "validate_creation",
+            json!({"draft":concise["draft"],"target":"text"}),
+        )
+        .await;
+    let fallback = fallback["structuredContent"]["fallback"].as_str().unwrap();
+    assert!(fallback.contains("8.62") && !fallback.contains("Saint-Lazare"));
+    let gap = mcp
+        .tool(
+            "prepare_creation",
+            json!({"goal":"What happened during the 2016 Paris flood?"}),
+        )
+        .await;
+    assert_eq!(gap["structuredContent"]["status"], "insufficient_evidence");
+
+    let apollo = mcp
+        .tool(
+            "prepare_creation",
+            json!({"goal":"Explore the first Moon landing","output_preference":"site_export"}),
+        )
+        .await;
+    let draft = &apollo["structuredContent"]["draft"];
+    let export = mcp
+        .tool(
+            "render_creation",
+            json!({"draft":draft,"target":"site_export"}),
+        )
+        .await;
+    assert_eq!(export["isError"], false, "{}", export["structuredContent"]);
+    let html = export["_meta"]["export_html"].as_str().unwrap();
+    assert!(html.contains("data:image/jpeg;base64,") && html.contains("Neil Armstrong / NASA"));
+    assert!(html.contains("nasa-brand-center/images-and-media"));
+}
+
+#[tokio::test]
+async fn rejects_an_unlisted_host_or_origin() {
+    let mcp = Client::new();
+    let message = json!({"jsonrpc":"2.0","id":1,"method":"ping"});
+    let (host_status, _, _) = mcp
+        .exchange(message.clone(), "unlisted.example", None)
+        .await;
+    let (origin_status, _, _) = mcp
+        .exchange(
+            message,
+            "example.toolforge.org",
+            Some("https://unlisted.example"),
+        )
+        .await;
+    assert!(host_status.is_client_error());
+    assert_eq!(origin_status, StatusCode::FORBIDDEN);
+}

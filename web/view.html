@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Composable Knowledge</title>
+  <style>/*__VIEW_CSS__*/</style>
+</head>
+<body>
+  <main>
+    <p id="app-status" role="status">Waiting for the experience…</p>
+    <div id="export-controls" hidden>
+      <button type="button" class="secondary" id="download" hidden>Download HTML</button>
+      <p id="export-status" class="detail" role="status"></p>
+    </div>
+    <div id="experience" hidden>
+      <header class="intro">
+        <h1 id="title"></h1>
+        <p id="scope" class="scope" hidden></p>
+        <div id="overview" class="overview" hidden></div>
+      </header>
+      <section id="controls" aria-labelledby="explore-heading" hidden>
+        <div class="section-heading">
+          <h2 id="explore-heading">Explore the collection</h2>
+          <button type="button" class="secondary" id="reset">Reset</button>
+        </div>
+        <form id="date-filter">
+          <label>From <input type="date" name="from" min="0001-01-01" max="9999-12-31" required></label>
+          <label>Through <input type="date" name="through" min="0001-01-01" max="9999-12-31" required></label>
+          <button type="submit">Filter dates</button>
+        </form>
+        <p id="selection-status" role="status" aria-atomic="true"></p>
+        <button type="button" class="secondary" id="clear-place" hidden>Clear place</button>
+      </section>
+      <section id="explanation" aria-labelledby="explanation-heading" hidden>
+        <h2 id="explanation-heading">Explanation</h2>
+        <div id="explanation-content"></div>
+      </section>
+      <div id="records" class="record-grid">
+        <section id="timeline" aria-labelledby="timeline-heading" hidden>
+          <h2 id="timeline-heading">Timeline</h2>
+          <ul id="event-list" class="records events" role="list"></ul>
+        </section>
+        <section id="places" aria-labelledby="places-heading" hidden>
+          <h2 id="places-heading">Places</h2>
+          <div id="map" hidden></div>
+          <ul id="place-list" class="records" role="list"></ul>
+        </section>
+      </div>
+      <section id="media" aria-labelledby="media-heading" hidden>
+        <h2 id="media-heading">Media</h2>
+        <div id="media-list" class="media-list"></div>
+      </section>
+      <section id="sources" aria-labelledby="sources-heading" hidden>
+        <h2 id="sources-heading">Sources</h2>
+        <ul id="source-list" class="source-list" role="list"></ul>
+      </section>
+    </div>
+    <noscript><p>JavaScript is required to explore this collection.</p></noscript>
+  </main>
+
+  <dialog id="source-dialog" aria-labelledby="source-title">
+    <form method="dialog" class="dialog-close">
+      <button type="submit" class="secondary">Close</button>
+    </form>
+    <h2 id="source-title"></h2>
+    <div id="source-details"></div>
+  </dialog>
+
+  <script type="application/json" id="view-data">__VIEW_DATA__</script>
+  <script>/*__VIEW_JS__*/</script>
+</body>
+</html>

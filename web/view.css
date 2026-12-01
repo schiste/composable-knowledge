@@ -1,0 +1,195 @@
+/* SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors */
+/* SPDX-License-Identifier: MIT */
+
+:root {
+  color-scheme: light dark;
+  --canvas: #f9f8f4;
+  --ink: #172824;
+  --muted: #4a6058;
+  --line: #ccd7cb;
+  --panel: #ffffff;
+  --wash: #edf2e8;
+  --accent: #175346;
+  --on-accent: #ffffff;
+  --focus: #98601e;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { color-scheme: dark; }
+  :root:not([data-theme]) { --canvas: #14201b; --ink: #f1f3eb; --muted: #b7c5b9; --line: #4c6256; --panel: #1b2b23; --wash: #243a30; --accent: #a7dac1; --on-accent: #172824; --focus: #f7bd78; }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #14201b;
+  --ink: #f1f3eb;
+  --muted: #b7c5b9;
+  --line: #4c6256;
+  --panel: #1b2b23;
+  --wash: #243a30;
+  --accent: #a7dac1;
+  --on-accent: #172824;
+  --focus: #f7bd78;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+main {
+  width: min(100% - 2rem, 55rem);
+  margin: 0 auto;
+  padding-block: 1.65rem 2rem;
+}
+
+h1, h2, p { margin: 0; }
+#app-status { white-space: pre-line; }
+
+h1 {
+  font: 600 clamp(2.15rem, 5vw, 3.75rem)/1.02 Georgia, serif;
+  letter-spacing: -.025em;
+  max-width: 22ch;
+}
+
+h2 {
+  font: 600 clamp(1.35rem, 3vw, 1.8rem)/1.17 Georgia, serif;
+  letter-spacing: -.012em;
+}
+
+h3 { font-size: 1rem; margin: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+p + p { margin-top: .55rem; }
+.scope { margin-top: .75rem; color: var(--muted); }
+.overview { margin-top: 1rem; max-width: 67ch; }
+.overview .account + .account { margin-top: .55rem; }
+
+#export-controls { margin-bottom: .75rem; }
+#export-status:empty { display: none; }
+
+.intro { border-top: .35rem solid var(--accent); padding-block-start: 1.25rem; }
+main section { margin-top: 1.4rem; border-top: 1px solid var(--line); padding-top: .85rem; }
+.section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+
+#date-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .5rem .85rem;
+  margin-top: .8rem;
+}
+
+label { display: grid; gap: .2rem; font-size: .85rem; font-weight: 650; }
+input, button { font: inherit; }
+input, button, .record-button { min-height: 2.45rem; border: 1px solid var(--line); border-radius: .32rem; }
+input { background: var(--panel); color: var(--ink); padding: .35rem .55rem; }
+button { padding: .37rem .72rem; color: var(--on-accent); background: var(--accent); font-weight: 620; cursor: pointer; }
+button.secondary { color: var(--accent); background: transparent; }
+button:hover:not(.pin) { border-color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+#selection-status { color: var(--muted); margin-top: .75rem; }
+#clear-place { margin-top: .5rem; }
+#explanation-content, .records, .media-list, .source-list { margin-top: .65rem; }
+#explanation-content .account + .account { margin-top: .6rem; }
+.record-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0 1.1rem; }
+.records, .source-list { padding: 0; list-style: none; margin-bottom: 0; }
+.records { display: grid; gap: .5rem; }
+
+.records > li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  padding: .5rem .65rem;
+}
+
+.events > li { border-inline-start: .22rem solid var(--line); }
+.records > li:has([aria-pressed="true"]) { border-color: var(--accent); background: var(--wash); }
+
+.record-button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink);
+  display: block;
+  line-height: 1.25;
+  padding-inline: 0;
+  text-align: start;
+  width: 100%;
+}
+
+.record-button:hover:not(.pin) { text-decoration: underline; border-color: transparent; }
+.detail { color: var(--muted); font-size: .875rem; }
+.evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .4rem;
+  margin-top: .25rem;
+}
+
+.evidence button {
+  background: none;
+  border-color: transparent;
+  color: var(--accent);
+  font-size: .82rem;
+  font-weight: 600;
+  min-height: 1.75rem;
+  padding: .12rem .25rem;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
+.source-list li + li { margin-top: .35rem; }
+.media-list { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+figure { margin: 0; padding: .65rem .75rem; background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; }
+figure img { width: 100%; max-height: 25rem; object-fit: contain; display: block; margin-bottom: .65rem; }
+figure .detail { margin-top: .25rem; }
+
+#map { margin-top: .65rem; }
+.map-plot {
+  position: relative;
+  min-height: 11rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background-color: var(--wash);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 20% 25%;
+}
+
+.map-note { margin-top: .35rem; }
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  font-size: .8rem;
+  min-width: 1.8rem;
+  min-height: 1.8rem;
+  padding: .08rem;
+  outline-offset: 2px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.pin:hover, .pin[aria-pressed="true"] { color: var(--accent); background: var(--panel); z-index: 1; }
+
+dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  padding: 1rem;
+  width: min(32rem, calc(100% - 1.5rem));
+}
+
+dialog::backdrop { background: rgb(13 23 19 / .55); }
+.dialog-close { display: flex; justify-content: end; margin-bottom: .5rem; }
+#source-details { margin-top: .75rem; }
+#source-details a { display: inline-block; margin-top: .5rem; }

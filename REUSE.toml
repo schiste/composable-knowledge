@@ -1,7 +1,7 @@
 version = 1
 
 [[annotations]]
-path = ["CONTRIBUTING.md", "LICENSING.md", "THIRD_PARTY_NOTICES.md", "docs/**", "examples/catalogue/**", ".aethyme/overrides/agents.json"]
+path = ["CONTRIBUTING.md", "LICENSING.md", "THIRD_PARTY_NOTICES.md", "docs/**", "examples/catalogue/**", "data/**/*.json", "data/catalogue.json", "data/ASSET-NOTICES.md", ".aethyme/overrides/agents.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Christophe Henner and Composable Knowledge contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
@@ -25,7 +25,19 @@ SPDX-FileCopyrightText = ["2026 Christophe Henner and Composable Knowledge contr
 SPDX-License-Identifier = "MIT AND Apache-2.0"
 
 [[annotations]]
-path = ["LICENSE", "REUSE.toml", ".gitattributes", ".aethyme/gates.toml", ".github/**", "scripts/**", "schemas/**", "src/**", "tests/**"]
+path = ["LICENSE", "Cargo.toml", "Cargo.lock", "Procfile", "web/**", "REUSE.toml", ".gitattributes", ".aethyme/gates.toml", ".github/**", "scripts/**", "schemas/**", "src/**", "tests/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Christophe Henner and Composable Knowledge contributors"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["data/assets/as11-40-5903.jpg"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "1969 Neil Armstrong / NASA"
+SPDX-License-Identifier = "LicenseRef-NASA-Media"
+
+[[annotations]]
+path = ["data/assets/paris-carnavalet-ph83254.jpg"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "1910 Identité judiciaire / Musée Carnavalet – Histoire de Paris"
+SPDX-License-Identifier = "CC0-1.0"

@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+/target/
 
 # Local Aethyme state
 .aethyme/broker.db*

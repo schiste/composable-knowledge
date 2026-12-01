@@ -1,0 +1,63 @@
+{
+  "source": {
+    "id": "november-record",
+    "title": "Paris 1910 Inondation port de la Gare.jpg",
+    "provider_id": "wikimedia-commons",
+    "url": "https://commons.wikimedia.org/w/index.php?title=File:Paris_1910_Inondation_port_de_la_Gare.jpg&oldid=1276373105",
+    "upstream_id": "File:Paris 1910 Inondation port de la Gare.jpg",
+    "version": "1276373105",
+    "retrieved_on": "2026-12-01",
+    "review": {
+      "status": "reviewed",
+      "checked_on": "2026-12-01",
+      "reviewer": "Composable Knowledge",
+      "method": "indexed_file_page",
+      "scope": "Date field reads 21 November 1910. Excluded from the January pack."
+    },
+    "rights": {
+      "status": "link_only",
+      "link": true,
+      "embed": false,
+      "copy": false,
+      "terms_url": null,
+      "attribution": "Agence Rol / Bibliothèque nationale de France",
+      "note": "Only a catalogue link is needed for the date rejection fixture."
+    }
+  },
+  "media": {
+    "id": "november-photo",
+    "title": "Flooding at Port de la Gare in November",
+    "date": {
+      "from": "1910-11-21",
+      "through": "1910-11-21",
+      "precision": "day"
+    },
+    "place_ids": [],
+    "event_ids": [],
+    "source_id": "november-record",
+    "url": "https://commons.wikimedia.org/w/index.php?title=File:Paris_1910_Inondation_port_de_la_Gare.jpg&oldid=1276373105",
+    "attribution": "Agence Rol / Bibliothèque nationale de France",
+    "rights": {
+      "status": "link_only",
+      "link": true,
+      "embed": false,
+      "copy": false,
+      "terms_url": null,
+      "attribution": "Agence Rol / Bibliothèque nationale de France",
+      "note": "Only a catalogue link is needed for the date rejection fixture."
+    },
+    "evidence": [
+      {
+        "source_id": "november-record",
+        "locator": "File page, Date field"
+      }
+    ],
+    "review": {
+      "status": "reviewed",
+      "checked_on": "2026-12-01",
+      "reviewer": "Composable Knowledge",
+      "method": "indexed_file_page",
+      "scope": "The depicted date is outside the January scope."
+    }
+  }
+}

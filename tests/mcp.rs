@@ -268,6 +268,19 @@ async fn streamable_http_tools_keep_evidence_through_render_revision_and_export(
     let prepared = mcp.tool("prepare_creation", json!({"goal":"I want to know more about the Paris flood of the early twentieth century."})).await;
     let plan = &prepared["structuredContent"];
     assert_eq!(plan["topic"]["id"], "paris1910");
+    let map_guide = mcp
+        .tool("get_resource", json!({"id":plan["map_guide_uri"]}))
+        .await;
+    assert_eq!(
+        map_guide["structuredContent"]["uri"],
+        "knowledge://guides/interactive-map/v1"
+    );
+    assert!(
+        map_guide["structuredContent"]["guide"]
+            .as_str()
+            .unwrap()
+            .contains("reduced motion")
+    );
     let guide_uri = &plan["design_guide_uri"];
     assert_eq!(guide_uri, "knowledge://guides/experience-design/v1");
     let resources = mcp.request("resources/list", json!({})).await;

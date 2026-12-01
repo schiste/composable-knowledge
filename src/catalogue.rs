@@ -15,6 +15,10 @@ pub const COMPOSE_SKILL_ID: &str = "compose-sourced-experience";
 pub const COMPOSE_SKILL_URI: &str = "knowledge://skills/compose-sourced-experience/v1";
 pub const COMPOSE_SKILL: &str =
     include_str!("../examples/skills/compose-sourced-experience/SKILL.md");
+pub const MAP_GUIDE_ID: &str = "interactive-map-guide";
+pub const MAP_GUIDE_URI: &str = "knowledge://guides/interactive-map/v1";
+pub const MAP_GUIDE: &str =
+    include_str!("../examples/skills/compose-sourced-experience/references/maps.md");
 pub const GUIDE: &str = include_str!("../docs/recipe.md");
 
 pub struct CreationExample {
@@ -141,6 +145,12 @@ impl Catalogue {
                     "delivery_targets": [Target::McpApp,Target::SiteExport]},
                 "fallback": "Sourced answer with the recorded readout and evidence locators.",
                 "examples": CREATION_EXAMPLES.iter().map(|example| example.uri).collect::<Vec<_>>()
+            }),
+            json!({
+                "id": MAP_GUIDE_ID, "title": "Interactive map design guide", "version": "1",
+                "kind": "guide", "capabilities": ["map.design"],
+                "summary": "Plan a sourced, animated or interactive map with accessible controls and an offline fallback.",
+                "uri": MAP_GUIDE_URI, "access": {"mode": "local_resource", "status": "available"}
             }),
             json!({
                 "id": "point-map", "title": "Documented point map", "version": "0.1",
@@ -298,6 +308,7 @@ impl Catalogue {
             "assumption":format!("Interpreting the question as {}.", pack.title),
             "recipe_uri":GUIDE_URI,
             "design_guide_uri":DESIGN_GUIDE_URI,
+            "map_guide_uri":(target != Target::Text && pack.places.iter().any(|place| place.geometry.is_some())).then_some(MAP_GUIDE_URI),
             "creation_example_uri":CREATION_EXAMPLES.iter().find(|example| example.topic_uri == pack.uri).map(|example| example.uri),
             "package_schema_uri":SCHEMA_URI,
             "evidence_gaps":gaps,

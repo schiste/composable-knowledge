@@ -12,7 +12,8 @@ use crate::{
     catalogue::{
         CATALOGUE_URI, COMPOSE_SKILL, COMPOSE_SKILL_ID, COMPOSE_SKILL_URI, CREATION_EXAMPLES,
         Catalogue, DESIGN_GUIDE, DESIGN_GUIDE_ID, DESIGN_GUIDE_URI, GUIDE, GUIDE_URI, MAP_EXAMPLES,
-        MAP_EXAMPLES_ID, MAP_EXAMPLES_URI, Prepare, SCHEMA_URI, Search,
+        MAP_EXAMPLES_ID, MAP_EXAMPLES_URI, MAP_GUIDE, MAP_GUIDE_ID, MAP_GUIDE_URI, Prepare,
+        SCHEMA_URI, Search,
     },
     package::{Draft, Pack, Target, build_view, evidence_unchanged, readable_fallback, validate},
     render::{UI_MIME, UI_URI, app_html, export_html},
@@ -114,6 +115,7 @@ impl ServerHandler for KnowledgeServer {
                 .with_mime_type(UI_MIME),
             Resource::new(GUIDE_URI, "historical-event-recipe").with_mime_type("text/markdown"),
             Resource::new(DESIGN_GUIDE_URI, DESIGN_GUIDE_ID).with_mime_type("text/markdown"),
+            Resource::new(MAP_GUIDE_URI, MAP_GUIDE_ID).with_mime_type("text/markdown"),
             Resource::new(COMPOSE_SKILL_URI, COMPOSE_SKILL_ID).with_mime_type("text/markdown"),
             Resource::new(CATALOGUE_URI, "knowledge-catalogue").with_mime_type("application/json"),
             Resource::new(SCHEMA_URI, "creation-package-schema")
@@ -150,6 +152,7 @@ impl ServerHandler for KnowledgeServer {
             GUIDE_URI => ResourceContents::text(GUIDE, &uri).with_mime_type("text/markdown"),
             DESIGN_GUIDE_URI => ResourceContents::text(DESIGN_GUIDE, &uri).with_mime_type("text/markdown"),
             COMPOSE_SKILL_URI => ResourceContents::text(COMPOSE_SKILL, &uri).with_mime_type("text/markdown"),
+            MAP_GUIDE_URI => ResourceContents::text(MAP_GUIDE, &uri).with_mime_type("text/markdown"),
             MAP_EXAMPLES_URI => ResourceContents::text(MAP_EXAMPLES, &uri).with_mime_type("application/json"),
             SCHEMA_URI => ResourceContents::text(
                 serde_json::to_string(&schemars::schema_for!(Draft)).map_err(internal_error)?,
@@ -213,6 +216,7 @@ impl KnowledgeServer {
             COMPOSE_SKILL_URI | COMPOSE_SKILL_ID => {
                 json!({"uri":COMPOSE_SKILL_URI,"skill":COMPOSE_SKILL})
             }
+            MAP_GUIDE_URI | MAP_GUIDE_ID => json!({"uri":MAP_GUIDE_URI,"guide":MAP_GUIDE}),
             MAP_EXAMPLES_URI | MAP_EXAMPLES_ID => {
                 json!({"uri":MAP_EXAMPLES_URI,"contracts":serde_json::from_str::<Value>(MAP_EXAMPLES).expect("map contracts are loaded at startup")})
             }

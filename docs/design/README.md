@@ -4,6 +4,7 @@ These proposals make the v0.1 architecture decisions concrete enough to implemen
 
 | Design | What it settles |
 | --- | --- |
+| [v0.1 implementation plan](implementation-plan.md) | Cross-host milestones, shared creation rules and release checks |
 | [Curated sources and discovery tools](source-catalogue.md) | Provider scope, imports, record review, refresh and external discovery |
 | [Catalogue discovery for assistants](catalogue-discovery.md) | Search by capability, compare tools and retrieve compatible inputs and contracts |
 | [Worked Paris exchange](paris-worked-exchange.md) | Tool calls, package shape, validation repair, rendering and an audience revision |

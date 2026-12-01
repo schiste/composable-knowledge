@@ -5,6 +5,9 @@ use serde_json::{Value, json};
 pub const SCHEMA_URI: &str = "knowledge://schemas/creation-package/v0.1";
 pub const GUIDE_URI: &str = "knowledge://recipes/historical-event/v0.1";
 pub const CATALOGUE_URI: &str = "knowledge://catalogue/v1";
+pub const DESIGN_GUIDE_ID: &str = "experience-design";
+pub const DESIGN_GUIDE_URI: &str = "knowledge://guides/experience-design/v1";
+pub const DESIGN_GUIDE: &str = include_str!("../docs/experience-design.md");
 pub const GUIDE: &str = include_str!("../docs/recipe.md");
 
 #[derive(Clone, Debug)]
@@ -65,6 +68,12 @@ impl Catalogue {
         })?;
         entries.extend([
             json!({"id":"historical-event","title":"Historical event recipe","version":"0.1","kind":"recipe","capabilities":["experience.historical_event"],"summary":"Explain a documented event across time and place.","uri":GUIDE_URI,"access":{"status":"available"}}),
+            json!({
+                "id": DESIGN_GUIDE_ID, "title": "Experience design guide",
+                "version": "1", "kind": "guide", "capabilities": ["experience.design"],
+                "summary": "Choose a useful interaction, stage evidence and adapt the view to the reader.",
+                "uri": DESIGN_GUIDE_URI, "access": {"status": "available"}
+            }),
             component("point-map", "Documented point map", "map.select_place", "Explore sourced place points linked to dates and evidence."),
         ]);
         entries.extend([
@@ -181,10 +190,11 @@ impl Catalogue {
             "target":target,
             "assumption":format!("Interpreting the question as {}.", pack.title),
             "recipe_uri":GUIDE_URI,
+            "design_guide_uri":DESIGN_GUIDE_URI,
             "package_schema_uri":SCHEMA_URI,
             "evidence_gaps":gaps,
             "draft":draft,
-            "next":"Read the pinned pack with get_resource. Adapt the narrative to the user's goal and audience while keeping claim IDs. Validate the draft; render it when a view or export is useful."
+            "next":"Read the pinned pack with get_resource and consult the design guide for an interactive view. Adapt the narrative to the user's goal and audience while keeping claim IDs. Validate the draft; render it when a view or export is useful."
         })
     }
 

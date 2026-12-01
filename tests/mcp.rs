@@ -143,6 +143,44 @@ async fn streamable_http_tools_keep_evidence_through_render_revision_and_export(
     let prepared = mcp.tool("prepare_creation", json!({"goal":"I want to know more about the Paris flood of the early twentieth century."})).await;
     let plan = &prepared["structuredContent"];
     assert_eq!(plan["topic"]["id"], "paris1910");
+    let guide_uri = &plan["design_guide_uri"];
+    assert_eq!(guide_uri, "knowledge://guides/experience-design/v1");
+    let resources = mcp.request("resources/list", json!({})).await;
+    assert!(
+        resources["resources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|resource| resource["uri"] == *guide_uri)
+    );
+    let design = mcp
+        .request("resources/read", json!({"uri":guide_uri}))
+        .await;
+    assert_eq!(design["contents"][0]["mimeType"], "text/markdown");
+    let guides = mcp
+        .tool(
+            "search_catalogue",
+            json!({"capabilities":["experience.design"]}),
+        )
+        .await;
+    let guide = &guides["structuredContent"]["entries"][0];
+    assert_eq!(&guide["uri"], guide_uri);
+    assert_eq!(guide["access"]["status"], "available");
+    assert!(
+        design["contents"][0]["text"]
+            .as_str()
+            .unwrap()
+            .starts_with("# Designing a sourced knowledge experience")
+    );
+    for id in [guide_uri, &guide["id"]] {
+        let fetched = mcp.tool("get_resource", json!({"id":id})).await;
+        assert_eq!(&fetched["structuredContent"]["uri"], guide_uri);
+        assert_eq!(
+            fetched["structuredContent"]["guide"],
+            design["contents"][0]["text"]
+        );
+    }
+
     let schema = mcp
         .request("resources/read", json!({"uri":plan["package_schema_uri"]}))
         .await;

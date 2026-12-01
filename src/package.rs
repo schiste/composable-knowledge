@@ -1538,10 +1538,9 @@ fn fallback(view: &View) -> String {
                         .iter()
                         .any(|id| event.claim_ids.contains(id))
                 })
+                && let Some(description) = &event.description
             {
-                if let Some(description) = &event.description {
-                    let _ = write!(text, " · {description}");
-                }
+                let _ = write!(text, " · {description}");
             }
             cite(&mut text, &event.references);
         }

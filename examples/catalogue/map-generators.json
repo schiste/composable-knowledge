@@ -1,0 +1,51 @@
+{
+  "schema_version": "0.1",
+  "entries": [
+    {
+      "id": "example.static-point-map",
+      "version": "0.1",
+      "kind": "tool",
+      "title": "Static point-map generator",
+      "summary": "Produce a captioned SVG from supplied point locations.",
+      "capabilities": ["map.generate"],
+      "use_when": ["Explain where documented events happened in an offline site or printable view."],
+      "input": {
+        "formats": ["geojson"],
+        "geometry_types": ["Point"],
+        "required_feature_fields": ["label", "source_ids"]
+      },
+      "output": {
+        "formats": ["svg"],
+        "delivery_targets": ["site_export"],
+        "interactive": false,
+        "offline": true
+      },
+      "evidence_role": "presentation",
+      "limitations": ["Requires supplied coordinates. Does not resolve addresses or document flood extent."],
+      "access": { "mode": "service_adapter", "status": "example" }
+    },
+    {
+      "id": "example.linked-point-map",
+      "version": "0.1",
+      "kind": "tool",
+      "title": "Linked point-map generator",
+      "summary": "Prepare a registered map component with point selection by place ID.",
+      "capabilities": ["map.generate", "map.select_place"],
+      "use_when": ["Link map selections to a timeline or explanation in a supported interactive view."],
+      "input": {
+        "formats": ["geojson"],
+        "geometry_types": ["Point"],
+        "required_feature_fields": ["place_id", "label", "source_ids"]
+      },
+      "output": {
+        "formats": ["component_config"],
+        "delivery_targets": ["mcp_app", "site_export"],
+        "interactive": true,
+        "offline": true
+      },
+      "evidence_role": "presentation",
+      "limitations": ["Requires registered component support. Returns component configuration with shared place IDs."],
+      "access": { "mode": "service_adapter", "status": "example" }
+    }
+  ]
+}

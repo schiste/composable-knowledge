@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Local Aethyme state
+.aethyme/broker.db*
+.aethyme/local/

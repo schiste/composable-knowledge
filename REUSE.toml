@@ -1,0 +1,13 @@
+version = 1
+
+[[annotations]]
+path = ["README.md", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "LICENSING.md", "docs/**", "examples/catalogue/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Christophe Henner and Composable Knowledge contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["LICENSE", "REUSE.toml", ".gitignore", ".gitattributes", ".aethyme/**", ".github/**", "scripts/**", "schemas/**", "src/**", "tests/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Christophe Henner and Composable Knowledge contributors"
+SPDX-License-Identifier = "MIT"

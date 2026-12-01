@@ -256,6 +256,25 @@ async fn streamable_http_tools_keep_evidence_through_render_revision_and_export(
         checkpoints[6]["flight_checkpoint"]["transmission"]["evidence"]["source_id"],
         "nasa-pao"
     );
+    let sources = view["sources"].as_array().unwrap();
+    for checkpoint in checkpoints {
+        let reading = &checkpoint["mission_reading"];
+        assert_ne!(reading["story"]["text"], reading["engineering"]["text"]);
+        for level in ["story", "flight", "engineering", "insight"] {
+            let note = &reading[level];
+            assert!(!note["text"].as_str().unwrap().is_empty());
+            let evidence = note["evidence"].as_array().unwrap();
+            assert!(!evidence.is_empty());
+            for citation in evidence {
+                assert!(!citation["locator"].as_str().unwrap().is_empty());
+                assert!(
+                    sources
+                        .iter()
+                        .any(|source| source["id"] == citation["source_id"])
+                );
+            }
+        }
+    }
     assert_eq!(view["media"].as_array().unwrap().len(), 12);
     assert!(
         view["fallback"]

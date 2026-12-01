@@ -23,7 +23,7 @@ cargo run --locked -- export paris1910 paris-flood.html
 cargo run --locked -- export apollo11 apollo-11.html
 ```
 
-The Apollo 11 export opens a flight replay with 12 checkpoints. Play the journey, use the timeline slider or choose a checkpoint by name. Each stop links to its measurements and archival records. The path and spacecraft sizes are schematic. Checkpoint times are ground elapsed times from the NASA chronology. The same view is available from the `render_creation` MCP tool for Apollo 11 packages that include the flight timeline.
+The Apollo 11 export opens a flight replay with 12 checkpoints. Play the journey at half, normal or double speed, scrub the flight path or choose a checkpoint by name. The reading depth ranges from Story to Engineering and stays selected as you move through the mission. Every stop includes a sourced field note, archival records and measurements. The [checkpoint readings](../data/packs/apollo11/reading-v1.json) are pinned to the Apollo 11 v2 evidence pack. The path and spacecraft sizes are schematic. Checkpoint times are ground elapsed times from the NASA chronology. The same view is available from the `render_creation` MCP tool for Apollo 11 packages that include the flight timeline.
 
 To export a composition from the service, save the `draft` returned by `render_creation` as JSON and run `cargo run --locked -- export-draft draft.json experience.html`. The same validation and attribution rules apply. The MCP App can request a download through hosts that support the download method.
 

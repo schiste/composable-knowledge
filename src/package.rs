@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::sync::LazyLock;
 
 pub const VERSION: &str = "0.1";
 pub const INTERACTION_PROFILE: &str = "historical-event-selection@0.1";
@@ -1185,6 +1186,59 @@ pub enum NarrativeLineage {
     Guidance,
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct MissionNote {
+    pub title: String,
+    pub text: String,
+    pub evidence: Vec<Citation>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct MissionReading {
+    pub story: MissionNote,
+    pub flight: MissionNote,
+    pub engineering: MissionNote,
+    pub insight: MissionNote,
+}
+
+impl MissionReading {
+    fn notes(&self) -> [&MissionNote; 4] {
+        [&self.story, &self.flight, &self.engineering, &self.insight]
+    }
+}
+
+#[derive(Deserialize)]
+struct MissionGuide {
+    topic_pack_uri: String,
+    checkpoints: BTreeMap<String, MissionReading>,
+}
+
+static APOLLO_READING: LazyLock<MissionGuide> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../data/packs/apollo11/reading-v1.json"))
+        .expect("bundled Apollo reading guide must follow the mission guide format")
+});
+
+fn mission_reading(pack: &Pack, event: &Event) -> Option<MissionReading> {
+    if event.flight_checkpoint.is_none() || pack.uri != APOLLO_READING.topic_pack_uri {
+        return None;
+    }
+    let reading = APOLLO_READING.checkpoints.get(&event.id)?;
+    reading
+        .notes()
+        .iter()
+        .all(|note| {
+            !note.evidence.is_empty()
+                && note.evidence.iter().all(|citation| {
+                    !citation.locator.trim().is_empty()
+                        && pack
+                            .sources
+                            .iter()
+                            .any(|source| source.id == citation.source_id && linkable(source))
+                })
+        })
+        .then(|| reading.clone())
+}
+
 #[derive(Clone, Debug, Serialize)]
 pub struct ViewEvent {
     pub id: String,
@@ -1197,6 +1251,8 @@ pub struct ViewEvent {
     pub measurements: Vec<Measurement>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub flight_checkpoint: Option<FlightCheckpoint>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mission_reading: Option<MissionReading>,
     #[serde(flatten)]
     pub references: References,
 }
@@ -1344,6 +1400,7 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
                     .filter_map(|claim| claim.measurement.clone())
                     .collect(),
                 flight_checkpoint: event.flight_checkpoint.clone(),
+                mission_reading: mission_reading(pack, event),
                 references: References::new(evidence),
             })
         })
@@ -1403,6 +1460,13 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
         .chain(places.iter().map(|record| &record.references))
         .chain(media.iter().map(|record| &record.references))
         .flat_map(|references| references.source_ids.iter())
+        .chain(
+            events
+                .iter()
+                .filter_map(|event| event.mission_reading.as_ref())
+                .flat_map(MissionReading::notes)
+                .flat_map(|note| note.evidence.iter().map(|citation| &citation.source_id)),
+        )
         .collect();
     let sources = pack
         .sources

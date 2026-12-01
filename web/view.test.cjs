@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const { changeSelection, dateMatch, overviewState, visibleRecords, sourceURL, previewURL } = require("./view.js");
 
-const { checkpoints, clockString } = require("./mission.js");
+const { checkpoints, clockString, replayPoint } = require("./mission.js");
 
 const day = (date) => ({ from: "1910-01-" + date, through: "1910-01-" + date, precision: "day" });
 const event = (id, label, date, place_ids, claim_ids) => ({ id, label, date, place_ids, claim_ids });
@@ -116,4 +116,12 @@ test("mission replay orders selected events by their clock and preserves date or
   assert.deepEqual(checkpoints({ ...mission, initial_state: { date_range: pack.scope } }), []);
   assert.deepEqual(checkpoints({ ...mission, initial_state: { place_id: "tranquility" } }), []);
   assert.deepEqual(checkpoints({ ...mission, presentation: undefined }), []);
+});
+
+
+test("mission replay keeps fractional progress between documented checkpoints", () => {
+  assert.deepEqual(replayPoint(6.5, 11), { index: 6, offset: 0.5 });
+  assert.deepEqual(replayPoint(7, 11), { index: 7, offset: 0 });
+  assert.deepEqual(replayPoint(-1, 11), { index: 0, offset: 0 });
+  assert.deepEqual(replayPoint(11.9, 11), { index: 11, offset: 0 });
 });

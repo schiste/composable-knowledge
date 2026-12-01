@@ -119,6 +119,7 @@
             <path data-arrival="earth_burn" d="M860 81 C903 98 922 168 854 214"/>
             <path data-arrival="reentry" d="M854 214 C658 323 371 324 218 272"/>
             <path data-arrival="splashdown" d="M218 272 Q182 292 175 292"/>
+            <path class="mission-flight-trace" pathLength="1"/>
           </g>
           <g class="mission-chart-labels">
             <text x="33" y="333">EARTH</text><text x="763" y="249">MOON</text>
@@ -174,31 +175,55 @@
         <button type="button" class="mission-texture-credit" hidden>Moon photo · NASA</button>
         <p class="mission-vehicle"><span class="mission-label">Vehicle</span><strong></strong></p>
       </div>
+      <section class="mission-controls" aria-label="Mission timeline">
+        <div class="mission-transport">
+          <button type="button" class="mission-arrow mission-prev" aria-label="Previous checkpoint">‹</button>
+          <button type="button" class="mission-play"><span class="mission-play-icon" aria-hidden="true">▶</span><span class="mission-play-label">Play journey</span></button>
+          <button type="button" class="mission-arrow mission-next" aria-label="Next checkpoint">›</button>
+        </div>
+        <div class="mission-scrub">
+          <label class="mission-label" for="mission-range">Mission timeline</label>
+          <input type="range" id="mission-range" min="0" value="0" step="0.01">
+        </div>
+        <div class="mission-play-options">
+          <label class="mission-speed-label" for="mission-speed"><span class="mission-label">Speed</span>
+            <select id="mission-speed" aria-label="Replay speed">
+              <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+            </select>
+          </label>
+          <button type="button" class="mission-reset">Reset</button>
+        </div>
+        <ol class="mission-milestones" aria-label="Flight checkpoints"></ol>
+      </section>
       <section class="mission-brief" aria-labelledby="mission-phase-title">
         <div class="mission-stamp"><span class="mission-label mission-step"></span><time class="mission-date"></time></div>
         <h2 id="mission-phase-title"></h2>
         <div class="mission-clock"><span class="mission-label">Ground elapsed time</span><strong></strong><span>From liftoff · hhh:mm:ss</span></div>
-        <p class="mission-description"></p>
-        <dl class="mission-telemetry"></dl>
+        <div class="mission-depth" hidden>
+          <label class="mission-label" for="mission-depth">Reading depth</label>
+          <input type="range" id="mission-depth" min="0" max="2" step="1" value="0" aria-valuetext="Story">
+          <div class="mission-depth-stops" role="group" aria-label="Reading depth presets">
+            <button type="button" data-depth="0" aria-pressed="true">Story</button>
+            <button type="button" data-depth="1" aria-pressed="false">How it worked</button>
+            <button type="button" data-depth="2" aria-pressed="false">Engineering</button>
+          </div>
+        </div>
+        <div class="mission-reading">
+          <h3 class="mission-reading-title" hidden></h3>
+          <p class="mission-description"></p>
+          <dl class="mission-telemetry"></dl>
+        </div>
+        <details class="mission-insight" hidden>
+          <summary><span class="mission-label">Field note</span><strong></strong></summary>
+          <p></p>
+          <button type="button" class="mission-citation mission-insight-source">Field note source <span aria-hidden="true">↗</span></button>
+        </details>
         <div class="mission-brief-links">
           <button class="mission-citation" type="button">Checkpoint sources <span aria-hidden="true">↗</span></button>
           <a href="#mission-archive-title">Photo and radio <span aria-hidden="true">↓</span></a>
         </div>
       </section>
     </div>
-    <section class="mission-controls" aria-label="Mission timeline">
-      <div class="mission-transport">
-        <button type="button" class="mission-arrow mission-prev" aria-label="Previous checkpoint">‹</button>
-        <button type="button" class="mission-play"><span class="mission-play-icon" aria-hidden="true">▶</span><span class="mission-play-label">Play journey</span></button>
-        <button type="button" class="mission-arrow mission-next" aria-label="Next checkpoint">›</button>
-      </div>
-      <div class="mission-scrub">
-        <label class="mission-label" for="mission-range">Mission timeline</label>
-        <input type="range" id="mission-range" min="0" value="0" step="1">
-      </div>
-      <button type="button" class="mission-reset">Reset</button>
-      <ol class="mission-milestones" aria-label="Flight checkpoints"></ol>
-    </section>
     <p class="mission-live" role="status" aria-atomic="true"></p>
     <section class="mission-archive" aria-labelledby="mission-archive-title">
       <h2 id="mission-archive-title" tabindex="-1">From the archive</h2>

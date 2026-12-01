@@ -46,6 +46,10 @@
             "locator": "How Big Was the Saturn V?"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "First-stage cutoff",
+        "value": "00:02:41.63"
       }
     },
     "earth-orbit": {
@@ -88,6 +92,10 @@
             "locator": "Ascent Phase, parking orbit conditions at 000:11:49.33"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Parking orbit period",
+        "value": "88.18 min"
       }
     },
     "moon-burn": {
@@ -130,6 +138,10 @@
             "locator": "Translunar Phase, spacecraft transposition, docking and ejection"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Injection burn",
+        "value": "346.83 s"
       }
     },
     "outbound": {
@@ -172,6 +184,10 @@
             "locator": "Translunar Phase, color television broadcast at 055:08"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Correction Δv",
+        "value": "20.9 ft/s"
       }
     },
     "lunar-orbit": {
@@ -214,6 +230,10 @@
             "locator": "Lunar Orbit/Lunar Surface Phase, television transmission at 078:20"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Lunar capture burn",
+        "value": "357.53 s"
       }
     },
     "eagle-descent": {
@@ -256,6 +276,10 @@
             "locator": "AS11-44-6574, Lunar module inspection after undocking"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Descent orbit low point",
+        "value": "7.8 nmi"
       }
     },
     "landing": {
@@ -298,6 +322,10 @@
             "locator": "Lunar Orbit/Lunar Surface Phase, touchdown and footnote 1"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Guidance overload alarms",
+        "value": "5"
       }
     },
     "moonwalk": {
@@ -348,6 +376,10 @@
             "locator": "Lunar Orbit/Lunar Surface Phase, passive seismic experiment results"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Time outside Eagle",
+        "value": "02:31:40"
       }
     },
     "lunar-liftoff": {
@@ -390,6 +422,10 @@
             "locator": "Lunar Orbit/Lunar Surface Phase, gimbal lock and final docking"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Ascent engine burn",
+        "value": "434.88 s"
       }
     },
     "earth-burn": {
@@ -432,6 +468,10 @@
             "locator": "Lunar Orbit/Lunar Surface Phase, cumulative lunar orbit at transearth injection"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Return injection speed",
+        "value": "8,589 ft/s"
       }
     },
     "reentry": {
@@ -474,6 +514,10 @@
             "locator": "Transearth Phase, weather and alternate splashdown point"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Entry interface speed",
+        "value": "11.03 km/s"
       }
     },
     "splashdown": {
@@ -516,6 +560,10 @@
             "locator": "Transearth Phase, apex-down position and inflatable uprighting system"
           }
         ]
+      },
+      "engineering_readout": {
+        "label": "Main parachutes",
+        "value": "3 × 83 ft"
       }
     }
   }

@@ -1194,11 +1194,19 @@ pub struct MissionNote {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct MissionReadout {
+    pub label: String,
+    pub value: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct MissionReading {
     pub story: MissionNote,
     pub flight: MissionNote,
     pub engineering: MissionNote,
     pub insight: MissionNote,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engineering_readout: Option<MissionReadout>,
 }
 
 impl MissionReading {

@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const { changeSelection, dateMatch, overviewState, visibleRecords, sourceURL, previewURL } = require("./view.js");
 
-const { checkpoints, clockString, replayPoint } = require("./mission.js");
+const { checkpoints, clockString, replayPoint, detailLayers } = require("./mission.js");
 
 const day = (date) => ({ from: "1910-01-" + date, through: "1910-01-" + date, precision: "day" });
 const event = (id, label, date, place_ids, claim_ids) => ({ id, label, date, place_ids, claim_ids });
@@ -124,4 +124,24 @@ test("mission replay keeps fractional progress between documented checkpoints", 
   assert.deepEqual(replayPoint(7, 11), { index: 7, offset: 0 });
   assert.deepEqual(replayPoint(-1, 11), { index: 0, offset: 0 });
   assert.deepEqual(replayPoint(11.9, 11), { index: 11, offset: 0 });
+});
+
+
+test("mission depth reveals separate data layers across the range", () => {
+  assert.deepEqual(detailLayers(0, 4), {
+    clock: false, mechanics: false, onboard: false, engineering: false, interval: false, measurements: 0,
+  });
+  assert.equal(detailLayers(18, 4).clock, true);
+  assert.equal(detailLayers(29, 4).measurements, 1);
+  assert.equal(detailLayers(45, 4).mechanics, true);
+  assert.equal(detailLayers(59, 4).onboard, true);
+  assert.equal(detailLayers(59, 4).engineering, false);
+  assert.equal(detailLayers(75, 4).measurements, 3);
+  assert.equal(detailLayers(75, 4).interval, false);
+  assert.deepEqual(detailLayers(100, 4), {
+    clock: true, mechanics: true, onboard: true, engineering: true, interval: true, measurements: 4,
+  });
+  assert.equal(detailLayers(100, 0).measurements, 0);
+  assert.equal(detailLayers(100, 0).onboard, false);
+  assert.equal(detailLayers(0, 4, false).measurements, 4);
 });

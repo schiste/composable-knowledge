@@ -260,6 +260,9 @@ async fn streamable_http_tools_keep_evidence_through_render_revision_and_export(
     for checkpoint in checkpoints {
         let reading = &checkpoint["mission_reading"];
         assert_ne!(reading["story"]["text"], reading["engineering"]["text"]);
+        let readout = &reading["engineering_readout"];
+        assert!(!readout["label"].as_str().unwrap().trim().is_empty());
+        assert!(!readout["value"].as_str().unwrap().trim().is_empty());
         for level in ["story", "flight", "engineering", "insight"] {
             let note = &reading[level];
             assert!(!note["text"].as_str().unwrap().is_empty());

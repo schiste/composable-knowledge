@@ -19,11 +19,20 @@
   const phaseOrder = Object.keys(phases);
   const svgNS = "http://www.w3.org/2000/svg";
   const checkpointDuration = 6200;
-  const readingLevels = [
-    { key: "story", label: "Story" },
-    { key: "flight", label: "How it worked" },
-    { key: "engineering", label: "Engineering" },
-  ];
+  function detailLayers(depth, measurementCount, hasGuide = true) {
+    if (!hasGuide) return { clock: true, mechanics: false, onboard: false, engineering: false, interval: false, measurements: measurementCount };
+    const measurements = depth < 24 || !measurementCount ? 0
+      : Math.min(measurementCount, 1 + Math.floor((depth - 24) * (measurementCount - 1) / 70));
+    return {
+      clock: depth >= 18,
+      mechanics: depth >= 32,
+      onboard: depth >= 51 && measurements > 0,
+      engineering: depth >= 68,
+      interval: depth >= 84,
+      measurements,
+    };
+  }
+
   const clockString = (seconds) => [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
     .map((part, index) => String(part).padStart(index === 0 ? 3 : 2, "0")).join(":");
 
@@ -42,7 +51,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { checkpoints, clockString, replayPoint };
+    module.exports = { checkpoints, clockString, replayPoint, detailLayers };
   }
   if (typeof document === "undefined") return;
 
@@ -79,7 +88,18 @@
 
     const query = (selector) => root.querySelector(selector);
     const queryAll = (selector) => [...root.querySelectorAll(selector)];
+    const layout = query(".mission");
     const scene = query(".mission-scene");
+    const scenePhoto = query(".mission-scene-photo");
+    const sceneCredit = query(".mission-texture-credit");
+    const instruments = query(".mission-instruments");
+    const chartMeasure = query(".mission-chart-measure");
+    const legTime = query(".mission-leg-time");
+    const telemetry = query(".mission-telemetry");
+    const reading = query(".mission-reading");
+    const story = query(".mission-story");
+    const mechanics = query(".mission-explainer");
+    const engineering = query(".mission-engineering");
     const pointer = query(".mission-pointer");
     const range = query("#mission-range");
     const milestoneList = query(".mission-milestones");
@@ -113,21 +133,32 @@
     let lastFrame;
     let lastArt;
     let depth = 0;
+    let readingEvidence = [];
+    let sceneImage;
     let readingFade;
     let imageFade;
 
     seedStars(query(".mission-stars"));
     const previews = new Map(view.media.map((item) => [item.id, services.preview(item)]));
+    scenePhoto.addEventListener("error", () => {
+      scenePhoto.hidden = true;
+      showSceneCredit();
+    });
     const moonPhoto = view.media.find((item) => item.id === "moon-return-photo");
     const moonTexture = moonPhoto && previews.get(moonPhoto.id);
-    if (moonTexture) {
-      query(".mission-moon-texture").setAttribute("href", moonTexture);
-      const credit = query(".mission-texture-credit");
-      credit.hidden = false;
-      credit.addEventListener("click", () => {
-        inspect(moonPhoto, credit);
-      });
+    if (moonTexture) query(".mission-moon-texture").setAttribute("href", moonTexture);
+    function activeSceneCredit() {
+      return (depth < 70 && sceneImage && !scenePhoto.hidden) ? sceneImage : moonTexture && moonPhoto;
     }
+    function showSceneCredit() {
+      const credit = activeSceneCredit();
+      sceneCredit.hidden = !credit;
+      sceneCredit.textContent = credit === sceneImage ? "Archival image source" : "Moon texture source";
+    }
+    sceneCredit.addEventListener("click", () => {
+      const credit = activeSceneCredit();
+      if (credit) inspect(credit, sceneCredit);
+    });
 
     function setText(selector, text) {
       query(selector).textContent = text;
@@ -191,6 +222,14 @@
       const item = textElement("li");
       item.append(recordButton(source.title, { source_ids: [source.id] }));
       sourceList.append(item);
+    }
+
+    function renderScenePhoto(event) {
+      sceneImage = view.media.find((item) => item.event_ids.includes(event.id) && previews.get(item.id));
+      const preview = sceneImage && previews.get(sceneImage.id);
+      scenePhoto.hidden = !preview;
+      if (preview) scenePhoto.src = preview;
+      else scenePhoto.removeAttribute("src");
     }
 
     function renderArchive(event) {
@@ -276,40 +315,81 @@
         && block.claim_ids?.some((id) => event.claim_ids.includes(id)));
     }
 
-    function activeReading(event) {
-      return event.mission_reading?.[readingLevels[depth].key];
+    function updateTextLayer(element, note) {
+      element.hidden = !note;
+      if (!note) return;
+      element.querySelector("h3").textContent = note.title;
+      element.querySelector(".mission-layer-text").textContent = note.text;
+    }
+
+    function formatMeasurement(entry) {
+      return `${number.format(entry.value)} ${entry.unit}`;
+    }
+
+    function renderDepth(event) {
+      const guide = event.mission_reading;
+      const layers = detailLayers(depth, event.measurements.length, !!guide);
+      layout.style.setProperty("--depth", String(depth / 100));
+      if (layout.classList.contains("mission-technical") !== layers.engineering) {
+        layout.classList.toggle("mission-technical", layers.engineering);
+        if (layers.engineering) reading.prepend(engineering, telemetry);
+        else reading.append(engineering, telemetry);
+      }
+      query(".mission-depth").hidden = !guide;
+      depthControl.value = String(depth);
+      depthControl.style.setProperty("--mission-progress", `${depth}%`);
+      depthControl.setAttribute("aria-valuetext", `${depth}% detail${depth === 0 ? ", Story" : depth === 100 ? ", Engineering" : ""}`);
+      setText(".mission-depth-value", `${depth}%`);
+
+      const flight = layers.mechanics ? guide.flight : undefined;
+      const technical = layers.engineering ? guide.engineering : undefined;
+      updateTextLayer(mechanics, flight);
+      updateTextLayer(engineering, technical);
+      const clock = event.flight_checkpoint;
+      const next = events[selected + 1];
+      const withInterval = layers.interval && !!next;
+      const visible = event.measurements.slice(0, layers.measurements);
+      const technicalReadout = technical && guide.engineering_readout;
+      const onboard = !technicalReadout && layers.onboard ? visible.shift() : undefined;
+      instruments.hidden = !layers.clock;
+      chartMeasure.hidden = !onboard && !technicalReadout;
+      if (technicalReadout || onboard) {
+        chartMeasure.querySelector("dt").textContent = technicalReadout ? technicalReadout.label : onboard.quantity;
+        chartMeasure.querySelector("dd").textContent = technicalReadout ? technicalReadout.value : formatMeasurement(onboard);
+      }
+      legTime.hidden = !withInterval;
+      if (withInterval) {
+        const following = next.flight_checkpoint;
+        const approximate = clock.approximate || following.approximate ? "≈" : "";
+        legTime.querySelector("dt").textContent = `Interval to ${next.label}`;
+        legTime.querySelector("dd").textContent = approximate + clockString(following.elapsed_seconds - clock.elapsed_seconds);
+      }
+      telemetry.hidden = !visible.length;
+      telemetry.replaceChildren(...visible.map((entry) => {
+        const measure = textElement("div");
+        measure.append(textElement("dt", entry.quantity), textElement("dd", formatMeasurement(entry)));
+        return measure;
+      }));
+      const narrative = adaptedStory(event) || guide?.story;
+      readingEvidence = [narrative, flight, technical, withInterval ? next : undefined].flatMap(record => record?.evidence || []);
+      showSceneCredit();
     }
 
     function renderReading(event, animate = true) {
-      const authored = activeReading(event);
-      const adapted = depth === 0 ? adaptedStory(event) : undefined;
-      const title = query(".mission-reading-title");
-      const description = query(".mission-description");
-      const telemetry = query(".mission-telemetry");
-      query(".mission-depth").hidden = !event.mission_reading;
-      depthControl.value = String(depth);
-      depthControl.style.setProperty("--mission-progress", `${depth * 50}%`);
-      depthControl.setAttribute("aria-valuetext", readingLevels[depth].label);
-      depthStops.forEach((stop, index) => stop.setAttribute("aria-pressed", String(index === depth)));
+      const adapted = adaptedStory(event);
+      const authored = event.mission_reading?.story;
+      const title = story.querySelector("h3");
+      const description = story.querySelector("p");
       title.hidden = !!adapted || !authored;
       title.textContent = authored?.title || "";
       description.textContent = adapted?.text || authored?.text || event.description || "";
       description.lang = adapted ? view.language : lang;
-      const measurements = !authored || depth === 2 ? event.measurements : event.measurements.slice(0, depth);
-      telemetry.hidden = !measurements.length;
-      telemetry.replaceChildren(...measurements.map((entry) => {
-        const measure = textElement("div");
-        measure.append(
-          textElement("dt", entry.quantity),
-          textElement("dd", `${number.format(entry.value)} ${entry.unit}`),
-        );
-        return measure;
-      }));
+      renderDepth(event);
       readingFade?.cancel();
       if (animate && !reducedMotion.matches) {
-        readingFade = query(".mission-reading").animate(
-          [{ opacity: .65, transform: "translateY(3px)" }, { opacity: 1, transform: "translateY(0)" }],
-          { duration: 160, easing: "ease-out" },
+        readingFade = reading.animate(
+          [{ opacity: .7, transform: "translateY(3px)" }, { opacity: 1, transform: "translateY(0)" }],
+          { duration: 170, easing: "ease-out" },
         );
       }
     }
@@ -330,6 +410,7 @@
       setText(".mission-flight-checkpoint", current.label);
       setText(".mission-clock strong", timestamp);
       setText(".mission-vehicle strong", data.stage);
+      renderScenePhoto(current);
       renderReading(current, announce);
       const fieldNote = current.mission_reading?.insight;
       insight.hidden = !fieldNote;
@@ -448,10 +529,10 @@
     });
     function changeDepth(level) {
       depth = level;
-      renderReading(events[selected]);
+      renderDepth(events[selected]);
     }
     depthControl.addEventListener("input", () => changeDepth(Number(depthControl.value)));
-    depthStops.forEach((stop, index) => stop.addEventListener("click", () => changeDepth(index)));
+    for (const stop of depthStops) stop.addEventListener("click", () => changeDepth(Number(stop.dataset.depth)));
     insight.querySelector("summary").addEventListener("click", () => { if (!insight.open) pause(); });
     insight.querySelector("button").addEventListener("click", (event) => {
       const note = events[selected].mission_reading?.insight;
@@ -459,8 +540,7 @@
     });
     citation.addEventListener("click", () => {
       const event = events[selected];
-      const reading = (depth === 0 && adaptedStory(event)) || activeReading(event);
-      inspect({ evidence: [...event.evidence, ...(reading?.evidence || [])] }, citation);
+      inspect({ evidence: [...event.evidence, ...readingEvidence] }, citation);
     });
     query(".mission-archive").addEventListener("focusin", () => { if (playing && !services.sourceDialog.open) pause(); });
     query('a[href="#mission-archive-title"]').addEventListener("click", pause);

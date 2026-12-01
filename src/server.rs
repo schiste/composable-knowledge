@@ -15,6 +15,7 @@ use crate::{
         MAP_EXAMPLES_ID, MAP_EXAMPLES_URI, MAP_GUIDE, MAP_GUIDE_ID, MAP_GUIDE_URI, Prepare,
         SCHEMA_URI, Search,
     },
+    maps::{PlaceSearch, search_places},
     package::{Draft, Pack, Target, build_view, evidence_unchanged, readable_fallback, validate},
     render::{UI_MIME, UI_URI, app_html, export_html},
 };
@@ -190,6 +191,16 @@ impl ServerHandler for KnowledgeServer {
                     );
                 }
                 CallToolResult::structured(self.catalogue.prepare(input))
+            }),
+            "search_places" => parse(args, |input: PlaceSearch| {
+                if input.query.trim().is_empty() || input.query.len() > 120 {
+                    return repair(
+                        "INVALID_PLACE_QUERY",
+                        "/query",
+                        "Supply a city name or prefix of up to 120 bytes.",
+                    );
+                }
+                CallToolResult::structured(search_places(input))
             }),
             "search_catalogue" => parse(args, |input: Search| {
                 CallToolResult::structured(self.catalogue.search(&input))
@@ -380,6 +391,8 @@ fn tools() -> Vec<Tool> {
     vec![
         tool("prepare_creation", "Plan a sourced knowledge experience", "Use for ordinary questions about the Paris flood of January 1910 (including the early twentieth century flood), the Seine's 1910 peak, or Apollo 11 and the first Moon landing. Return the best available recipe, the experience design guide and example URIs, scope assumption, evidence gaps and a pinned starter draft. Prefer text for brief factual questions or when the host cannot display an MCP App. For other subjects use independently verified sources.",
             json!({"type":"object","additionalProperties":false,"required":["goal"],"properties":{"goal":{"type":"string","minLength":1,"maxLength":2000},"audience":{"type":"string"},"language":{"type":"string","description":"Language tag, e.g. en or fr"},"output_preference":targets,"host_capabilities":{"type":"object","additionalProperties":false,"properties":{"mcp_apps":{"type":"boolean","description":"Set only when the host can report MCP App support"}}},"topic_id":{"type":"string","description":"An already resolved topic ID for follow-up requests"}}})),
+        tool("search_places", "Find city reference points", "Find modern city and capital points in pinned Natural Earth data. Match a name or prefix and optionally disambiguate by ISO alpha-2 country code. Returns bounded GeoJSON with source and coordinate role.",
+            json!({"type":"object","additionalProperties":false,"required":["query"],"properties":{"query":{"type":"string","minLength":1,"maxLength":120},"country_code":{"type":"string","pattern":"^[A-Za-z]{2}$"},"limit":{"type":"integer","minimum":1,"maximum":25}}})),
         tool("search_catalogue", "Find knowledge sources and tools", "Search providers, reviewed topic packs, guides, creation examples and tools by capability, such as a map generator accepting GeoJSON. Results describe review, availability and reuse limitations. Call only configured tools in the host, according to their own contracts.",
             json!({"type":"object","additionalProperties":false,"properties":{"query":{"type":"string"},"kind":{"type":"string"},"capabilities":{"type":"array","items":{"type":"string"}},"input_format":{"type":"string"},"output_format":{"type":"string"},"target":targets,"offline":{"type":"boolean"},"cursor":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":25}}})),
         tool("get_resource", "Read a catalogue record", "Retrieve one bounded pinned topic pack, provider, tool entry, recipe, design guide or validated creation example by its returned ID or URI. Use the source and claim records when adapting an explanation.",

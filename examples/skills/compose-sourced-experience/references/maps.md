@@ -14,3 +14,9 @@ Start with the geographic question. Choose a point map for documented places, a 
 A portable map specification should declare a basemap, layer sources, feature IDs, extent, presentation roles and allowed interactions. Use bounded GeoJSON for evidence geometry and preserve explicit source links and uncertainty on every feature. Keep data normalization and validation in Rust. Let registered browser renderers handle projection, labels and interaction. Start with SVG for bounded offline point and route maps. Add a tiled renderer when a tested experience needs a larger geographic area or multiple zoom levels. Keep both renderers on the same feature and selection contract.
 
 Use the Paris flood as the first fixture. Date selection should update documented events and places against the same basemap. Its modern geography is orientation. A gauge reading belongs to the gauge, and a photograph with an unknown viewpoint belongs in the source list and associated scene. A future extent layer needs its own validated geometry and temporal coverage.
+
+## City and boundary sources
+
+Use `search_places` to resolve major cities before choosing a frame. Pass a country code when names may be ambiguous. Its GeoJSON includes modern reference points from the pinned Natural Earth index. Keep this provenance if you use the points. GeoNames is a catalogue lead for smaller settlements.
+
+Use [Map Generator](https://github.com/schiste/map-generator/blob/main/docs/api.md) for a country or subdivision basemap through a configured external interface. Its Rust engine already supports deterministic projection, thematic region IDs and labelled SVG. Retrieve map metadata alongside the asset to keep credit, licence and source release. Maphue demonstrates joining by stable codes and checking boundary-year mismatches. Reuse those contracts in a future thematic map renderer. Keep detailed city street and water layers independent of administrative boundary generation.

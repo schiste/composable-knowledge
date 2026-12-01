@@ -65,3 +65,9 @@ path = ["data/assets/paris-carnavalet-ph83254.jpg"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "1910 Identité judiciaire / Musée Carnavalet – Histoire de Paris"
 SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["data/cities-v5.1.2.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Natural Earth contributors"
+SPDX-License-Identifier = "LicenseRef-Natural-Earth"

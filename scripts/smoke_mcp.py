@@ -89,7 +89,7 @@ def smoke(endpoint):
     mcp = start(endpoint)
     tools = {item["name"]: item for item in mcp.exchange("tools/list")["tools"]}
     assert set(tools) == {
-        "prepare_creation", "search_catalogue", "get_resource", "validate_creation", "render_creation",
+        "prepare_creation", "search_catalogue", "search_places", "get_resource", "validate_creation", "render_creation",
     }
     uri = tools["render_creation"]["_meta"]["ui"]["resourceUri"]
     assert uri.startswith("ui://")

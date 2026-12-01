@@ -1,0 +1,2 @@
+Natural Earth vector and raster map data is in the public domain.
+Source: https://www.naturalearthdata.com/about/terms-of-use/

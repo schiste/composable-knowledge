@@ -9,3 +9,7 @@ This repository contains agent policy, skills, helper scripts, and guidance gene
 ## Paris SVG map
 
 The modern river centerlines and selected park outlines use OpenStreetMap data © OpenStreetMap contributors, under the [Open Database Licence](https://www.openstreetmap.org/copyright). They are projected and simplified from the [giCentre Paris tutorial data](https://github.com/gicentre/data/tree/master/geoTutorials/paris). The river stroke represents the course of the Seine for orientation. Historical event locations use the independently sourced coordinates in the Paris topic pack.
+
+## City reference index
+
+The bundled index selects names, IDs, country codes and point geometry from [Natural Earth populated places simple, v5.1.2](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_populated_places_simple.geojson). Natural Earth data is [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The index uses feature geometry for spatial placement and excludes population estimates.

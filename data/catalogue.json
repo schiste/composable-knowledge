@@ -32,6 +32,100 @@
   },
   "entries": [
     {
+      "id": "natural-earth-places",
+      "kind": "dataset",
+      "version": "5.1.2",
+      "title": "Natural Earth populated places",
+      "summary": "Find city and capital reference points to compose maps offline.",
+      "capabilities": [
+        "place.geometry.lookup",
+        "city.search"
+      ],
+      "url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-populated-places/",
+      "license": "public_domain",
+      "access": {
+        "mode": "registered_tool",
+        "status": "available"
+      },
+      "invocation": {
+        "tool": "search_places"
+      },
+      "output": {
+        "formats": [
+          "geojson"
+        ],
+        "offline": true
+      },
+      "limitations": [
+        "Generalized modern orientation points for selected cities. Verify precise and historical locations separately."
+      ]
+    },
+    {
+      "id": "schiste-map-generator",
+      "kind": "tool",
+      "version": "api-v1",
+      "title": "Map Generator",
+      "summary": "Render map SVGs from versioned administrative boundary datasets and retrieve metadata or stable region codes.",
+      "capabilities": [
+        "map.generate",
+        "map.boundaries",
+        "map.join_regions"
+      ],
+      "url": "https://github.com/schiste/map-generator/blob/main/docs/api.md",
+      "access": {
+        "mode": "external_http",
+        "status": "candidate"
+      },
+      "input": {
+        "formats": [
+          "dataset_region",
+          "render_spec"
+        ]
+      },
+      "output": {
+        "formats": [
+          "svg",
+          "map_metadata"
+        ],
+        "offline": false
+      },
+      "invocation": {
+        "api_base": "https://map-generator.toolforge.org/api/v1/",
+        "discovery": [
+          "datasets",
+          "version",
+          "render-options"
+        ],
+        "example": {
+          "dataset": "ne-admin1",
+          "region": "FRA"
+        }
+      },
+      "source_policy": "Pin the dataset release and preserve credit, terms and boundary year from the metadata for each map.",
+      "limitations": [
+        "Live endpoint not verified here. Administrative boundary maps serve a different scale from detailed city basemaps. Import approved geometry or vetted assets through a registered renderer."
+      ]
+    },
+    {
+      "id": "geonames",
+      "kind": "provider",
+      "version": "documented",
+      "title": "GeoNames gazetteer",
+      "summary": "Discover smaller settlements and geographic names beyond the bundled major city index.",
+      "capabilities": [
+        "city.search",
+        "place.geometry.lookup"
+      ],
+      "url": "https://www.geonames.org/export/",
+      "access": {
+        "mode": "documented_link",
+        "status": "candidate"
+      },
+      "limitations": [
+        "Check feature class, locality, source and reuse information. Use a configured importer before offering as a callable tool."
+      ]
+    },
+    {
       "id": "wikimedia",
       "version": "v1",
       "kind": "provider",

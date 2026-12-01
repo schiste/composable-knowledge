@@ -111,6 +111,31 @@ impl Client {
 async fn scenes_and_tool_contracts_are_discoverable_and_examples_render() {
     let mut mcp = Client::new();
     mcp.initialize().await;
+    let paris = mcp
+        .tool(
+            "search_places",
+            json!({"query":"Paris","country_code":"fr"}),
+        )
+        .await;
+    let cities = &paris["structuredContent"];
+    assert_eq!(cities["type"], "FeatureCollection");
+    assert_eq!(cities["source"]["version"], "5.1.2");
+    assert_eq!(cities["features"][0]["id"], 1159151613_u64);
+    assert_eq!(
+        cities["features"][0]["geometry"]["coordinates"],
+        json!([2.352992, 48.858092])
+    );
+    assert_eq!(
+        cities["features"][0]["properties"]["coordinate_role"],
+        "city_reference_point"
+    );
+    let other = mcp
+        .tool(
+            "search_places",
+            json!({"query":"Paris","country_code":"JP"}),
+        )
+        .await;
+    assert_eq!(other["structuredContent"]["features"], json!([]));
     let guides = mcp
         .tool(
             "search_catalogue",

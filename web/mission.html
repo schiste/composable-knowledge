@@ -12,7 +12,8 @@
     </header>
     <div class="mission-workspace">
       <div class="mission-scene">
-        <div class="mission-scene-label"><span class="mission-label">Flight path</span><span>Schematic · sizes and distances are illustrative</span></div>
+        <div class="mission-scene-label"><span class="mission-label">Flight path</span><span>Schematic · illustrative scale</span></div>
+        <p class="mission-flight-status"><span class="mission-label mission-playback-status"></span><strong class="mission-flight-checkpoint"></strong></p>
         <svg viewBox="0 0 960 350" aria-hidden="true" focusable="false" class="mission-chart">
           <defs>
             <radialGradient id="ck-earth-sphere" cx="27%" cy="24%" r="78%">
@@ -178,19 +179,16 @@
       <section class="mission-controls" aria-label="Mission timeline">
         <div class="mission-transport">
           <button type="button" class="mission-arrow mission-prev" aria-label="Previous checkpoint">‹</button>
-          <button type="button" class="mission-play"><span class="mission-play-icon" aria-hidden="true">▶</span><span class="mission-play-label">Play journey</span></button>
+          <button type="button" class="mission-play"><span class="mission-play-icon" aria-hidden="true"></span><span class="mission-play-label"></span></button>
           <button type="button" class="mission-arrow mission-next" aria-label="Next checkpoint">›</button>
         </div>
         <div class="mission-scrub">
-          <label class="mission-label" for="mission-range">Mission timeline</label>
-          <input type="range" id="mission-range" min="0" value="0" step="0.01">
+          <input type="range" id="mission-range" aria-label="Mission timeline" min="0" value="0" step="0.01">
         </div>
         <div class="mission-play-options">
-          <label class="mission-speed-label" for="mission-speed"><span class="mission-label">Speed</span>
-            <select id="mission-speed" aria-label="Replay speed">
-              <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
-            </select>
-          </label>
+          <select id="mission-speed" aria-label="Replay speed">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+          </select>
           <button type="button" class="mission-reset">Reset</button>
         </div>
         <ol class="mission-milestones" aria-label="Flight checkpoints"></ol>

@@ -31,20 +31,26 @@
 .mission-scene { grid-area: scene; min-width: 0; min-height: 23rem; position: relative; display: grid; align-items: center; padding: clamp(2.4rem, 4vw, 3.5rem) .65rem 2rem; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 29% 56%, #162536 0, #0c1421 39%, #0a101a 68%, #0b1019 100%); }
 .mission-scene-label { position: absolute; z-index: 1; top: .85rem; left: 1rem; display: grid; gap: .1rem; pointer-events: none; }
 .mission-scene-label span:last-child { color: var(--muted); font-size: .69rem; }
+.mission-flight-status { position: absolute; z-index: 1; top: .85rem; right: 1rem; display: grid; gap: .1rem; text-align: right; pointer-events: none; }
+.mission-flight-status strong { font: 630 .78rem/1.35 var(--mono); }
+.mission-playback-status::before { content: ""; display: inline-block; width: .38rem; height: .38rem; margin-inline-end: .38rem; border: 1px solid currentColor; border-radius: 50%; vertical-align: .04em; }
+.mission-scene[data-playing="true"] .mission-playback-status,
+.mission-scene[data-complete="true"] .mission-playback-status { color: var(--accent); }
+.mission-scene[data-playing="true"] .mission-playback-status::before { background: currentColor; }
 .mission-chart { width: 100%; display: block; overflow: visible; }
 .mission-chart-labels { fill: #b6c4d2; font: 650 12px var(--mono); letter-spacing: .24em; }
 .mission-stars { fill: #ccd9ee; }
 .mission-moon-texture { opacity: .8; }
-.mission-routes path { stroke: #8094af; stroke-width: 1.45; opacity: .74; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
-.mission-routes path.mission-reached { stroke: #c3906e; stroke-dasharray: none; opacity: .77; }
-.mission-routes path.mission-leg, .mission-routes path.mission-flight-trace { stroke: #ffb379; stroke-width: 2; opacity: 1; }
-.mission-flight-trace { pointer-events: none; }
+.mission-routes path { stroke: #8094af; stroke-width: 1.35; opacity: .58; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+.mission-routes path.mission-reached { stroke: #d7a07b; stroke-dasharray: none; stroke-width: 1.65; opacity: .9; }
+.mission-routes path.mission-flight-trace { stroke: #ffc68f; stroke-width: 2.65; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 1; }
+.mission-pointer, .mission-flight-trace { pointer-events: none; }
 .mission-nodes circle { fill: #1b2b3c; stroke: #a9bad0; stroke-width: 1.5; }
 .mission-nodes g { cursor: pointer; }
 .mission-nodes g:hover circle:first-of-type { stroke: var(--accent); fill: #b4774e; }
 .mission-nodes circle.mission-hit-area { fill: transparent; stroke: none; }
 .mission-nodes circle.mission-point-active, .mission-position-dot { fill: #ffd2ad; stroke: #fdb27a; }
-.mission-halo { stroke: #ffb379; stroke-width: 1.5; stroke-opacity: .55; }
+.mission-halo { stroke: #ffb379; stroke-width: 2; stroke-opacity: .58; vector-effect: non-scaling-stroke; }
 .mission-drawing { pointer-events: none; }
 .mission-drawing [data-art] { opacity: 0; transition: opacity .21s ease-out; }
 .mission-scene[data-art="saturn"] [data-art="saturn"],
@@ -58,7 +64,7 @@
 .mission-flame { opacity: 0; transform-box: fill-box; transform-origin: center top; }
 .mission-scene[data-burn="true"] .mission-flame { opacity: .9; }
 .mission-scene[data-playing="true"][data-burn="true"] .mission-flame { animation: mission-thrust .26s ease-in-out infinite alternate; }
-.mission-scene[data-playing="true"] .mission-halo { animation: mission-pulse 1.5s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.mission-scene[data-playing="true"] .mission-halo { animation: mission-pulse 1.3s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 .mission-saturn-base, .mission-saturn-middle, .mission-launch-flame { transition: transform .53s ease-in, opacity .53s ease-in; }
 .mission-staging-one .mission-saturn-base, .mission-staging-one .mission-launch-flame { transform: translate(-18px, 42px) rotate(9deg); opacity: 0; animation: none !important; }
 .mission-staging-two .mission-saturn-middle { transform: translate(-25px, 35px) rotate(8deg); opacity: 0; }
@@ -67,7 +73,7 @@
 .mission button.mission-texture-credit:hover { color: var(--ink); }
 .mission-vehicle strong { font: 630 .78rem/1.35 var(--mono); }
 @keyframes mission-thrust { from { transform: scaleY(.66); opacity: .66; } to { transform: scaleY(1.1); opacity: 1; } }
-@keyframes mission-pulse { from { transform: scale(.8); opacity: .95; } to { transform: scale(1.4); opacity: .24; } }
+@keyframes mission-pulse { from { transform: scale(.8); opacity: .95; } to { transform: scale(1.55); opacity: .18; } }
 
 main .mission section { margin: 0; border-top: 0; padding: 0; }
 main .mission .mission-brief { grid-area: brief; padding: clamp(1rem, 2.1vw, 1.65rem); border-left: 1px solid var(--line); }
@@ -104,31 +110,35 @@ main .mission .mission-brief { grid-area: brief; padding: clamp(1rem, 2.1vw, 1.6
 .mission-brief-links a { font-size: .77rem; }
 .mission-brief-links a:hover { color: var(--ink); }
 
-main .mission .mission-controls { grid-area: controls; display: grid; grid-template-columns: auto minmax(3.5rem, 1fr) auto; align-items: end; align-content: start; gap: .75rem .95rem; padding: .95rem 1rem .25rem; background: #111621; border-top: 1px solid var(--line); }
-.mission-transport { display: flex; align-items: center; gap: .38rem; }
+main .mission .mission-controls { grid-area: controls; display: grid; grid-template-columns: auto minmax(1.5rem, 1fr) auto; align-items: center; align-content: start; gap: .1rem .65rem; padding: .25rem .75rem; background: #111621; border-top: 1px solid var(--line); }
+.mission-transport, .mission-play-options { display: flex; align-items: center; gap: .1rem; }
 .mission button { border-radius: .24rem; }
-.mission button.mission-arrow, .mission button.mission-reset { color: var(--ink); background: #1a2230; border: 1px solid #333e51; min-height: 2.65rem; }
-.mission button.mission-arrow { padding: 0; width: 2.65rem; font-size: 1.35rem; }
-.mission-play-options { display: flex; align-items: flex-end; justify-content: flex-end; gap: .38rem; }
-.mission-speed-label { gap: .1rem; }
-.mission select { font: 560 .77rem/1.2 system-ui, sans-serif; color: var(--ink); background: #1a2230; border: 1px solid #333e51; min-height: 2.65rem; padding-inline: .45rem; border-radius: .24rem; }
+.mission button.mission-arrow, .mission button.mission-reset, .mission button.mission-play, .mission #mission-speed { color: var(--muted); background: transparent; border: 1px solid transparent; min-height: 2.5rem; }
+.mission button.mission-arrow:hover, .mission button.mission-reset:hover, .mission button.mission-play:hover, .mission #mission-speed:hover { color: var(--ink); background: var(--panel); border-color: var(--line); }
+.mission button.mission-arrow { padding: 0; width: 2rem; font-size: 1.15rem; }
+.mission #mission-speed { font: 560 .76rem/1.2 system-ui, sans-serif; padding-inline: .33rem; border-radius: .24rem; }
 .mission select:focus-visible, .mission summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.mission button.mission-reset { padding-inline: .62rem; font: 610 .78rem/1.1 system-ui, sans-serif; }
-.mission button.mission-play { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; min-height: 2.65rem; padding-inline: .66rem; min-width: 7.5rem; white-space: nowrap; font-size: .78rem; }
-.mission-play-icon { font: 760 .86rem/1 var(--mono); }
+.mission button.mission-reset { padding-inline: .45rem; font: 610 .75rem/1.1 system-ui, sans-serif; }
+.mission button.mission-play { display: inline-flex; gap: .32rem; align-items: center; justify-content: center; padding-inline: .3rem; min-width: 4.25rem; white-space: nowrap; font-size: .76rem; }
+.mission-play-icon { font: 760 .78rem/1 var(--mono); }
 .mission button[aria-disabled="true"] { opacity: .5; cursor: default; }
-.mission-scrub { display: grid; gap: .1rem; min-width: 0; align-self: stretch; align-content: end; }
+.mission-scrub { min-width: 0; }
 .mission input[type="range"] { appearance: none; width: 100%; min-width: 0; display: block; border: 0; border-radius: .28rem; background: transparent; padding: 0; min-height: 1.8rem; margin: 0; cursor: pointer; }
 .mission input[type="range"]::-webkit-slider-runnable-track { height: .3rem; border-radius: 10px; background: linear-gradient(90deg, var(--accent) var(--mission-progress), #455166 var(--mission-progress)); }
 .mission input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.1rem; height: 1.1rem; margin-top: -.4rem; border-radius: .2rem; border: 2px solid #111621; background: var(--accent); }
 .mission input[type="range"]::-moz-range-track { height: .3rem; border-radius: 10px; background: #455166; }
 .mission input[type="range"]::-moz-range-progress { height: .3rem; border-radius: 10px; background: var(--accent); }
 .mission input[type="range"]::-moz-range-thumb { height: .92rem; width: .92rem; background: var(--accent); border: 2px solid #111621; border-radius: .2rem; }
+.mission-scrub input[type="range"]::-webkit-slider-runnable-track { height: .18rem; background: linear-gradient(90deg, #a4adbb var(--mission-progress), #455166 var(--mission-progress)); }
+.mission-scrub input[type="range"]::-webkit-slider-thumb { width: .8rem; height: .8rem; margin-top: -.31rem; background: #c0c6ce; }
+.mission-scrub input[type="range"]::-moz-range-track { height: .18rem; }
+.mission-scrub input[type="range"]::-moz-range-progress, .mission-scrub input[type="range"]::-moz-range-thumb { background: #c0c6ce; }
+.mission-scrub input[type="range"]::-moz-range-thumb { width: .56rem; height: .56rem; }
 .mission ol.mission-milestones { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(4.5rem, 1fr); grid-column: 1 / -1; margin: 0; padding: 0 .2rem .4rem; list-style: none; overflow-x: auto; scrollbar-color: #475368 transparent; }
-.mission button.mission-milestone { color: #d4dce6; display: grid; align-content: start; gap: .2rem; width: 100%; height: 100%; background: transparent; border: 0; border-top: 1px solid #354154; text-align: start; padding: .46rem .23rem .5rem; min-height: 3.7rem; border-radius: 0; }
+.mission button.mission-milestone { color: var(--muted); display: grid; align-content: start; gap: .16rem; width: 100%; height: 100%; background: transparent; border: 0; border-top: 1px solid #354154; text-align: start; padding: .32rem .23rem .4rem; min-height: 2.9rem; border-radius: 0; }
 .mission-milestone-number { font: 600 .68rem/1 var(--mono); color: #a0adbf; }
 .mission-milestone-label { overflow-wrap: normal; font: 550 .73rem/1.18 system-ui, sans-serif; }
-.mission button.mission-milestone:hover, .mission button.mission-milestone[aria-current="step"] { border-top-color: var(--accent); background: #ffb3790d; }
+.mission button.mission-milestone:hover, .mission button.mission-milestone[aria-current="step"] { border-top-color: #9a775e; }
 .mission button.mission-milestone[aria-current="step"] { color: var(--ink); }
 .mission-milestone[aria-current="step"] .mission-milestone-number { color: var(--accent); }
 .mission button.mission-milestone:focus-visible { outline-offset: -2px; }
@@ -158,11 +168,7 @@ main .mission .mission-archive, main .mission .mission-account { margin-top: cla
 @media (max-width: 960px) {
   .mission-workspace { grid-template-columns: minmax(0, 1.75fr) minmax(17rem, 1fr); }
   .mission-scene { min-height: 20rem; }
-  main .mission .mission-controls { grid-template-columns: minmax(0, 1fr) auto; gap: .45rem .6rem; padding: .65rem .65rem .2rem; }
-  .mission-scrub { grid-column: 1 / -1; grid-row: 2; }
-  .mission-play-options { grid-column: 2; grid-row: 1; }
-  .mission button.mission-arrow { width: 2.15rem; }
-  .mission button.mission-play { min-width: 6rem; padding-inline: .48rem; }
+  main .mission .mission-controls { gap: .1rem .3rem; padding-inline: .45rem; }
 }
 
 @media (max-width: 650px) {
@@ -173,10 +179,10 @@ main .mission .mission-archive, main .mission .mission-account { margin-top: cla
   .mission-workspace { grid-template-areas: "scene" "controls" "brief"; grid-template-rows: auto; }
   .mission-scene { min-height: 0; padding-block: 3rem 1.5rem; }
   .mission-scene-label { top: .65rem; left: .65rem; }
+  .mission-flight-status { top: .65rem; right: .65rem; }
   .mission-vehicle { bottom: .4rem; right: .5rem; }
   .mission button.mission-texture-credit { left: .55rem; bottom: .15rem; }
   main .mission .mission-brief { border-left: 0; border-top: 1px solid var(--line); }
-  .mission button.mission-milestone { min-height: 3.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

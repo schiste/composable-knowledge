@@ -458,6 +458,7 @@
     document.title = view.title;
     unmountMission = globalThis.ckMission?.mount(byId("mission-experience"), view, {
       inspect: inspectEvidence,
+      sourceDialog: dialog,
       preview: mediaPreview,
       dateLabel: (date) => date ? dateLabel(date, null) : null,
     });

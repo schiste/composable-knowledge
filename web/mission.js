@@ -105,7 +105,9 @@
     for (const [phase, { path, length }] of paths) rawPositions.set(phase, path.getPointAtLength(length));
     let selected = Math.max(0, events.findIndex((event) => event.id === view.initial_state.event_id));
     const initial = selected;
-    let playing = false;
+    let playing = !reducedMotion.matches;
+    let scrubbing = false;
+    let traceLength = 0;
     let progress = 0;
     let frame = 0;
     let lastFrame;
@@ -123,8 +125,7 @@
       const credit = query(".mission-texture-credit");
       credit.hidden = false;
       credit.addEventListener("click", () => {
-        pause();
-        services.inspect(moonPhoto, credit);
+        inspect(moonPhoto, credit);
       });
     }
 
@@ -132,13 +133,15 @@
       query(selector).textContent = text;
     }
 
+    function inspect(record, trigger) {
+      services.inspect(record, trigger);
+      syncPlayback();
+    }
+
     function recordButton(label, record, className = "mission-citation") {
       const button = textElement("button", label, className);
       button.type = "button";
-      button.addEventListener("click", () => {
-        pause();
-        services.inspect(record, button);
-      });
+      button.addEventListener("click", () => inspect(record, button));
       return button;
     }
 
@@ -250,19 +253,12 @@
       const upcoming = events[selected + 1]?.flight_checkpoint.phase;
       // Ease into and out of each documented checkpoint on the schematic path.
       const amount = reducedMotion.matches ? 0 : progress * progress * (3 - 2 * progress);
-      let position = rawPositions.get(phase);
-      if (upcoming && amount > 0) {
-        const segment = paths.get(upcoming);
-        if (phaseOrder.indexOf(upcoming) === phaseOrder.indexOf(phase) + 1) {
-          position = segment.path.getPointAtLength(segment.length * amount);
-        } else {
-          const end = rawPositions.get(upcoming);
-          position = { x: position.x + (end.x - position.x) * amount, y: position.y + (end.y - position.y) * amount };
-        }
-      }
+      const position = traceLength
+        ? flightTrace.getPointAtLength(traceLength * amount)
+        : rawPositions.get(phase);
       range.value = String(selected + progress);
       range.style.setProperty("--mission-progress", `${Number(range.value) * 100 / (events.length - 1)}%`);
-      flightTrace.setAttribute("stroke-dasharray", `${amount.toFixed(3)} 1`);
+      flightTrace.style.strokeDashoffset = String(1 - amount);
       pointer.setAttribute("transform", `translate(${position.x.toFixed(2)} ${position.y.toFixed(2)})`);
       let art = phases[phase].art;
       const staging = phase === "launch" && upcoming === "earth_orbit" && amount > .16;
@@ -331,6 +327,7 @@
       eventDate.dateTime = current.date?.from || "";
       eventDate.textContent = current.date ? `${date.format(new Date(`${current.date.from}T00:00:00Z`))} UTC` : "";
       setText("#mission-phase-title", current.label);
+      setText(".mission-flight-checkpoint", current.label);
       setText(".mission-clock strong", timestamp);
       setText(".mission-vehicle strong", data.stage);
       renderReading(current, announce);
@@ -347,11 +344,17 @@
       for (const [phase, { path }] of paths) {
         const reached = phaseOrder.indexOf(phase);
         path.classList.toggle("mission-reached", reached <= selectedPhase);
-        path.classList.toggle("mission-leg", reached === selectedPhase);
       }
       const upcoming = events[selected + 1]?.flight_checkpoint.phase;
       const nextPath = phaseOrder.indexOf(upcoming) === selectedPhase + 1 ? paths.get(upcoming)?.path : null;
-      flightTrace.setAttribute("d", nextPath?.getAttribute("d") || "");
+      let trace = nextPath?.getAttribute("d") || "";
+      if (upcoming && !nextPath) {
+        const start = rawPositions.get(data.phase);
+        const end = rawPositions.get(upcoming);
+        trace = `M${start.x} ${start.y} L${end.x} ${end.y}`;
+      }
+      flightTrace.setAttribute("d", trace);
+      traceLength = trace ? flightTrace.getTotalLength() : 0;
       milestones.forEach((milestone, index) => {
         milestone.setAttribute("aria-current", index === selected ? "step" : "false");
         points[index].classList.toggle("mission-point-active", index === selected);
@@ -366,17 +369,23 @@
       paintProgress();
     }
 
-    function showPlaying() {
-      scene.dataset.playing = String(playing);
-      setText(".mission-play-icon", playing ? "Ⅱ" : "▶");
-      setText(".mission-play-label", playing ? "Pause" : "Play journey");
+    function syncPlayback() {
+      cancelAnimationFrame(frame);
+      lastFrame = undefined;
+      const complete = selected === events.length - 1;
+      const advancing = playing && !complete && !scrubbing && !document.hidden && !services.sourceDialog.open;
+      const status = complete ? "Mission complete" : scrubbing ? "Seeking" : advancing ? "Playing" : "Paused";
+      scene.dataset.playing = String(advancing);
+      scene.dataset.complete = String(complete);
+      setText(".mission-playback-status", status);
+      setText(".mission-play-icon", complete ? "↻" : playing ? "Ⅱ" : "▶");
+      setText(".mission-play-label", complete ? "Replay" : playing ? "Pause" : "Play");
+      if (advancing) frame = requestAnimationFrame(tick);
     }
 
     function pause() {
       playing = false;
-      cancelAnimationFrame(frame);
-      lastFrame = undefined;
-      showPlaying();
+      syncPlayback();
     }
 
     function setPosition(value, announce) {
@@ -390,12 +399,12 @@
 
     function seek(index) {
       if (index < 0 || index >= events.length) return;
-      pause();
       setPosition(index, true);
+      if (selected === events.length - 1) playing = false;
+      syncPlayback();
     }
 
     function tick(now) {
-      if (!playing) return;
       if (lastFrame !== undefined) {
         const elapsed = Math.min(now - lastFrame, 100);
         setPosition(selected + progress + elapsed * Number(replaySpeed.value) / checkpointDuration, true);
@@ -410,22 +419,26 @@
         pause();
         return;
       }
-      if (selected === events.length - 1) seek(0);
+      if (selected === events.length - 1) setPosition(0, true);
       playing = true;
-      showPlaying();
-      frame = requestAnimationFrame(tick);
+      syncPlayback();
     });
     prev.addEventListener("click", () => seek(selected - 1));
     next.addEventListener("click", () => seek(selected + 1));
     reset.addEventListener("click", () => seek(initial));
     range.addEventListener("input", () => {
-      pause();
+      scrubbing = true;
       setPosition(Number(range.value), false);
+      syncPlayback();
     });
-    range.addEventListener("change", () => {
-      const event = events[selected];
-      announceCheckpoint(event, query(".mission-clock strong").textContent);
-    });
+    function endScrub() {
+      if (!scrubbing) return;
+      scrubbing = false;
+      if (selected === events.length - 1) playing = false;
+      announceCheckpoint(events[selected], query(".mission-clock strong").textContent);
+      syncPlayback();
+    }
+    for (const event of ["change", "pointercancel", "blur"]) range.addEventListener(event, endScrub);
     range.addEventListener("keydown", (event) => {
       const stops = { ArrowLeft: selected - 1, ArrowDown: selected - 1,
         ArrowRight: selected + 1, ArrowUp: selected + 1, Home: 0, End: events.length - 1 };
@@ -441,28 +454,31 @@
     depthStops.forEach((stop, index) => stop.addEventListener("click", () => changeDepth(index)));
     insight.querySelector("summary").addEventListener("click", () => { if (!insight.open) pause(); });
     insight.querySelector("button").addEventListener("click", (event) => {
-      pause();
       const note = events[selected].mission_reading?.insight;
-      if (note) services.inspect(note, event.currentTarget);
+      if (note) inspect(note, event.currentTarget);
     });
     citation.addEventListener("click", () => {
-      pause();
       const event = events[selected];
       const reading = (depth === 0 && adaptedStory(event)) || activeReading(event);
-      services.inspect({ evidence: [...event.evidence, ...(reading?.evidence || [])] }, citation);
+      inspect({ evidence: [...event.evidence, ...(reading?.evidence || [])] }, citation);
     });
-    query(".mission-archive").addEventListener("focusin", () => { if (playing) pause(); });
-    for (const link of queryAll('a[href^="#mission-"]')) {
-      link.addEventListener("click", () => { if (playing) pause(); });
-    }
-    const pauseOnHide = () => { if (document.hidden && playing) pause(); };
-    document.addEventListener("visibilitychange", pauseOnHide);
-    reducedMotion.addEventListener("change", paintProgress);
+    query(".mission-archive").addEventListener("focusin", () => { if (playing && !services.sourceDialog.open) pause(); });
+    query('a[href="#mission-archive-title"]').addEventListener("click", pause);
+    const applyMotionPreference = () => {
+      if (reducedMotion.matches) pause();
+      paintProgress();
+    };
+    document.addEventListener("visibilitychange", syncPlayback);
+    services.sourceDialog.addEventListener("close", syncPlayback);
+    reducedMotion.addEventListener("change", applyMotionPreference);
     renderCheckpoint(false);
+    if (selected === events.length - 1) playing = false;
+    syncPlayback();
     return () => {
-      pause();
-      document.removeEventListener("visibilitychange", pauseOnHide);
-      reducedMotion.removeEventListener("change", paintProgress);
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", syncPlayback);
+      services.sourceDialog.removeEventListener("close", syncPlayback);
+      reducedMotion.removeEventListener("change", applyMotionPreference);
       root.replaceChildren();
       root.hidden = true;
     };

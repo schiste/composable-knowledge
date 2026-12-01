@@ -8,6 +8,8 @@ Preserve the meaning of measurements, geographic roles, uncertain dates, publica
 
 Adapt phrasing, language and depth for the intended audience. To revise within the same scope, keep the source version and evidence IDs. Generated wording requires its own accuracy review for release evaluation.
 
+For a supported animated replay, start playback automatically when motion preferences allow it. Show the current step and how far the sequence has advanced in the animation. Keep motion visible throughout playback, including between major steps, and show when playback is paused or complete. Give the diagram priority over the controls while keeping pause, replay and direct step selection easy to reach. Start paused when the viewer prefers reduced motion.
+
 ## Component contracts
 
 The package schema is available at `knowledge://schemas/creation-package/v0.1`. Start from the checked draft returned by `prepare_creation`. The linked components consume record IDs from its pinned pack. Use the `historical-event-selection@0.1` interaction profile. Only the registered versions and data bindings can render.

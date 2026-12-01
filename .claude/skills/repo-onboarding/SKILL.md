@@ -15,16 +15,49 @@ description: Use when starting work in an unfamiliar repository, when the task a
 ## Repo Identity
 
 - Kind: `repository`
-- Languages: `unknown`
-- Package manager: `unknown`
+- Languages: `rust`
+- Package manager: `cargo`
+- Key manifests: `Cargo.toml, Procfile`
+
+## Workspaces
+
+- `.` (primary; cargo; manifest `Cargo.toml`; high confidence)
 
 ## Start Here
 
+- `dev`: `cargo run`
+- `fast_test`: `cargo test`
+- `build`: `cargo build`
+
+## Supporting Commands
+
+- `cargo run` (dev; medium confidence from `Cargo.toml`)
+- `exec env CK_BIND=0.0.0.0:${PORT:-8000} ./target/release/composable-knowledge serve` (dev; medium confidence from `Procfile:web`)
+- `cargo test` (fast_test; high confidence from `Cargo.toml`)
+  Workspace: `.`
+- `cargo build` (build; high confidence from `Cargo.toml`)
+  Workspace: `.`
+
+## Entrypoints
+
+- `app`: `src/main.rs` (conventional Rust binary entrypoint; high confidence)
+- `cli`: `src/lib.rs` (library root for Rust crate; medium confidence)
+- `test`: `tests` (conventional test root; medium confidence)
+
+## Additional Entrypoints
+
+- `Procfile:web` (process; role=app; Procfile process entrypoint; high confidence)
+- `src/main.rs` (file; role=app; conventional Rust binary entrypoint; high confidence)
+- `src/lib.rs` (file; role=cli; library root for Rust crate; medium confidence)
+- `tests` (directory; role=test; conventional test root; medium confidence)
 
 ## Repo Map
 
+- `.github` (automation; automation and CI configuration; high confidence)
 - `docs` (docs; documentation area; high confidence)
 - `scripts` (tooling; developer tooling or scripts; high confidence)
+- `src` (source; conventional source directory; high confidence)
+- `tests` (tests; conventional test directory; high confidence)
 
 ## Aethyme Recipes
 
@@ -39,10 +72,11 @@ description: Use when starting work in an unfamiliar repository, when the task a
 
 - Generated/vendor `.aethyme/generated`: tracked generated or vendored surface; verify ownership before editing
 - Sensitive `.aethyme/gates.toml`: repository validation policy; changes affect every broker submission
+- Sensitive `.github/workflows`: repository automation; changes can affect publication or shared CI
 
 ## Freshness
 
-- Source digest: `332cae9f39a5ecec834cebf28664179416091e22220c17c2082fd6c7205cbe6b`
-- Tracked source files: `31`
+- Source digest: `02e607e916d043bef841c8aece08882468999ec1bf77924b2ac175a3109c623e`
+- Tracked source files: `62`
 - Overrides applied: `False`
 - Sections generated: `repo, workspaces, primary_workspace, commands, areas, entrypoints, caution_zones, generated_paths, dangerous_paths, navigation_recipes, summon, freshness`

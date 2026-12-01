@@ -27,3 +27,18 @@ description: Use after repo-onboarding or Explore when moving from orientation i
 
 ## Useful Commands
 
+- `fast_test`: `cargo test`
+- `build`: `cargo build`
+- `dev`: `cargo run`
+
+## Primary Entrypoints
+
+- `app`: `src/main.rs` (conventional Rust binary entrypoint)
+- `cli`: `src/lib.rs` (library root for Rust crate)
+- `test`: `tests` (conventional test root)
+
+## Likely Entrypoints
+
+- `Procfile:web` (Procfile process entrypoint)
+- `src/main.rs` (conventional Rust binary entrypoint)
+- `src/lib.rs` (library root for Rust crate)

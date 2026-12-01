@@ -108,6 +108,131 @@ impl Client {
 }
 
 #[tokio::test]
+async fn scenes_and_tool_contracts_are_discoverable_and_examples_render() {
+    let mut mcp = Client::new();
+    mcp.initialize().await;
+    let guides = mcp
+        .tool(
+            "search_catalogue",
+            json!({"query":"creation example","kind":"example"}),
+        )
+        .await;
+    let examples = guides["structuredContent"]["entries"].as_array().unwrap();
+    assert_eq!(examples.len(), 2);
+
+    for spec in examples {
+        let fetched = mcp.tool("get_resource", json!({"id":spec["id"]})).await;
+        let fetched = &fetched["structuredContent"];
+        let uri = &spec["uri"];
+        let resource = mcp.request("resources/read", json!({"uri":uri})).await;
+        assert_eq!(
+            serde_json::from_str::<Value>(resource["contents"][0]["text"].as_str().unwrap())
+                .unwrap(),
+            *fetched
+        );
+
+        let example = &fetched["example"];
+        let draft = &example["draft"];
+        let rendered = mcp
+            .tool(
+                "render_creation",
+                json!({"draft":draft,"target":example["target"]}),
+            )
+            .await;
+        assert_eq!(rendered["isError"], false, "{rendered}");
+        let rendered = &rendered["structuredContent"];
+        assert_eq!(
+            rendered["validation"]["digest"],
+            example["validation_digest"]
+        );
+
+        let focus = &example["expected_interactions"][0]["event_id"];
+        let scene = rendered["view"]["scenes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|scene| &scene["event_id"] == focus)
+            .unwrap();
+        assert!(
+            scene["readout"]["evidence"]
+                .as_array()
+                .is_some_and(|evidence| !evidence.is_empty())
+        );
+    }
+
+    let maps = mcp
+        .tool(
+            "search_catalogue",
+            json!({
+                "query":"map generator", "input_format":"creation_package", "kind":"component"
+            }),
+        )
+        .await;
+    let point_map = &maps["structuredContent"]["entries"][0];
+    assert_eq!(point_map["id"], "point-map");
+    assert_eq!(point_map["access"]["status"], "available");
+    assert_eq!(
+        point_map["input"]["coordinate_reference"]["axis_order"],
+        json!(["longitude", "latitude"])
+    );
+    assert_eq!(
+        point_map["output"]["formats"],
+        json!(["interactive_features"])
+    );
+
+    let fetcher = mcp
+        .tool(
+            "search_catalogue",
+            json!({
+                "query":"fetch wikimedia", "kind":"tool"
+            }),
+        )
+        .await;
+    assert_eq!(fetcher["structuredContent"]["entries"][0]["id"], "wm-fetch");
+    assert_eq!(
+        fetcher["structuredContent"]["entries"][0]["access"]["status"],
+        "candidate"
+    );
+
+    let skill = mcp
+        .tool("get_resource", json!({"id":"compose-sourced-experience"}))
+        .await;
+    assert!(
+        skill["structuredContent"]["skill"]
+            .as_str()
+            .unwrap()
+            .contains("`validate_creation`")
+    );
+}
+
+#[tokio::test]
+async fn evaluation_prompts_exercise_the_prepare_tool_without_a_listener() {
+    let prompts: Value =
+        serde_json::from_str(include_str!("../examples/evaluation/creation-prompts.json")).unwrap();
+    let mut mcp = Client::new();
+    mcp.initialize().await;
+
+    for case in prompts["cases"].as_array().unwrap() {
+        let response = mcp
+            .tool("prepare_creation", json!({"goal":case["prompt"]}))
+            .await;
+        let result = &response["structuredContent"];
+        let actual = json!({
+            "status": result["status"],
+            "topic_id": result["topic"]["id"],
+            "target": result["target"]
+        });
+        for (field, expected) in case["expected"].as_object().unwrap() {
+            assert_eq!(
+                &actual[field], expected,
+                "case {} field {field}",
+                case["id"]
+            );
+        }
+    }
+}
+
+#[tokio::test]
 async fn streamable_http_tools_keep_evidence_through_render_revision_and_export() {
     let mut mcp = Client::new();
     mcp.initialize().await;
@@ -270,7 +395,7 @@ async fn streamable_http_tools_keep_evidence_through_render_revision_and_export(
         )
         .await;
     let draft = &apollo["structuredContent"]["draft"];
-    assert_eq!(draft["resources"][0]["version"], "v2");
+    assert_eq!(draft["resources"][0]["version"], "v3");
     let embedded = mcp
         .tool(
             "render_creation",
@@ -292,7 +417,7 @@ async fn streamable_http_tools_keep_evidence_through_render_revision_and_export(
     );
     assert_eq!(
         checkpoints[6]["flight_checkpoint"]["transmission"]["evidence"]["source_id"],
-        "nasa-pao"
+        "nasa-air-to-ground"
     );
     let sources = view["sources"].as_array().unwrap();
     for checkpoint in checkpoints {
@@ -328,15 +453,16 @@ async fn streamable_http_tools_keep_evidence_through_render_revision_and_export(
         .tool("get_resource", json!({"id":"knowledge://apollo11/core/v1"}))
         .await;
     assert_eq!(older["structuredContent"]["pack"]["version"], "v1");
-    let mut previous = draft.clone();
-    previous["resources"] =
-        json!([{"id":"core","uri":"knowledge://apollo11/core/v1","version":"v1"}]);
-    previous["selection"]["event_ids"] = json!(["launch", "landing", "moonwalk", "splashdown"]);
-    previous["selection"]["media_ids"] = json!(["aldrin-photo"]);
+    let previous = mcp
+        .tool(
+            "prepare_creation",
+            json!({"goal":"Explore the first Moon landing","topic_id":"knowledge://apollo11/core/v1"}),
+        )
+        .await;
     let legacy = mcp
         .tool(
             "validate_creation",
-            json!({"draft":previous,"target":"mcp_app"}),
+            json!({"draft":previous["structuredContent"]["draft"],"target":"mcp_app"}),
         )
         .await;
     assert_eq!(legacy["isError"], false, "{}", legacy["structuredContent"]);

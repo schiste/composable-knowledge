@@ -3,9 +3,9 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { changeSelection, dateMatch, overviewState, visibleRecords, sourceURL, previewURL } = require("./view.js");
+const { changeSelection, dateMatch, overviewState, visibleRecords, sceneForSelection, sourceURL, previewURL } = require("./view.js");
 
-const { checkpoints, clockString, replayPoint, detailLayers } = require("./mission.js");
+const { checkpoints, clockString, replayPoint, detailLayers, actForPhase } = require("./mission.js");
 
 const day = (date) => ({ from: "1910-01-" + date, through: "1910-01-" + date, precision: "day" });
 const event = (id, label, date, place_ids, claim_ids) => ({ id, label, date, place_ids, claim_ids });
@@ -144,4 +144,25 @@ test("mission depth reveals separate data layers across the range", () => {
   assert.equal(detailLayers(100, 0).measurements, 0);
   assert.equal(detailLayers(100, 0).onboard, false);
   assert.equal(detailLayers(0, 4, false).measurements, 4);
+});
+
+
+test("portable scenes follow the visible event and don't widen the ordinary media results", () => {
+  const peak = { id: "reading", event_id: "peak", media: { media_id: "context-photo", role: "archival_context" } };
+  const sceneIn = (state) => sceneForSelection([peak], visibleRecords(view, state).events.map((event) => event.id));
+  const state = overviewState();
+  assert.equal(sceneIn(state), peak);
+  assert.equal(sceneIn(changeSelection(state, "date", day("28"))), peak);
+  assert.equal(sceneIn(changeSelection(state, "date", day("26"))), undefined);
+  const event = changeSelection(state, "event", "peak");
+  assert.equal(sceneIn(event), peak);
+  assert.deepEqual(visibleRecords(view, event).media, []);
+});
+
+test("flight checkpoints span four acts with stable boundary phases", () => {
+  assert.deepEqual(
+    ["launch", "moon_burn", "outbound", "lunar_orbit", "landing", "moonwalk", "lunar_ascent", "splashdown"].map(actForPhase),
+    [0, 0, 0, 1, 1, 2, 3, 3],
+  );
+  assert.equal(actForPhase("missing"), -1);
 });

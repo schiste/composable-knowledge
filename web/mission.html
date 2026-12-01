@@ -6,7 +6,6 @@
       <div>
         <p class="mission-label mission-dates">16–24 July 1969</p>
         <h1>Apollo <span>11</span></h1>
-        <p class="mission-subtitle">From launch to lunar landing and back</p>
       </div>
       <div class="mission-depth" hidden>
         <label for="mission-depth">View detail</label>
@@ -18,9 +17,9 @@
         </div>
       </div>
     </header>
+    <nav class="mission-acts" aria-label="Mission acts"><ol></ol></nav>
     <div class="mission-workspace">
       <div class="mission-scene">
-        <img class="mission-scene-photo" alt="" decoding="async" hidden>
         <div class="mission-scene-label"><span class="mission-label">Flight path</span><span>Schematic · illustrative scale</span></div>
         <p class="mission-flight-status"><span class="mission-label mission-playback-status"></span><strong class="mission-flight-checkpoint"></strong></p>
         <svg viewBox="0 0 960 350" aria-hidden="true" focusable="false" class="mission-chart">
@@ -135,6 +134,10 @@
             <text x="33" y="333">EARTH</text><text x="763" y="249">MOON</text>
           </g>
           <g class="mission-nodes"></g>
+          <g class="mission-orbiting-module" transform="translate(704 145)">
+            <use href="#ck-art-csm" transform="rotate(-27) scale(.43)"/>
+            <text x="-8" y="12" text-anchor="end">Columbia</text>
+          </g>
           <g class="mission-pointer">
             <path class="mission-reticle" d="M-24-14v-10h10m28 0h10v10m0 28v10H14m-28 0h-10V14" fill="none"/>
             <circle r="15" class="mission-halo" fill="none"/>
@@ -182,9 +185,15 @@
               </g>
             </g>
           </g>
+          <g class="mission-craft-label">
+            <rect rx="4" height="46"/>
+            <text y="17"><tspan class="mission-craft-act" x="12"></tspan><tspan class="mission-craft-step" x="12" dy="17"></tspan></text>
+          </g>
         </svg>
-        <button type="button" class="mission-texture-credit" hidden>Moon texture source</button>
-        <p class="mission-vehicle"><span class="mission-label">Vehicle</span><strong></strong></p>
+        <div class="mission-scene-footer">
+          <button type="button" class="mission-texture-credit" hidden>Moon texture source</button>
+          <p class="mission-vehicle"><span class="mission-label">Vehicle</span><strong></strong></p>
+        </div>
       </div>
       <section class="mission-controls" aria-label="Mission timeline">
         <div class="mission-transport">
@@ -203,51 +212,59 @@
         </div>
         <ol class="mission-milestones" aria-label="Flight checkpoints"></ol>
       </section>
+      <div class="mission-aside">
+        <section class="mission-brief" aria-labelledby="mission-phase-title">
+          <div class="mission-stamp"><span class="mission-label mission-step"></span><time class="mission-date"></time></div>
+          <h2 id="mission-phase-title"></h2>
+          <div class="mission-portable"></div>
+          <div class="mission-reading">
+            <div class="mission-story">
+              <h3 class="mission-reading-title" hidden></h3>
+              <p class="mission-description"></p>
+            </div>
+            <section class="mission-explainer" hidden>
+              <p class="mission-label">How it worked</p>
+              <h3></h3><p class="mission-layer-text"></p>
+            </section>
+            <section class="mission-engineering" hidden>
+              <p class="mission-label">Engineering</p>
+              <h3></h3><p class="mission-layer-text"></p>
+            </section>
+            <dl class="mission-telemetry" aria-label="Recorded measurements" hidden></dl>
+            <p class="mission-measurement-gap mission-empty" hidden>No recorded measurement is linked to this checkpoint.</p>
+          </div>
+          <div class="mission-brief-links">
+            <button class="mission-citation" type="button">Checkpoint sources <span aria-hidden="true">↗</span></button>
+            <a href="#mission-record">Mission record <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section class="mission-archive" aria-labelledby="mission-archive-title">
+          <h2 id="mission-archive-title">Archive record</h2>
+          <div class="mission-archive-grid">
+            <div class="mission-photos"></div>
+            <div class="mission-radio"></div>
+            <p class="mission-empty mission-transcript-note" hidden>Increase detail to read the mission transcript.</p>
+          </div>
+        </section>
+      </div>
       <section class="mission-instruments" aria-label="Flight readouts" hidden>
         <dl>
           <div class="mission-clock"><dt>Ground elapsed</dt><dd><strong></strong></dd></div>
           <div class="mission-chart-measure" hidden><dt></dt><dd></dd></div>
           <div class="mission-leg-time" hidden><dt></dt><dd></dd></div>
         </dl>
-      </section>
-      <section class="mission-brief" aria-labelledby="mission-phase-title">
-        <div class="mission-stamp"><span class="mission-label mission-step"></span><time class="mission-date"></time></div>
-        <h2 id="mission-phase-title"></h2>
-        <div class="mission-reading">
-          <div class="mission-story">
-            <h3 class="mission-reading-title" hidden></h3>
-            <p class="mission-description"></p>
+          <div class="mission-vehicle-key" hidden>
+            <div class="mission-key-heading">Vehicle configuration</div>
+            <ul></ul>
           </div>
-          <section class="mission-explainer" hidden>
-            <p class="mission-label">How it worked</p>
-            <h3></h3><p class="mission-layer-text"></p>
-          </section>
-          <section class="mission-engineering" hidden>
-            <p class="mission-label">Engineering</p>
-            <h3></h3><p class="mission-layer-text"></p>
-          </section>
-          <dl class="mission-telemetry" aria-label="Recorded measurements" hidden></dl>
-        </div>
-        <details class="mission-insight" hidden>
-          <summary><span class="mission-label">Field note</span><strong></strong></summary>
-          <p></p>
-          <button type="button" class="mission-citation mission-insight-source">Field note source <span aria-hidden="true">↗</span></button>
-        </details>
-        <div class="mission-brief-links">
-          <button class="mission-citation" type="button">Checkpoint sources <span aria-hidden="true">↗</span></button>
-          <a href="#mission-archive-title">Photo and radio <span aria-hidden="true">↓</span></a>
-          <a href="#mission-record">Mission record <span aria-hidden="true">↓</span></a>
-        </div>
+          <details class="mission-insight" hidden>
+            <summary><span class="mission-label">Field note</span><strong></strong></summary>
+            <p></p>
+            <button type="button" class="mission-citation mission-insight-source">Field note source <span aria-hidden="true">↗</span></button>
+          </details>
       </section>
     </div>
     <p class="mission-live" role="status" aria-atomic="true"></p>
-    <section class="mission-archive" aria-labelledby="mission-archive-title">
-      <h2 id="mission-archive-title" tabindex="-1">From the archive</h2>
-      <div class="mission-archive-grid">
-        <div class="mission-photos"></div>
-        <div class="mission-radio"></div>
-      </div>
-    </section>
     <section class="mission-account" id="mission-record" aria-labelledby="mission-record-title" tabindex="-1">
       <h2 id="mission-record-title">Mission record</h2>
       <div class="mission-narrative"></div>

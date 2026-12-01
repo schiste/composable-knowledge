@@ -3,6 +3,7 @@
 import argparse
 import copy
 import json
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 import time
@@ -107,12 +108,31 @@ def smoke(endpoint):
         "map.generate" in entry["capabilities"] and entry["access"]["status"] == "example"
         for entry in maps["entries"]
     )
+    for card in maps["entries"]:
+        assert card["input"]["coordinate_reference"]["axis_order"] == ["longitude", "latitude"]
+        assert card["examples"][0]["status"] == "illustrative_synthetic"
+
+    prompt_set = Path(__file__).resolve().parents[1] / "examples/evaluation/creation-prompts.json"
+    cases = json.loads(prompt_set.read_text())["cases"]
+    for case in cases:
+        plan = structured(mcp, "prepare_creation", {"goal": case["prompt"]})
+        actual = {"status": plan["status"], "topic_id": plan.get("topic", {}).get("id"),
+                  "target": plan.get("target")}
+        assert all(actual[key] == expected for key, expected in case["expected"].items()), (case["id"], actual)
+
     goal = "I want to know more about the Paris flood of the early twentieth century."
     plan = structured(mcp, "prepare_creation", {"goal": goal})
     assert plan["topic"]["id"] == "paris1910" and "1910" in plan["assumption"]
     pack = structured(mcp, "get_resource", {"id": plan["topic"]["uri"]})["pack"]
     assert pack["id"] == "paris1910"
     assert plan["recipe_uri"] in resources and plan["package_schema_uri"] in resources
+    assert plan["design_guide_uri"] in resources and plan["creation_example_uri"] in resources
+    example = structured(mcp, "get_resource", {"id": plan["creation_example_uri"]})["example"]
+    args_example = {"draft": example["draft"], "target": example["target"]}
+    result_example = structured(mcp, "render_creation", args_example)
+    assert result_example["validation"]["digest"] == example["validation_digest"]
+    assert any(scene["event_id"] == "peak" for scene in result_example["view"]["scenes"])
+
     schema_resource = mcp.exchange("resources/read", {"uri": plan["package_schema_uri"]})["contents"][0]
     assert schema_resource["mimeType"] == "application/schema+json"
     assert {"intent", "narrative", "components"} <= set(json.loads(schema_resource["text"])["required"])

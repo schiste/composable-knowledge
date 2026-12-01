@@ -16,31 +16,38 @@ Apollo 11 already has an animated schematic, mission checkpoints, archival media
 | Villa’s [Wikiactive](https://github.com/tieguy/wikiactive) | Review changed content against a source excerpt. Borrow the visual comparison and block-level evidence attachment for audience revisions. The creation workflow keeps its existing read-only relationship to the source collections. |
 | Villa’s [wm-fetch](https://github.com/tieguy/wm-fetch/blob/master/README.md) | Evaluate this Rust CLI as a developer-side Wikimedia retrieval candidate. Its documentation describes operator identification, pacing and backoff. Before adopting it, verify pinned versions, allowed URLs, response bounds and how it interprets API and robots rules. A successful fetch supplies a candidate record that still needs scope, support and rights checks. |
 
-## Apollo’s next visual and editorial pass
+## Apollo’s visual and editorial structure
 
 Group the current checkpoints into four acts with distinct questions. Keep direct access to every checkpoint. Open on one large mission scene with Earth, Moon, path and vehicle arranged to communicate progress. Let replay run when motion preferences allow it. Show the act and current step near the moving craft, and use a thin route strip and secondary playback controls. Treat the drawing as a schematic, with the caption and distance values describing their actual reference frames. Put one archival record beside the scene when an eligible record answers the current question. Stack the scene, explanation, and evidence in that order on narrow screens.
 
 | Act | Question and what the reader can do |
 | --- | --- |
 | Earth to Moon | “How did they leave Earth orbit?” Trace the parking orbit and injection burn. Show the vehicle configuration where it helps the reader distinguish changes in trajectory from changes in the rocket stack. |
-| Lunar orbit and descent | “Why did they continue through the guidance alarms?” Follow the spacecraft as they separate, then highlight the descent. Pair the explanation with the checked alarm count and the relevant mission-report passage. Propose a short transcript callout only where a matching excerpt can be verified. |
+| Lunar orbit and descent | “Why did they continue through the guidance alarms?” Follow the spacecraft as they separate, then highlight the descent. Pair the explanation with the checked alarm count and the relevant mission-report passage. The touchdown scene includes a short timed excerpt from the original air-to-ground transcript. |
 | On the surface | “What did they bring back, and what did they leave?” Give priority to a sourced photograph or inventory and make its provenance available in the same scene. Add the question when the records cover it. |
 | Return | “Which spacecraft took them home?” Follow the ascent, rendezvous and return. Use a vehicle key or sectional diagram so the reader can trace the answer without relying on colour. |
 
 Let the continuous depth control progressively change the scene. The story end gives the active image or route and a single narrative beat. Increasing depth brings in annotations, vehicle relationships and selective transcript context where available. At the engineering end, give a larger share of the layout to the measurement, reference frame, units and source passage. Use a few independent reveal points for the data, with continuous changes in layout emphasis between them. Preserve time, selected checkpoint and access to evidence. Keep historical values attached to the records that establish them. Use a gap or an unavailable state if a scene would otherwise imply a continuous series of measured data.
 
-Prototype one complete descent scene first. It offers a concrete test of motion, a technical decision, a measurement, and inspection of the original record. Then reuse the same scene contract on the Paris peak. A reader should be able to explain what 8.62 metres measured, and use the dated records to see what happened at Saint-Lazare before the peak.
+The descent scene combines motion, a technical decision, a measurement and inspection of the original record. The Paris peak uses the same scene contract with a dated event and a checked gauge measurement. A reader should be able to explain what 8.62 metres measured, and use the dated records to see what happened at Saint-Lazare before the peak.
 
 ## Put design knowledge on the creation path
 
 The server exposes the [experience design guide](../experience-design.md) at `knowledge://guides/experience-design/v1`. A successful `prepare_creation` names it via `design_guide_uri`. A tool-only client can fetch it by URI or the ID `experience-design` with `get_resource`. It is also available through ordinary MCP resources and catalogue discovery. This gives agents a shared starting point for selecting a useful interaction and staging evidence. The existing recipe, package and renderer contracts establish the supported behavior.
 
-The next increment should prototype the following changes using real records from the two packs.
+### Scene contract 0.1
 
-1. **Portable scenes.** Describe the scene’s question, record IDs, evidence, view roles and readable equivalent in a small versioned contract. Generalize from the Apollo descent and Paris peak. Let registered components own animation, responsive layout and focus handling. Let the assistant choose the story, evidence and emphasis.
-2. **Useful capability descriptions.** Add known-good input and output examples, source policy, dependency and failure modes to candidate tool records. For a map generator, record coordinate reference system, geometry types, attribution output, availability and whether it returns static SVG or interactive features. Keep discovery independent of whether the agent can run an external tool. Pin examples and run them before marking an integration available.
-3. **Eligibility and repairs.** Reuse the Rust validator for missing bindings, unsupported component versions and invalid references. Extend it only when the scene contract exists, with targeted repairs for missing readable equivalents or inconsistent record links. Specify how to simplify a scene when a capability or evidence role is unavailable. Keep human source-support and editorial assessment in their own review records.
-4. **Portable examples.** Publish a small set of validated packages and expected interaction results through MCP. A skill can wrap the same steps where a host loads skills. Any client with the tools can retrieve the recipe and fixtures directly. Keep each full example small enough to inspect by hand.
+A package can include up to 12 scenes, with one scene per selected event. A scene has an ID, version, selected event ID, title, question and a readable answer with reviewed claim IDs. Use one or more claims that belong to its event. An optional selected media record has the role `event_evidence` when it explicitly depicts the event, or `archival_context` when it supplies separately dated context. An optional readout uses a checked claim measurement or the event’s pinned mission reading. The renderer resolves units, source IDs and locators from those records. The package schema exposed by MCP describes the complete JSON shape.
+
+For example, the Paris peak scene binds the selected `peak` event, uses `gauge-peak` as its answer evidence and readout, and treats the Carnavalet image as archival context. The same contract binds the Apollo descent to its own pinned mission records. Both fixtures ([Apollo](../../data/packs/apollo11/scenes-v1.json) and [Paris](../../data/packs/paris1910/scenes-v1.json)) render through the existing timeline and source components. Legacy packages can omit scenes.
+
+Find checked examples at `knowledge://examples/apollo-descent/v1` and `knowledge://examples/paris-flood-peak/v1`. Each includes a renderable draft, exact digest and expected interactions. Validate after editing a draft. The validator reports missing bindings, unsupported versions, scene-specific eligibility errors and repairs. Editorial review still evaluates whether generated phrasing correctly represents the evidence.
+
+### Capability descriptions and optional skill
+
+Tool cards describe available inputs and outputs, dependencies, source policy, attribution and failure modes. A map search can distinguish the registered offline point-map component from illustrative GeoJSON generator contracts. The catalogue also includes Villa’s pinned `wm-fetch` documentation as a candidate for developer-side retrieval. It exposes no invocation through this service.
+
+The [optional skill](../../examples/skills/compose-sourced-experience/SKILL.md) packages the same workflow. Clients can retrieve the skill as a standard MCP resource or load the file in a compatible skill environment.
 
 ## What to measure
 
@@ -51,4 +58,4 @@ Use ordinary prompts in ChatGPT and Claude with comparable settings. Compare sou
 - Record how often the user had to request a specific control, explain a data relationship or correct an unsupported assertion.
 - Exercise autoplay, pause, direct navigation, reduced motion, narrow layouts, empty records and text delivery. Check layout at several points across the depth control and keep a separate visual review of hierarchy and legibility.
 
-The guide and its retrieval are implemented. The scene contract, Apollo redesign and cross-host comparison are proposed next iterations.
+The [evaluation prompts](../../examples/evaluation/creation-prompts.json) provide direct, indirect, concise, held-out and negative cases. Follow the [host acceptance matrix](../host-acceptance.md) for live client comparisons.

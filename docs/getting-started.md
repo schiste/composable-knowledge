@@ -23,7 +23,9 @@ cargo run --locked -- export paris1910 paris-flood.html
 cargo run --locked -- export apollo11 apollo-11.html
 ```
 
-The Apollo 11 export starts the flight replay automatically with 12 checkpoints. The solid trail shows the distance travelled along the schematic route. Pause or replay the flight, choose half, normal or double speed, scrub the route, or jump to a checkpoint. With a reduced-motion preference, the replay starts paused and checkpoints can be explored manually. The View detail slider ranges from Story to Engineering and keeps your place as you adjust it. The scene fades from archival imagery into a schematic with instrument readouts. Recorded measurements and technical explanations appear progressively. At greater depth, figures move into the flight view and engineering leads the brief. Every stop includes a sourced field note, archival records and measurements. The [checkpoint readings](../data/packs/apollo11/reading-v1.json) are pinned to the Apollo 11 v2 evidence pack. The path and spacecraft sizes are schematic. Checkpoint times are ground elapsed times from the NASA chronology. The same view is available from the `render_creation` MCP tool for Apollo 11 packages that include the flight timeline.
+Apollo 11 opens on a moving mission schematic. The route and four acts give an overview, and the checkpoint list reaches all 12 recorded steps. Pause, replay, change speed or scrub the route. Reduced-motion mode starts paused. Use View detail to shift from archival imagery and story to diagrams, measured values and evidence while keeping the current checkpoint. The schematic uses a separate scale from the recorded measurements. The [checkpoint readings](../data/packs/apollo11/reading-v2.json) are pinned to Apollo 11 v3.
+
+In the Paris export, select the peak event to inspect the Austerlitz gauge reading and its source. Its archive photograph is dated 29 January and appears as context for the flood. Choose other events in the timeline to see their documented places.
 
 To export a composition from the service, save the `draft` returned by `render_creation` as JSON and run `cargo run --locked -- export-draft draft.json experience.html`. The same validation and attribution rules apply. The MCP App can request a download through hosts that support the download method.
 
@@ -40,15 +42,17 @@ Deploy the service on [Wikimedia Toolforge](toolforge.md) and verify `https://TO
 
 | Tool | Purpose |
 | --- | --- |
-| `prepare_creation` | Resolve the intended topic from a plain request and retrieve a recipe, pinned starter draft and evidence gaps. Use `host_capabilities.mcp_apps: false` when the host reports that it cannot render apps. |
+| `prepare_creation` | Resolve the intended topic from a plain request and retrieve a recipe, pinned starter draft, design guide, matching example and evidence gaps. Use `host_capabilities.mcp_apps: false` when the host reports that it cannot render apps. |
 | `search_catalogue` | Find sources, record packs, recipes, components and tools by capability, input or output. For example, search for `map generator` with `input_format: geojson` and `offline: true`. |
-| `get_resource` | Read a pack, entry or recipe by its returned identifier. Use the pack's claims and source locators to guide writing. |
+| `get_resource` | Read a pack, entry, recipe, skill or validated example by its returned identifier. Use the pack's claims and source locators to guide writing. |
 | `validate_creation` | Check a draft and get a readable, sourced fallback. For concise results select `text` and compose the answer around the relevant claims. |
 | `render_creation` | Revalidate a draft and produce a linked view or site export. It returns the portable draft and validation digest. |
 
 For revisions, pass `base` with the preceding `draft`, `target` and `digest`, and submit a new `draft` with the same pinned evidence. Focus changes may set the initial selection. Audience or language changes may edit narrative blocks. The English catalogue labels remain available in their original wording. A scope change starts a new creation. The service validates portable revisions in the conversation. Retained package IDs, account authorization and publishing are future capabilities.
 
-The service exposes its recipe and catalogue through standard MCP resources and tool results. The catalogue can describe a tool on another MCP server. The host can use that entry to choose a tool it already has access to. The service itself executes only its registered tools and packaged components. The core workflow uses no host-specific Skills over MCP feature.
+The standard MCP workflow is available through tools and resources. The optional [compose-sourced-experience skill](../examples/skills/compose-sourced-experience/SKILL.md) wraps those tools for clients that load skills. A client can also retrieve it via `get_resource` with ID `compose-sourced-experience`. The catalogue can describe a tool on another MCP server or a local CLI. The host can choose a separately configured tool. Composable Knowledge executes its own registered tools and packaged components.
+
+Use `search_catalogue` with kind `example` and capability `experience.compose_scene` to discover the Apollo descent and Paris gauge examples. Each example contains a validated draft, target and expected interactions. Use its draft as an example of the scene contract or pass it directly to the validation and rendering tools.
 
 ## Catalogue upkeep
 

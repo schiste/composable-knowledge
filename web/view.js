@@ -48,6 +48,10 @@
     return { events, media, places, narrative };
   }
 
+  function sceneForSelection(scenes, eventIds) {
+    return (scenes || []).find((scene) => eventIds.includes(scene.event_id));
+  }
+
   function sourceURL(value) {
     try {
       const url = new URL(value);
@@ -64,7 +68,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { changeSelection, dateMatch, overviewState, visibleRecords, sourceURL, previewURL };
+    module.exports = { changeSelection, dateMatch, overviewState, visibleRecords, sceneForSelection, sourceURL, previewURL };
   }
   if (typeof document === "undefined") return;
 
@@ -235,6 +239,108 @@
     node.append(paragraph);
     addEvidence(node, record);
     return node;
+  }
+
+  function sceneEvidence(text, record, className = "scene-source") {
+    if (!references(record).length) return null;
+    const node = button(text, className);
+    node.addEventListener("click", () => inspectEvidence(record, node));
+    return node;
+  }
+
+  function buildSceneReading(scene, includeQuestion = true) {
+    const node = el("div", "", "scene-reading");
+    if (includeQuestion) {
+      const title = el("p", scene.title, "scene-kicker");
+      const question = el("h2", scene.question, "scene-question");
+      title.lang = narrativeLanguage;
+      question.lang = narrativeLanguage;
+      node.append(title, question);
+    }
+    const answer = el("p", scene.answer.text, "scene-answer");
+    answer.lang = narrativeLanguage;
+    node.append(answer);
+    const evidence = sceneEvidence("Sources for this answer", scene.answer);
+    if (evidence) node.append(evidence);
+    return node;
+  }
+
+  function buildSceneReadout(readout) {
+    const node = el("section", "", "scene-readout");
+    const measured = el("dl");
+    const amount = [readout.value, readout.unit].filter(Boolean).join(" ");
+    measured.append(el("dt", readout.label), el("dd", amount));
+    node.append(measured);
+    const evidence = sceneEvidence("Measurement source", readout);
+    if (evidence) node.append(evidence);
+    return node;
+  }
+
+  function buildSceneMedia(item, role) {
+    const node = el("figure", "", "scene-media");
+    const imageURL = mediaPreview(item);
+    const missing = () => el("p", "Preview unavailable. The catalogue record describes the image.", "scene-preview-note");
+    if (imageURL) {
+      const image = el("img");
+      image.alt = item.alt || item.caption;
+      image.decoding = "async";
+      image.addEventListener("error", () => image.replaceWith(missing()));
+      image.src = imageURL;
+      node.append(image);
+    } else {
+      node.append(missing());
+    }
+    const caption = el("figcaption");
+    if (role === "archival_context") caption.append(el("p", "Archival context", "scene-kicker"));
+    caption.append(el("p", item.caption, "scene-caption"), el("p", dateLabel(item.date, null), "detail"));
+    if (item.credit) caption.append(el("p", item.credit, "detail"));
+    addRights(caption, item);
+    const source = sceneEvidence("Photo record", item);
+    if (source) caption.append(source);
+    const catalogue = externalLink(item.url, "Open catalogue record");
+    if (catalogue) caption.append(catalogue);
+    node.append(caption);
+    return node;
+  }
+
+  let featuredId;
+  let featuredDepth = 0;
+  let renderedReadout;
+  const featuredControls = byId("featured-depth").closest(".featured-depth");
+
+  function setFeaturedDepth(value) {
+    featuredDepth = value;
+    const featured = byId("featured-scene");
+    featured.style.setProperty("--scene-depth", String(value / 100));
+    const input = byId("featured-depth");
+    input.value = String(value);
+    input.setAttribute("aria-valuetext", value === 0 ? "Story" : value === 100 ? "Engineering" : value + "% detail");
+    if (renderedReadout) renderedReadout.hidden = value < 60;
+  }
+
+  function renderFeaturedScene(records) {
+    const scene = sceneForSelection(view.scenes, records.events.map((event) => event.id));
+    const featured = byId("featured-scene");
+    featured.hidden = !scene;
+    if (featuredId === scene?.id) return;
+    featuredId = scene?.id;
+    const content = byId("featured-scene-content");
+    content.replaceChildren();
+    renderedReadout = undefined;
+    if (!scene) return;
+    const article = el("div", "", "featured-scene-reading");
+    const reading = buildSceneReading(scene);
+    article.append(reading, featuredControls);
+    if (scene.readout) {
+      renderedReadout = buildSceneReadout(scene.readout);
+      reading.querySelector(".scene-answer").before(renderedReadout);
+    }
+    content.append(article);
+    const item = view.media.find((item) => item.id === scene.media?.media_id);
+    if (item) content.append(buildSceneMedia(item, scene.media.role));
+    featured.classList.toggle("featured-with-media", Boolean(item));
+    featuredControls.hidden = !scene.readout;
+    setFeaturedDepth(featuredDepth);
   }
 
   function selectRecord(record, action, label, style) {
@@ -416,7 +522,9 @@
     const focusKey = document.activeElement?.dataset.selection;
     const records = visibleRecords(view, state);
     const isOverview = !active(state);
+    renderFeaturedScene(records);
     byId("overview").hidden = !isOverview || !view.narrative.length;
+    byId("collection-overview").hidden = !isOverview || !view.scenes?.length || !view.narrative.length;
     byId("clear-place").hidden = !state.place_id;
     byId("selection-status").textContent = describeSelection(records);
     renderExplanation(records);
@@ -440,6 +548,10 @@
   }
 
   function clearMission() {
+    featuredId = undefined;
+    featuredDepth = 0;
+    renderedReadout = undefined;
+    byId("featured-scene-content").replaceChildren();
     unmountMission?.();
     unmountMission = undefined;
     document.documentElement.classList.remove("ck-mission");
@@ -461,6 +573,9 @@
       sourceDialog: dialog,
       preview: mediaPreview,
       dateLabel: (date) => date ? dateLabel(date, null) : null,
+      reading: buildSceneReading,
+      readout: buildSceneReadout,
+      media: buildSceneMedia,
     });
     if (unmountMission) {
       document.documentElement.classList.add("ck-mission");
@@ -472,7 +587,13 @@
     byId("title").textContent = view.title;
     byId("scope").textContent = view.scope_note || "";
     byId("scope").hidden = !view.scope_note;
-    byId("overview").replaceChildren(...view.narrative.map((block) => account(block.text, block, narrativeLanguage)));
+    const overview = byId("overview");
+    const hasScenes = Boolean(view.scenes?.length);
+    byId("experience").classList.toggle("has-scenes", hasScenes);
+    byId("collection-overview").hidden = !hasScenes || !view.narrative.length;
+    const frame = hasScenes ? byId("collection-overview") : byId("title").parentElement;
+    frame.append(overview);
+    overview.replaceChildren(...view.narrative.map((block) => account(block.text, block, narrativeLanguage)));
     byId("timeline").hidden = !components.has("timeline@0.1");
     byId("places").hidden = !components.has("place-list@0.1") && !components.has("map@0.1");
     byId("media").hidden = !components.has("media@0.1");
@@ -483,6 +604,11 @@
     byId("app-status").hidden = true;
     byId("experience").hidden = false;
     render();
+  }
+
+  byId("featured-depth").addEventListener("input", (event) => setFeaturedDepth(Number(event.currentTarget.value)));
+  for (const stop of document.querySelectorAll("[data-scene-depth]")) {
+    stop.addEventListener("click", () => setFeaturedDepth(Number(stop.dataset.sceneDepth)));
   }
 
   dateFilter.addEventListener("submit", (event) => {

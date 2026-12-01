@@ -7,22 +7,115 @@
       "kind": "tool",
       "title": "Static point-map generator",
       "summary": "Produce a captioned SVG from supplied point locations.",
-      "capabilities": ["map.generate"],
-      "use_when": ["Explain where documented events happened in an offline site or printable view."],
+      "capabilities": [
+        "map.generate"
+      ],
+      "use_when": [
+        "Explain where documented events happened in an offline site or printable view."
+      ],
       "input": {
-        "formats": ["geojson"],
-        "geometry_types": ["Point"],
-        "required_feature_fields": ["label", "source_ids"]
+        "formats": [
+          "geojson"
+        ],
+        "geometry_types": [
+          "Point"
+        ],
+        "required_feature_fields": [
+          "label",
+          "source_ids"
+        ],
+        "coordinate_reference": {
+          "id": "OGC:CRS84",
+          "axis_order": [
+            "longitude",
+            "latitude"
+          ]
+        }
       },
       "output": {
-        "formats": ["svg"],
-        "delivery_targets": ["site_export"],
+        "formats": [
+          "svg"
+        ],
+        "delivery_targets": [
+          "site_export"
+        ],
         "interactive": false,
-        "offline": true
+        "offline": true,
+        "attribution": {
+          "preserves": [
+            "source_ids",
+            "asset_license"
+          ],
+          "location": "caption"
+        }
       },
       "evidence_role": "presentation",
-      "limitations": ["Requires supplied coordinates. Does not resolve addresses or document flood extent."],
-      "access": { "mode": "service_adapter", "status": "example" }
+      "limitations": [
+        "Requires supplied coordinates. Does not resolve addresses or document flood extent."
+      ],
+      "access": {
+        "mode": "service_adapter",
+        "status": "example"
+      },
+      "provider": "composable-knowledge",
+      "uri": "knowledge://examples/map-generators/v1",
+      "review": {
+        "status": "illustrative"
+      },
+      "dependencies": [],
+      "source_policy": {
+        "required": "Use checked geometry, cite coordinate records and preserve precision and coordinate roles."
+      },
+      "external_data_sent": [],
+      "invocation": {
+        "status": "example"
+      },
+      "failure_modes": [
+        {
+          "code": "UNSUPPORTED_GEOMETRY",
+          "repair": "Supply documented point geometry in longitude, latitude order."
+        },
+        {
+          "code": "MISSING_GEOMETRY_EVIDENCE",
+          "repair": "Use a documented place list until the coordinates can be checked."
+        }
+      ],
+      "examples": [
+        {
+          "status": "illustrative_synthetic",
+          "input": {
+            "type": "FeatureCollection",
+            "features": [
+              {
+                "type": "Feature",
+                "geometry": {
+                  "type": "Point",
+                  "coordinates": [
+                    0,
+                    0
+                  ]
+                },
+                "properties": {
+                  "place_id": "sample",
+                  "label": "Sample place",
+                  "source_ids": [
+                    "sample-coordinate-record"
+                  ]
+                }
+              }
+            ]
+          },
+          "output": {
+            "format": "svg",
+            "caption": {
+              "label": "Sample place",
+              "source_ids": [
+                "sample-coordinate-record"
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "example.linked-point-map",
@@ -30,22 +123,121 @@
       "kind": "tool",
       "title": "Linked point-map generator",
       "summary": "Prepare a registered map component with point selection by place ID.",
-      "capabilities": ["map.generate", "map.select_place"],
-      "use_when": ["Link map selections to a timeline or explanation in a supported interactive view."],
+      "capabilities": [
+        "map.generate",
+        "map.select_place"
+      ],
+      "use_when": [
+        "Link map selections to a timeline or explanation in a supported interactive view."
+      ],
       "input": {
-        "formats": ["geojson"],
-        "geometry_types": ["Point"],
-        "required_feature_fields": ["place_id", "label", "source_ids"]
+        "formats": [
+          "geojson"
+        ],
+        "geometry_types": [
+          "Point"
+        ],
+        "required_feature_fields": [
+          "place_id",
+          "label",
+          "source_ids"
+        ],
+        "coordinate_reference": {
+          "id": "OGC:CRS84",
+          "axis_order": [
+            "longitude",
+            "latitude"
+          ]
+        }
       },
       "output": {
-        "formats": ["component_config"],
-        "delivery_targets": ["mcp_app", "site_export"],
+        "formats": [
+          "component_config"
+        ],
+        "delivery_targets": [
+          "mcp_app",
+          "site_export"
+        ],
         "interactive": true,
-        "offline": true
+        "offline": true,
+        "attribution": {
+          "preserves": [
+            "source_ids",
+            "asset_license"
+          ],
+          "location": "place details"
+        }
       },
       "evidence_role": "presentation",
-      "limitations": ["Requires registered component support. Returns component configuration with shared place IDs."],
-      "access": { "mode": "service_adapter", "status": "example" }
+      "limitations": [
+        "Requires registered component support. Returns component configuration with shared place IDs."
+      ],
+      "access": {
+        "mode": "service_adapter",
+        "status": "example"
+      },
+      "provider": "composable-knowledge",
+      "uri": "knowledge://examples/map-generators/v1",
+      "review": {
+        "status": "illustrative"
+      },
+      "dependencies": [
+        "Registered map@0.1 renderer"
+      ],
+      "source_policy": {
+        "required": "Use checked geometry, cite coordinate records and preserve precision and coordinate roles."
+      },
+      "external_data_sent": [],
+      "invocation": {
+        "status": "example"
+      },
+      "failure_modes": [
+        {
+          "code": "UNSUPPORTED_GEOMETRY",
+          "repair": "Supply documented point geometry in longitude, latitude order."
+        },
+        {
+          "code": "MISSING_GEOMETRY_EVIDENCE",
+          "repair": "Use a documented place list until the coordinates can be checked."
+        }
+      ],
+      "examples": [
+        {
+          "status": "illustrative_synthetic",
+          "input": {
+            "type": "FeatureCollection",
+            "features": [
+              {
+                "type": "Feature",
+                "geometry": {
+                  "type": "Point",
+                  "coordinates": [
+                    0,
+                    0
+                  ]
+                },
+                "properties": {
+                  "place_id": "sample",
+                  "label": "Sample place",
+                  "source_ids": [
+                    "sample-coordinate-record"
+                  ]
+                }
+              }
+            ]
+          },
+          "output": {
+            "format": "component_config",
+            "component": "map@0.1",
+            "place_ids": [
+              "sample"
+            ],
+            "source_ids": [
+              "sample-coordinate-record"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

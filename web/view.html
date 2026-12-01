@@ -22,6 +22,20 @@
         <p id="scope" class="scope" hidden></p>
         <div id="overview" class="overview" hidden></div>
       </header>
+      <div id="featured-scene" class="featured-scene" hidden>
+        <div id="featured-scene-content"></div>
+        <div class="featured-depth">
+          <label for="featured-depth">View detail</label>
+          <input type="range" id="featured-depth" min="0" max="100" value="0">
+          <div class="featured-depth-options">
+            <button type="button" class="secondary" data-scene-depth="0">Story</button>
+            <button type="button" class="secondary" data-scene-depth="100">Engineering</button>
+          </div>
+        </div>
+      </div>
+      <details id="collection-overview" class="collection-overview" hidden>
+        <summary>Collection overview</summary>
+      </details>
       <section id="controls" aria-labelledby="explore-heading" hidden>
         <div class="section-heading">
           <h2 id="explore-heading">Explore the collection</h2>

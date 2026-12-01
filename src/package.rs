@@ -9,6 +9,7 @@ use std::sync::LazyLock;
 
 pub const VERSION: &str = "0.1";
 pub const INTERACTION_PROFILE: &str = "historical-event-selection@0.1";
+pub const SCENE_VERSION: &str = "0.1";
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -121,6 +122,8 @@ pub enum FlightPhase {
 pub struct Transmission {
     pub speaker: String,
     pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub elapsed_seconds: Option<u32>,
     pub evidence: Citation,
 }
 
@@ -211,8 +214,53 @@ pub struct Draft {
     pub selection: Selection,
     pub narrative: Vec<Block>,
     pub components: Vec<Component>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scenes: Vec<Scene>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub interaction: Option<Interaction>,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Scene {
+    pub id: String,
+    pub version: String,
+    pub event_id: String,
+    pub title: String,
+    pub question: String,
+    pub answer: SceneAnswer,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media: Option<SceneMedia>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub readout: Option<SceneReadout>,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SceneAnswer {
+    pub text: String,
+    pub claim_ids: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SceneMedia {
+    pub media_id: String,
+    pub role: SceneMediaRole,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SceneMediaRole {
+    EventEvidence,
+    ArchivalContext,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
+#[serde(tag = "source", rename_all = "snake_case", deny_unknown_fields)]
+pub enum SceneReadout {
+    ClaimMeasurement { claim_id: String },
+    MissionReading,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
@@ -487,6 +535,181 @@ fn coordinates(place: &Place) -> Option<Coordinates> {
     })
 }
 
+fn eligible_sources(pack: &Pack, citations: &[Citation]) -> bool {
+    !citations.is_empty()
+        && citations.iter().all(|citation| {
+            !citation.locator.trim().is_empty()
+                && pack
+                    .sources
+                    .iter()
+                    .any(|source| source.id == citation.source_id && linkable(source))
+        })
+}
+
+fn reviewed_claim<'a>(pack: &'a Pack, id: &str) -> Option<&'a Claim> {
+    pack.claims.iter().find(|claim| {
+        claim.id == id
+            && claim
+                .metadata
+                .get("review")
+                .and_then(|review| review["status"].as_str())
+                == Some("reviewed")
+            && eligible_sources(pack, &claim.evidence)
+    })
+}
+
+fn claim_in_scope(pack: &Pack, scope: &Scope, id: &str) -> bool {
+    let mut events = pack
+        .events
+        .iter()
+        .filter(|event| event.claim_ids.iter().any(|claim| claim == id))
+        .peekable();
+    events.peek().is_none() || events.any(|event| scoped(&event.date, scope))
+}
+
+fn validate_scenes(draft: &Draft, pack: &Pack) -> Vec<Issue> {
+    let mut issues = Vec::new();
+    if draft.scenes.is_empty() {
+        return issues;
+    }
+    let mut check = |condition: bool, code: &str, path: String, repair: &str| {
+        if !condition {
+            issues.push(Issue::blocking(code, path, repair));
+        }
+    };
+    check(
+        draft.recipe.id == "historical-event",
+        "SCENE_REQUIRES_LINKED_RECIPE",
+        "/scenes".into(),
+        "Use the historical-event recipe for scenes, or put the readable answer in sourced narrative.",
+    );
+    check(
+        draft.scenes.len() <= 12,
+        "TOO_MANY_SCENES",
+        "/scenes".into(),
+        "Choose up to 12 checkpoints to guide the reader through.",
+    );
+    let mut scene_ids = BTreeSet::new();
+    let mut scene_events = BTreeSet::new();
+    for (index, scene) in draft.scenes.iter().enumerate() {
+        let path = format!("/scenes/{index}");
+        check(
+            identifier(&scene.id) && scene_ids.insert(&scene.id),
+            "INVALID_SCENE_ID",
+            format!("{path}/id"),
+            "Give each scene a unique, simple ID.",
+        );
+        check(
+            scene.version == SCENE_VERSION,
+            "UNSUPPORTED_SCENE_VERSION",
+            format!("{path}/version"),
+            "Use scene version 0.1.",
+        );
+        check(
+            scene_events.insert(&scene.event_id),
+            "DUPLICATE_SCENE_EVENT",
+            format!("{path}/event_id"),
+            "Use one scene for this checkpoint.",
+        );
+        let event = pack.events.iter().find(|event| {
+            event.id == scene.event_id && draft.selection.event_ids.contains(&event.id)
+        });
+        check(
+            event.is_some(),
+            "UNRESOLVED_SCENE_EVENT",
+            format!("{path}/event_id"),
+            "Bind the scene to an event in the package selection.",
+        );
+        check(
+            !scene.title.trim().is_empty() && scene.title.len() <= 160,
+            "INVALID_SCENE_TITLE",
+            format!("{path}/title"),
+            "Give the scene a short title of at most 160 bytes.",
+        );
+        check(
+            !scene.question.trim().is_empty() && scene.question.len() <= 300,
+            "INVALID_SCENE_QUESTION",
+            format!("{path}/question"),
+            "Ask one focused question of at most 300 bytes.",
+        );
+        check(
+            !scene.answer.text.trim().is_empty() && scene.answer.text.len() <= 4000,
+            "MISSING_READABLE_SCENE_ANSWER",
+            format!("{path}/answer/text"),
+            "Provide a readable answer of 1–4000 bytes that works without the interactive scene.",
+        );
+        check(
+            !scene.answer.claim_ids.is_empty(),
+            "MISSING_SCENE_CLAIMS",
+            format!("{path}/answer/claim_ids"),
+            "Cite at least one pinned claim that answers the question.",
+        );
+        if let Some(event) = event {
+            check(
+                scene
+                    .answer
+                    .claim_ids
+                    .iter()
+                    .any(|id| event.claim_ids.contains(id)),
+                "SCENE_ANSWER_EVENT_MISMATCH",
+                format!("{path}/answer/claim_ids"),
+                "Cite a claim associated with the scene's event alongside any supporting context.",
+            );
+        }
+        let mut answer_claims = BTreeSet::new();
+        for (claim_index, id) in scene.answer.claim_ids.iter().enumerate() {
+            let claim_path = format!("{path}/answer/claim_ids/{claim_index}");
+            check(
+                answer_claims.insert(id),
+                "DUPLICATE_CLAIM_REFERENCE",
+                claim_path.clone(),
+                "Cite each claim at most once in the scene answer.",
+            );
+            check(
+                reviewed_claim(pack, id).is_some(),
+                "UNRESOLVED_SCENE_CLAIM",
+                claim_path.clone(),
+                "Use a reviewed claim with pinned locators from the selected pack.",
+            );
+            check(
+                claim_in_scope(pack, &draft.intent.scope, id),
+                "DATE_SCOPE_MISMATCH",
+                claim_path,
+                "Cite a claim in the package's date scope.",
+            );
+        }
+        if let Some(media) = &scene.media {
+            let medium = pack.media.iter().find(|medium| {
+                medium.id == media.media_id && draft.selection.media_ids.contains(&medium.id)
+            });
+            check(
+                medium.is_some(),
+                "UNRESOLVED_SCENE_MEDIA",
+                format!("{path}/media/media_id"),
+                "Use an eligible medium from the package selection, or omit the media binding.",
+            );
+            if let Some(medium) = medium {
+                check(
+                    media.role != SceneMediaRole::EventEvidence
+                        || medium.event_ids.contains(&scene.event_id),
+                    "SCENE_MEDIA_EVENT_MISMATCH",
+                    format!("{path}/media/role"),
+                    "Choose a record explicitly linked to this event, or use archival_context for a separate record.",
+                );
+            }
+        }
+        if let (Some(readout), Some(event)) = (&scene.readout, event) {
+            check(
+                resolve_scene_readout(readout, pack, event).is_some(),
+                "SCENE_READOUT_UNAVAILABLE",
+                format!("{path}/readout"),
+                "Choose a checked measurement or engineering reading attached to this event, or omit the readout.",
+            );
+        }
+    }
+    issues
+}
+
 pub fn validate(draft: &Draft, pack: &Pack, target: Target) -> Validation {
     let mut issues = Vec::new();
     let mut warnings = Vec::new();
@@ -570,30 +793,9 @@ pub fn validate(draft: &Draft, pack: &Pack, target: Target) -> Validation {
     let events = &draft.selection.event_ids;
     let places = &draft.selection.place_ids;
     let media = &draft.selection.media_ids;
-    let sources = |citations: &[Citation]| {
-        !citations.is_empty()
-            && citations.iter().all(|citation| {
-                !citation.locator.trim().is_empty()
-                    && pack
-                        .sources
-                        .iter()
-                        .any(|source| source.id == citation.source_id && linkable(source))
-            })
-    };
-    let claims = |ids: &[String]| {
-        !ids.is_empty()
-            && ids.iter().all(|id| {
-                pack.claims.iter().any(|claim| {
-                    claim.id == *id
-                        && claim
-                            .metadata
-                            .get("review")
-                            .and_then(|review| review["status"].as_str())
-                            == Some("reviewed")
-                        && sources(&claim.evidence)
-                })
-            })
-    };
+    let sources = |citations: &[Citation]| eligible_sources(pack, citations);
+    let claims =
+        |ids: &[String]| !ids.is_empty() && ids.iter().all(|id| reviewed_claim(pack, id).is_some());
     for (ids, key) in [
         (events, "event_ids"),
         (places, "place_ids"),
@@ -771,19 +973,12 @@ pub fn validate(draft: &Draft, pack: &Pack, target: Target) -> Validation {
                 path.clone(),
                 "Use a claim ID with pinned source locators from the core pack.",
             );
-            let mut matching_events = pack
-                .events
-                .iter()
-                .filter(|event| event.claim_ids.contains(id))
-                .peekable();
-            if matching_events.peek().is_some() {
-                check(
-                    matching_events.any(|event| scoped(&event.date, scope)),
-                    "DATE_SCOPE_MISMATCH",
-                    path,
-                    "Use a claim associated with an event in the selected scope.",
-                );
-            }
+            check(
+                claim_in_scope(pack, scope, id),
+                "DATE_SCOPE_MISMATCH",
+                path,
+                "Use a claim associated with an event in the selected scope.",
+            );
         }
     }
 
@@ -997,10 +1192,19 @@ pub fn validate(draft: &Draft, pack: &Pack, target: Target) -> Validation {
             "Deliver sourced text to the text target or choose the linked recipe.",
         );
     }
+    issues.extend(validate_scenes(draft, pack));
     let valid = issues.is_empty();
     issues.extend(warnings);
-    let bytes = serde_json::to_vec(&(VERSION, target, draft, pack))
-        .expect("package wire types serialize to JSON");
+    let pins_mission_reading = draft
+        .scenes
+        .iter()
+        .any(|scene| matches!(scene.readout, Some(SceneReadout::MissionReading)));
+    let bytes = if pins_mission_reading && let Some(fixture) = mission_fixture(pack) {
+        serde_json::to_vec(&(VERSION, target, draft, pack, fixture.json))
+    } else {
+        serde_json::to_vec(&(VERSION, target, draft, pack))
+    }
+    .expect("package wire types serialize to JSON");
     Validation {
         valid,
         digest: format!("sha256:{:x}", Sha256::digest(bytes)),
@@ -1030,21 +1234,65 @@ pub fn evidence_unchanged(base: &Draft, revision: &Draft) -> bool {
         && base.resources == revision.resources
         && base.selection == revision.selection
         && claim_ids(base) == claim_ids(revision)
+        && base.scenes.len() == revision.scenes.len()
+        && base.scenes.iter().all(|scene| {
+            revision.scenes.iter().any(|revised| {
+                scene.id == revised.id
+                    && scene.event_id == revised.event_id
+                    && scene.answer.claim_ids.iter().collect::<BTreeSet<_>>()
+                        == revised.answer.claim_ids.iter().collect::<BTreeSet<_>>()
+                    && scene.media == revised.media
+                    && scene.readout == revised.readout
+            })
+        })
 }
 
 /// A readable fallback is eligible when its authored narrative passes its own checks.
 pub fn readable_fallback(draft: &Draft, pack: &Pack) -> Option<String> {
     let mut text = draft.clone();
+    if !text.scenes.is_empty() {
+        text.components
+            .retain(|component| component.kind != "map@0.1");
+        if validate(&text, pack, Target::Text).valid {
+            return Some(build_view(&text, pack).fallback);
+        }
+    }
     text.recipe = Recipe {
         id: "sourced-text".into(),
         version: VERSION.into(),
     };
     text.selection = Selection::default();
     text.components.clear();
+    text.scenes.clear();
     text.interaction = None;
     validate(&text, pack, Target::Text)
         .valid
         .then(|| build_view(&text, pack).fallback)
+}
+
+#[derive(Deserialize)]
+struct SceneFixture {
+    topic_pack_uri: String,
+    language: String,
+    scenes: Vec<Scene>,
+}
+
+static SCENE_FIXTURES: LazyLock<[SceneFixture; 2]> = LazyLock::new(|| {
+    [
+        include_str!("../data/packs/apollo11/scenes-v1.json"),
+        include_str!("../data/packs/paris1910/scenes-v1.json"),
+    ]
+    .map(|fixture| {
+        serde_json::from_str(fixture).expect("bundled scene fixture must follow the scene format")
+    })
+});
+
+fn starter_scenes(pack: &Pack, language: &str) -> Vec<Scene> {
+    let language = language.split('-').next().unwrap_or_default();
+    SCENE_FIXTURES
+        .iter()
+        .find(|fixture| fixture.topic_pack_uri == pack.uri && fixture.language == language)
+        .map_or_else(Vec::new, |fixture| fixture.scenes.clone())
 }
 
 pub fn starter_draft(pack: &Pack, target: Target, goal: &str, language: &str) -> Draft {
@@ -1144,6 +1392,11 @@ pub fn starter_draft(pack: &Pack, target: Target, goal: &str, language: &str) ->
             .collect(),
         selection,
         components,
+        scenes: if linked {
+            starter_scenes(pack, language)
+        } else {
+            Vec::new()
+        },
         interaction: linked.then(|| Interaction {
             profile: INTERACTION_PROFILE.into(),
             initial_state: SelectionState::default(),
@@ -1165,8 +1418,47 @@ pub struct View {
     pub media: Vec<ViewMedia>,
     pub sources: Vec<ViewSource>,
     pub components: Vec<Component>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub scenes: Vec<ViewScene>,
     pub initial_state: SelectionState,
     pub fallback: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ViewScene {
+    pub id: String,
+    pub version: String,
+    pub event_id: String,
+    pub title: String,
+    pub question: String,
+    pub answer: ViewSceneAnswer,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub media: Option<SceneMedia>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub readout: Option<ViewSceneReadout>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ViewSceneAnswer {
+    #[serde(flatten)]
+    pub answer: SceneAnswer,
+    #[serde(flatten)]
+    pub references: References,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ViewSceneReadout {
+    pub source: &'static str,
+    pub label: String,
+    pub value: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quantity: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub claim_id: Option<String>,
+    #[serde(flatten)]
+    pub references: References,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -1221,30 +1513,84 @@ struct MissionGuide {
     checkpoints: BTreeMap<String, MissionReading>,
 }
 
-static APOLLO_READING: LazyLock<MissionGuide> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../data/packs/apollo11/reading-v1.json"))
-        .expect("bundled Apollo reading guide must follow the mission guide format")
+struct MissionGuideFixture {
+    guide: MissionGuide,
+    json: &'static str,
+}
+
+static APOLLO_READINGS: LazyLock<[MissionGuideFixture; 2]> = LazyLock::new(|| {
+    [
+        include_str!("../data/packs/apollo11/reading-v1.json"),
+        include_str!("../data/packs/apollo11/reading-v2.json"),
+    ]
+    .map(|json| MissionGuideFixture {
+        guide: serde_json::from_str(json)
+            .expect("bundled Apollo reading guide must follow the mission guide format"),
+        json,
+    })
 });
 
+fn mission_fixture(pack: &Pack) -> Option<&'static MissionGuideFixture> {
+    APOLLO_READINGS
+        .iter()
+        .find(|fixture| fixture.guide.topic_pack_uri == pack.uri)
+}
+
 fn mission_reading(pack: &Pack, event: &Event) -> Option<MissionReading> {
-    if event.flight_checkpoint.is_none() || pack.uri != APOLLO_READING.topic_pack_uri {
-        return None;
-    }
-    let reading = APOLLO_READING.checkpoints.get(&event.id)?;
+    event.flight_checkpoint.as_ref()?;
+    let reading = mission_fixture(pack)?.guide.checkpoints.get(&event.id)?;
     reading
         .notes()
         .iter()
-        .all(|note| {
-            !note.evidence.is_empty()
-                && note.evidence.iter().all(|citation| {
-                    !citation.locator.trim().is_empty()
-                        && pack
-                            .sources
-                            .iter()
-                            .any(|source| source.id == citation.source_id && linkable(source))
-                })
-        })
+        .all(|note| eligible_sources(pack, &note.evidence))
         .then(|| reading.clone())
+}
+
+fn resolve_scene_readout(
+    readout: &SceneReadout,
+    pack: &Pack,
+    event: &Event,
+) -> Option<ViewSceneReadout> {
+    match readout {
+        SceneReadout::ClaimMeasurement { claim_id } => {
+            if !event.claim_ids.contains(claim_id) {
+                return None;
+            }
+            let claim = reviewed_claim(pack, claim_id)?;
+            let measurement = claim.measurement.as_ref()?;
+            if measurement.quantity.trim().is_empty()
+                || measurement.unit.trim().is_empty()
+                || !measurement.value.is_finite()
+            {
+                return None;
+            }
+            Some(ViewSceneReadout {
+                source: "claim_measurement",
+                label: measurement.quantity.replace('_', " "),
+                value: measurement.value.to_string(),
+                quantity: Some(measurement.quantity.clone()),
+                unit: Some(measurement.unit.clone()),
+                claim_id: Some(claim_id.clone()),
+                references: References::new(claim.evidence.clone()),
+            })
+        }
+        SceneReadout::MissionReading => {
+            let reading = mission_reading(pack, event)?;
+            let readout = reading.engineering_readout?;
+            if readout.value.trim().is_empty() || readout.label.trim().is_empty() {
+                return None;
+            }
+            Some(ViewSceneReadout {
+                source: "mission_reading",
+                label: readout.label,
+                value: readout.value,
+                quantity: None,
+                unit: None,
+                claim_id: None,
+                references: References::new(reading.engineering.evidence),
+            })
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -1461,12 +1807,42 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
             })
         })
         .collect();
+    let scenes: Vec<_> = draft
+        .scenes
+        .iter()
+        .filter_map(|scene| {
+            let event = pack
+                .events
+                .iter()
+                .find(|event| event.id == scene.event_id)?;
+            Some(ViewScene {
+                id: scene.id.clone(),
+                version: scene.version.clone(),
+                event_id: scene.event_id.clone(),
+                title: scene.title.clone(),
+                question: scene.question.clone(),
+                answer: ViewSceneAnswer {
+                    answer: scene.answer.clone(),
+                    references: references(&scene.answer.claim_ids),
+                },
+                media: scene.media.clone(),
+                readout: scene
+                    .readout
+                    .as_ref()
+                    .and_then(|readout| resolve_scene_readout(readout, pack, event)),
+            })
+        })
+        .collect();
     let used: BTreeSet<_> = narrative
         .iter()
         .map(|record| &record.references)
         .chain(events.iter().map(|record| &record.references))
         .chain(places.iter().map(|record| &record.references))
         .chain(media.iter().map(|record| &record.references))
+        .chain(scenes.iter().flat_map(|scene| {
+            std::iter::once(&scene.answer.references)
+                .chain(scene.readout.iter().map(|readout| &readout.references))
+        }))
         .flat_map(|references| references.source_ids.iter())
         .chain(
             events
@@ -1528,6 +1904,7 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
         media,
         sources,
         components: draft.components.clone(),
+        scenes,
         initial_state: draft
             .interaction
             .as_ref()
@@ -1668,6 +2045,47 @@ fn fallback(view: &View) -> String {
         let _ = write!(text, "\n\n{}", block.block.text);
         cite(&mut text, &block.references);
     }
+    for scene in view
+        .scenes
+        .iter()
+        .filter(|scene| events.iter().any(|event| event.id == scene.event_id))
+    {
+        let _ = write!(
+            text,
+            "\n\n{}\n{}\n{}",
+            scene.title, scene.question, scene.answer.answer.text
+        );
+        cite(&mut text, &scene.answer.references);
+        if let Some(readout) = &scene.readout {
+            let _ = write!(text, "\n- {} · {}", readout.label, readout.value);
+            if let Some(unit) = &readout.unit {
+                let _ = write!(text, " {unit}");
+            }
+            cite(&mut text, &readout.references);
+        }
+        if let Some(binding) = &scene.media
+            && let Some(medium) = view
+                .media
+                .iter()
+                .find(|medium| medium.id == binding.media_id)
+        {
+            let role = match (binding.role, french) {
+                (SceneMediaRole::EventEvidence, false) => "Related archival record",
+                (SceneMediaRole::ArchivalContext, false) => "Archival context",
+                (SceneMediaRole::EventEvidence, true) => "Document lié à l’événement",
+                (SceneMediaRole::ArchivalContext, true) => "Contexte d’archive",
+            };
+            let _ = write!(
+                text,
+                "\n- {role} · {} · {} · {} · {}",
+                display_date(medium.date.as_ref(), french),
+                medium.caption,
+                medium.credit,
+                medium.url
+            );
+            cite(&mut text, &medium.references);
+        }
+    }
     if !events.is_empty() {
         text.push_str(if french {
             "\n\nChronologie"
@@ -1700,7 +2118,20 @@ fn fallback(view: &View) -> String {
                     );
                 }
                 if let Some(transmission) = &checkpoint.transmission {
-                    let _ = write!(text, " · {}: “{}”", transmission.speaker, transmission.text);
+                    let _ = write!(
+                        text,
+                        " · {} · “{}”",
+                        transmission.speaker, transmission.text
+                    );
+                    if let Some(elapsed) = transmission.elapsed_seconds {
+                        let _ = write!(
+                            text,
+                            " · {:03}:{:02}:{:02} GET",
+                            elapsed / 3600,
+                            elapsed / 60 % 60,
+                            elapsed % 60
+                        );
+                    }
                 }
             }
             if (event.flight_checkpoint.is_some()

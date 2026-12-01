@@ -10,8 +10,9 @@ use serde_json::{Value, json};
 
 use crate::{
     catalogue::{
-        CATALOGUE_URI, Catalogue, DESIGN_GUIDE, DESIGN_GUIDE_ID, DESIGN_GUIDE_URI, GUIDE,
-        GUIDE_URI, Prepare, SCHEMA_URI, Search,
+        CATALOGUE_URI, COMPOSE_SKILL, COMPOSE_SKILL_ID, COMPOSE_SKILL_URI, CREATION_EXAMPLES,
+        Catalogue, DESIGN_GUIDE, DESIGN_GUIDE_ID, DESIGN_GUIDE_URI, GUIDE, GUIDE_URI, MAP_EXAMPLES,
+        MAP_EXAMPLES_ID, MAP_EXAMPLES_URI, Prepare, SCHEMA_URI, Search,
     },
     package::{Draft, Pack, Target, build_view, evidence_unchanged, readable_fallback, validate},
     render::{UI_MIME, UI_URI, app_html, export_html},
@@ -113,10 +114,21 @@ impl ServerHandler for KnowledgeServer {
                 .with_mime_type(UI_MIME),
             Resource::new(GUIDE_URI, "historical-event-recipe").with_mime_type("text/markdown"),
             Resource::new(DESIGN_GUIDE_URI, DESIGN_GUIDE_ID).with_mime_type("text/markdown"),
+            Resource::new(COMPOSE_SKILL_URI, COMPOSE_SKILL_ID).with_mime_type("text/markdown"),
             Resource::new(CATALOGUE_URI, "knowledge-catalogue").with_mime_type("application/json"),
             Resource::new(SCHEMA_URI, "creation-package-schema")
                 .with_mime_type("application/schema+json"),
         ];
+        resources.push(
+            Resource::new(MAP_EXAMPLES_URI, MAP_EXAMPLES_ID)
+                .with_title("Map generator contract examples")
+                .with_mime_type("application/json"),
+        );
+        resources.extend(CREATION_EXAMPLES.iter().map(|example| {
+            Resource::new(example.uri, example.id)
+                .with_title(example.title)
+                .with_mime_type("application/json")
+        }));
         resources.extend(self.catalogue.packs.iter().map(|pack| {
             Resource::new(pack.uri.clone(), format!("{}-{}", pack.id, pack.version))
                 .with_title(pack.title.clone())
@@ -137,11 +149,18 @@ impl ServerHandler for KnowledgeServer {
                 .with_meta(MetaObject(object(json!({"ui": {"csp": {"connectDomains": [], "resourceDomains": []}, "prefersBorder": true}})))),
             GUIDE_URI => ResourceContents::text(GUIDE, &uri).with_mime_type("text/markdown"),
             DESIGN_GUIDE_URI => ResourceContents::text(DESIGN_GUIDE, &uri).with_mime_type("text/markdown"),
+            COMPOSE_SKILL_URI => ResourceContents::text(COMPOSE_SKILL, &uri).with_mime_type("text/markdown"),
+            MAP_EXAMPLES_URI => ResourceContents::text(MAP_EXAMPLES, &uri).with_mime_type("application/json"),
             SCHEMA_URI => ResourceContents::text(
                 serde_json::to_string(&schemars::schema_for!(Draft)).map_err(internal_error)?,
                 &uri,
             ).with_mime_type("application/schema+json"),
             CATALOGUE_URI => ResourceContents::text(self.catalogue.directory.to_string(), &uri).with_mime_type("application/json"),
+            _ if CREATION_EXAMPLES.iter().any(|example| example.uri == uri) => {
+                let example = self.catalogue.creation_example(&uri)
+                    .ok_or_else(|| ErrorData::internal_error("The creation example did not pass validation.", None))?;
+                ResourceContents::text(example.to_string(), &uri).with_mime_type("application/json")
+            }
             _ => {
                 let pack = self.catalogue.packs.iter().find(|pack| pack.uri == uri)
                     .ok_or_else(|| ErrorData::resource_not_found("Unknown catalogue URI", None))?;
@@ -191,10 +210,28 @@ impl KnowledgeServer {
             DESIGN_GUIDE_URI | DESIGN_GUIDE_ID => {
                 json!({"uri":DESIGN_GUIDE_URI,"guide":DESIGN_GUIDE})
             }
+            COMPOSE_SKILL_URI | COMPOSE_SKILL_ID => {
+                json!({"uri":COMPOSE_SKILL_URI,"skill":COMPOSE_SKILL})
+            }
+            MAP_EXAMPLES_URI | MAP_EXAMPLES_ID => {
+                json!({"uri":MAP_EXAMPLES_URI,"contracts":serde_json::from_str::<Value>(MAP_EXAMPLES).expect("map contracts are loaded at startup")})
+            }
             SCHEMA_URI => json!({"uri":SCHEMA_URI,"schema":schemars::schema_for!(Draft)}),
             _ => {
                 if let Some(pack) = catalogue.pack(id) {
                     json!({"uri":pack.uri,"pack":pack})
+                } else if CREATION_EXAMPLES
+                    .iter()
+                    .any(|example| example.id == id || example.uri == id)
+                {
+                    let Some(example) = catalogue.creation_example(id) else {
+                        return repair(
+                            "INVALID_CREATION_EXAMPLE",
+                            "/id",
+                            "The creation example did not pass validation. Use the validated starter draft from prepare_creation.",
+                        );
+                    };
+                    example
                 } else if let Some(entry) = catalogue.entry(id) {
                     json!({"entry":entry})
                 } else {
@@ -337,11 +374,11 @@ fn tools() -> Vec<Tool> {
         "base":{"type":"object","additionalProperties":false,"required":["draft","target","digest"],"description":"Use for a follow-up that preserves the previous result's evidence.","properties":{"draft":{"type":"object"},"target":targets,"digest":{"type":"string"}}}
     }});
     vec![
-        tool("prepare_creation", "Plan a sourced knowledge experience", "Use for ordinary questions about the Paris flood of January 1910 (including the early twentieth century flood), the Seine's 1910 peak, or Apollo 11 and the first Moon landing. Return the best available recipe, the experience design guide URI, scope assumption, evidence gaps and a pinned starter draft. Prefer text for brief factual questions or when the host cannot display an MCP App. For other subjects use independently verified sources.",
+        tool("prepare_creation", "Plan a sourced knowledge experience", "Use for ordinary questions about the Paris flood of January 1910 (including the early twentieth century flood), the Seine's 1910 peak, or Apollo 11 and the first Moon landing. Return the best available recipe, the experience design guide and example URIs, scope assumption, evidence gaps and a pinned starter draft. Prefer text for brief factual questions or when the host cannot display an MCP App. For other subjects use independently verified sources.",
             json!({"type":"object","additionalProperties":false,"required":["goal"],"properties":{"goal":{"type":"string","minLength":1,"maxLength":2000},"audience":{"type":"string"},"language":{"type":"string","description":"Language tag, e.g. en or fr"},"output_preference":targets,"host_capabilities":{"type":"object","additionalProperties":false,"properties":{"mcp_apps":{"type":"boolean","description":"Set only when the host can report MCP App support"}}},"topic_id":{"type":"string","description":"An already resolved topic ID for follow-up requests"}}})),
-        tool("search_catalogue", "Find knowledge sources and tools", "Search providers, reviewed topic packs, guides and tools by capability, such as a map generator accepting GeoJSON. Results describe review, availability and reuse limitations. Call only configured tools in the host, according to their own contracts.",
+        tool("search_catalogue", "Find knowledge sources and tools", "Search providers, reviewed topic packs, guides, creation examples and tools by capability, such as a map generator accepting GeoJSON. Results describe review, availability and reuse limitations. Call only configured tools in the host, according to their own contracts.",
             json!({"type":"object","additionalProperties":false,"properties":{"query":{"type":"string"},"kind":{"type":"string"},"capabilities":{"type":"array","items":{"type":"string"}},"input_format":{"type":"string"},"output_format":{"type":"string"},"target":targets,"offline":{"type":"boolean"},"cursor":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":25}}})),
-        tool("get_resource", "Read a catalogue record", "Retrieve one bounded pinned topic pack, provider, tool entry, recipe or design guide by its returned ID or URI. Use the source and claim records when adapting an explanation.",
+        tool("get_resource", "Read a catalogue record", "Retrieve one bounded pinned topic pack, provider, tool entry, recipe, design guide or validated creation example by its returned ID or URI. Use the source and claim records when adapting an explanation.",
             json!({"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string"}}})),
         tool("validate_creation", "Check a sourced draft", "Validate the package and get actionable checks plus a readable sourced fallback on success. Use target text for a sourced response without a widget. A schema pass does not verify authored prose.", creation.clone()),
         tool("render_creation", "Show the sourced experience", "Display a validated historical experience with linked events, places, images and sources, or offer downloadable standalone HTML for site_export. Use after adapting and validating the prepared draft. Provide the same draft and target and keep the result's validated digest for follow-ups.", creation)

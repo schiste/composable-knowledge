@@ -21,6 +21,10 @@ Write one sentence that answers the reader’s question. Pick a second question 
 - An adjustable depth should change the information on screen. Start with what happened. Then reveal how it worked using an annotated relationship. Add measurements, definitions and evidence as the reader asks for more depth. Preserve the selected event and progress. Provide descriptive labels for accessible navigation through the range.
 - Keep observations, estimates and illustrations distinguishable. Use a transcript excerpt only when its speaker, timestamp and source can be checked. Attach measured values to their units and reference frames. Apply the evidence pack’s limits to both visuals and prose.
 
+## Use a scene when a checked event can anchor it
+
+Bind a scene to a selected event, one question and a readable answer with claim IDs. Take optional media and readouts from eligible records in the pinned pack. Use the matched creation example to see how to distinguish an event photograph from separately dated context and how to bind a measurement to its source. The draft schema describes `scenes`. An event list or a sourced answer works when a scene adds little.
+
 ## Check the result before delivery
 
 Name the learning task each major interaction serves. Check that the selected record, narrative, visual and evidence still agree after using it, changing detail and resetting. Open evidence at the point of use. Try the readable path with no media and at a narrow viewport. Run package validation and review factual support separately. Use the supported simpler path when the data or renderer cannot deliver the desired effect.

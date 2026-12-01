@@ -277,3 +277,190 @@ fn translation_preserves_original_catalogue_labels_and_source_references() {
     assert!(view.fallback.contains("Chronologie"));
     assert!(view.fallback.contains("8,62 m"));
 }
+
+#[test]
+fn paris_scene_uses_checked_gauge_measurement_and_keeps_context_distinct() {
+    use composable_knowledge::package::SceneMediaRole;
+
+    let pack = paris();
+    let mut draft = paris_draft(&pack);
+    for target in [Target::McpApp, Target::SiteExport, Target::Text] {
+        let result = validate(&draft, &pack, target);
+        assert!(result.valid, "{:?}", result.issues);
+    }
+    let view = build_view(&draft, &pack);
+    let scene = &view.scenes[0];
+    assert_eq!(scene.event_id, "peak");
+    let context = scene.media.as_ref().unwrap();
+    assert_eq!(context.role, SceneMediaRole::ArchivalContext);
+    let medium = view
+        .media
+        .iter()
+        .find(|medium| medium.id == context.media_id)
+        .unwrap();
+    assert!(!medium.event_ids.contains(&scene.event_id));
+    let readout = scene.readout.as_ref().unwrap();
+    assert_eq!(readout.quantity.as_deref(), Some("river_gauge_stage"));
+    assert_eq!(readout.value, "8.62");
+    assert_eq!(readout.unit.as_deref(), Some("m"));
+    assert_eq!(
+        readout.references.evidence,
+        scene.answer.references.evidence
+    );
+    assert!(view.fallback.contains(&scene.question));
+    assert!(view.fallback.contains(&scene.answer.answer.text));
+    assert!(
+        scene
+            .answer
+            .references
+            .evidence
+            .iter()
+            .all(|citation| view.fallback.contains(&citation.locator))
+    );
+
+    draft.scenes[0].media.as_mut().unwrap().role = SceneMediaRole::EventEvidence;
+    draft.scenes[0].answer.text.clear();
+    let result = validate(&draft, &pack, Target::McpApp);
+    assert!(!result.valid);
+    assert!(
+        result
+            .issues
+            .iter()
+            .any(|issue| issue.code == "SCENE_MEDIA_EVENT_MISMATCH"
+                && issue.path == "/scenes/0/media/role")
+    );
+    assert!(
+        result
+            .issues
+            .iter()
+            .any(|issue| issue.code == "MISSING_READABLE_SCENE_ANSWER"
+                && issue.path == "/scenes/0/answer/text")
+    );
+}
+
+#[test]
+fn scenes_cannot_bind_an_unselected_event_or_author_a_measurement() {
+    use composable_knowledge::package::SceneReadout;
+
+    let pack = paris();
+    let mut draft = paris_draft(&pack);
+    draft.scenes[0].readout = Some(SceneReadout::ClaimMeasurement {
+        claim_id: "station-flooded".into(),
+    });
+    draft.scenes[0].answer.claim_ids = vec!["station-flooded".into()];
+    let result = validate(&draft, &pack, Target::McpApp);
+    assert!(
+        result
+            .issues
+            .iter()
+            .any(|issue| issue.code == "SCENE_READOUT_UNAVAILABLE")
+    );
+    assert!(
+        result
+            .issues
+            .iter()
+            .any(|issue| issue.code == "SCENE_ANSWER_EVENT_MISMATCH")
+    );
+    draft.selection.event_ids.retain(|id| id != "peak");
+    let result = validate(&draft, &pack, Target::McpApp);
+    assert!(
+        result
+            .issues
+            .iter()
+            .any(|issue| issue.code == "UNRESOLVED_SCENE_EVENT")
+    );
+
+    assert!(
+        serde_json::from_value::<SceneReadout>(
+            serde_json::json!({"source":"claim_measurement","claim_id":"gauge-peak","value":42})
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn apollo_scenes_use_the_matching_mission_reading_and_keep_old_packages_compatible() {
+    let v2: Pack = serde_json::from_str(include_str!("../data/packs/apollo11/v2.json")).unwrap();
+    let v3: Pack = serde_json::from_str(include_str!("../data/packs/apollo11/v3.json")).unwrap();
+    let previous = starter_draft(&v2, Target::McpApp, "Explain Apollo 11", "en");
+    assert!(previous.scenes.is_empty());
+    let payload = serde_json::to_value(&previous).unwrap();
+    assert!(payload.get("scenes").is_none());
+    assert!(
+        validate(
+            &serde_json::from_value(payload).unwrap(),
+            &v2,
+            Target::McpApp
+        )
+        .valid
+    );
+    assert!(
+        build_view(&previous, &v2)
+            .events
+            .iter()
+            .any(|event| event.mission_reading.is_some())
+    );
+
+    let current = starter_draft(&v3, Target::McpApp, "Explain Apollo 11", "en");
+    let result = validate(&current, &v3, Target::McpApp);
+    assert!(result.valid, "{:?}", result.issues);
+    let view = build_view(&current, &v3);
+    assert_eq!(view.scenes.len(), 4);
+    let landing = view
+        .scenes
+        .iter()
+        .find(|scene| scene.event_id == "landing")
+        .unwrap();
+    let readout = landing.readout.as_ref().unwrap();
+    assert_eq!(readout.source, "claim_measurement");
+    assert_eq!(readout.claim_id.as_deref(), Some("landing-guidance-alarms"));
+    assert_eq!(readout.value, "5");
+    assert_eq!(readout.unit.as_deref(), Some("alarms"));
+    assert!(
+        readout
+            .references
+            .evidence
+            .iter()
+            .all(|citation| view.fallback.contains(&citation.locator))
+    );
+    assert!(
+        starter_draft(&v3, Target::McpApp, "Expliquez Apollo 11", "fr")
+            .scenes
+            .is_empty()
+    );
+    assert!(
+        view.scenes
+            .iter()
+            .filter_map(|scene| scene.readout.as_ref())
+            .any(|readout| readout.source == "mission_reading")
+    );
+    let transmission = view
+        .events
+        .iter()
+        .find(|event| event.id == "landing")
+        .unwrap()
+        .flight_checkpoint
+        .as_ref()
+        .unwrap()
+        .transmission
+        .as_ref()
+        .unwrap();
+    assert_eq!(transmission.elapsed_seconds, Some(369959));
+    assert!(view.fallback.contains("102:45:59 GET"));
+}
+
+#[test]
+fn scene_prose_can_be_revised_without_rebinding_evidence() {
+    let pack = paris();
+    let base = paris_draft(&pack);
+    let mut revision = base.clone();
+    revision.scenes[0].title = "How high was the river?".into();
+    revision.scenes[0].answer.text =
+        "The river gauge measured how high the Seine was at the bridge.".into();
+    assert!(evidence_unchanged(&base, &revision));
+    revision.scenes[0]
+        .answer
+        .claim_ids
+        .push("station-flooded".into());
+    assert!(!evidence_unchanged(&base, &revision));
+}

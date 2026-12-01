@@ -25,7 +25,10 @@
     "select a place on a map": "map.select_place",
     "history experience": "experience.historical_event",
     "historical event": "experience.historical_event",
-    "historical timeline": "experience.historical_event"
+    "historical timeline": "experience.historical_event",
+    "creation example": "experience.compose_scene",
+    "design guide": "experience.design",
+    "fetch wikimedia": "wikimedia.fetch"
   },
   "entries": [
     {
@@ -900,9 +903,9 @@
     {
       "id": "apollo11",
       "title": "Apollo 11",
-      "version": "v2",
+      "version": "v3",
       "kind": "topic_pack",
-      "uri": "knowledge://apollo11/core/v2",
+      "uri": "knowledge://apollo11/core/v3",
       "summary": "Follow twelve documented flight checkpoints from Saturn V launch through Eagle’s landing and Columbia’s return. Includes mission clocks, measurements, radio excerpts and archival photographs. Mission dates use Universal Time.",
       "capabilities": [
         "experience.historical_event"
@@ -930,111 +933,92 @@
       ]
     },
     {
-      "id": "example.static-point-map",
-      "version": "0.1",
+      "id": "wm-fetch",
+      "version": "2.1.0+a942d5b",
       "kind": "tool",
-      "title": "Static point-map generator",
-      "summary": "Produce a captioned SVG from supplied point locations.",
+      "title": "wm-fetch",
+      "summary": "Read a Wikimedia page or API response using a separately installed Rust CLI with identifying User-Agent, pacing and backoff.",
       "capabilities": [
-        "map.generate"
+        "source.fetch",
+        "wikimedia.fetch"
       ],
-      "use_when": [
-        "Explain where documented events happened in an offline site or printable view."
-      ],
+      "provider": "tieguy",
+      "url": "https://github.com/tieguy/wm-fetch/blob/a942d5b92bd545c87fb53c35e63e3add23f0f123/README.md",
+      "license": "BlueOak-1.0.0",
+      "evidence_role": "candidate_source_retrieval",
       "input": {
         "formats": [
-          "geojson"
+          "https_url"
         ],
-        "geometry_types": [
-          "Point"
-        ],
-        "required_feature_fields": [
-          "label",
-          "source_ids"
+        "required": [
+          "one approved Wikimedia URL",
+          "operator contact configuration"
         ]
       },
       "output": {
         "formats": [
-          "svg"
+          "response_body"
         ],
-        "delivery_targets": [
-          "site_export"
-        ],
-        "interactive": false,
-        "offline": true
+        "offline": false
       },
-      "evidence_role": "presentation",
-      "limitations": [
-        "Requires supplied coordinates. Does not resolve addresses or document flood extent."
-      ],
       "access": {
-        "mode": "service_adapter",
-        "status": "example"
+        "mode": "local_cli",
+        "status": "candidate"
       },
-      "provider": "composable-knowledge",
-      "url": "examples/catalogue/map-generators.json",
       "review": {
-        "status": "illustrative",
-        "owner": "Composable Knowledge maintainers",
-        "checked_on": "2026-12-01"
+        "status": "pinned_documentation_reviewed",
+        "owner": "Composable Knowledge maintainers"
       },
-      "invocation": "Example contract for discovery tests.",
-      "external_data_sent": []
-    },
-    {
-      "id": "example.linked-point-map",
-      "version": "0.1",
-      "kind": "tool",
-      "title": "Linked point-map generator",
-      "summary": "Prepare a registered map component with point selection by place ID.",
-      "capabilities": [
-        "map.generate",
-        "map.select_place"
+      "invocation": {
+        "tool": "wm-fetch",
+        "documentation_url": "https://github.com/tieguy/wm-fetch/blob/a942d5b92bd545c87fb53c35e63e3add23f0f123/README.md"
+      },
+      "external_data_sent": [
+        "Requested URL and configured operator identification"
       ],
-      "use_when": [
-        "Link map selections to a timeline or explanation in a supported interactive view."
+      "dependencies": [
+        "Locally installed binary",
+        "Network access",
+        "Operator contact and retrieval policy"
       ],
-      "input": {
-        "formats": [
-          "geojson"
+      "source_policy": {
+        "roles": [
+          "discovery",
+          "candidate source retrieval"
         ],
-        "geometry_types": [
-          "Point"
+        "needs_host_validation": [
+          "Allowlisted hosts and redirects",
+          "Response byte limits",
+          "API and robots policy"
         ],
-        "required_feature_fields": [
-          "place_id",
-          "label",
-          "source_ids"
-        ]
+        "rights": "Read rights from the underlying record and verify them before reuse."
       },
-      "output": {
-        "formats": [
-          "component_config"
-        ],
-        "delivery_targets": [
-          "mcp_app",
-          "site_export"
-        ],
-        "interactive": true,
-        "offline": true
-      },
-      "evidence_role": "presentation",
-      "limitations": [
-        "Requires registered component support. Returns component configuration with shared place IDs."
+      "failure_modes": [
+        {
+          "code": "1",
+          "meaning": "Fetch failed or exceeded its time budget. Preserve any already checked source record."
+        },
+        {
+          "code": "2",
+          "meaning": "Invalid usage or missing operator configuration."
+        },
+        {
+          "code": "3",
+          "meaning": "Upstream policy refusal. Preserve the refusal and use eligible cached records."
+        }
       ],
-      "access": {
-        "mode": "service_adapter",
-        "status": "example"
-      },
-      "provider": "composable-knowledge",
-      "url": "examples/catalogue/map-generators.json",
-      "review": {
-        "status": "illustrative",
-        "owner": "Composable Knowledge maintainers",
-        "checked_on": "2026-12-01"
-      },
-      "invocation": "Example contract for discovery tests.",
-      "external_data_sent": []
+      "examples": [
+        {
+          "status": "upstream_documented",
+          "input": {
+            "url": "https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&format=json&formatversion=2"
+          },
+          "output": {
+            "format": "response_body",
+            "meaning": "MediaWiki site metadata for discovery"
+          }
+        }
+      ]
     },
     {
       "id": "paris-musees",

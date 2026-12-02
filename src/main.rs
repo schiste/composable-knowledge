@@ -3,7 +3,7 @@ use std::{env, error::Error, fs, net::SocketAddr};
 use composable_knowledge::{
     catalogue::Catalogue,
     package::{Target, starter_draft},
-    server::{export_draft, router},
+    server::{PublicApp, export_draft, public_router},
 };
 
 const USAGE: &str = "Usage: composable-knowledge [serve | stdio | export <topic-id> <output.html> | export-draft <draft.json> <output.html>]";
@@ -48,7 +48,16 @@ async fn serve() -> Result<(), Box<dyn Error>> {
         .parse()?;
     let mut hosts = vec!["localhost".into(), "127.0.0.1".into(), "::1".into()];
     hosts.extend(env_list("CK_ALLOWED_HOSTS"));
-    let service = router(Catalogue::load()?, hosts, env_list("CK_ALLOWED_ORIGINS"))?;
+    let public_app = PublicApp::new(
+        env::var("CK_PUBLIC_ORIGIN").ok(),
+        env::var("CK_OPENAI_APPS_CHALLENGE").ok(),
+    )?;
+    let service = public_router(
+        Catalogue::load()?,
+        hosts,
+        env_list("CK_ALLOWED_ORIGINS"),
+        public_app,
+    )?;
     let listener = tokio::net::TcpListener::bind(address).await?;
     eprintln!(
         "Composable Knowledge MCP is listening on http://{}/mcp",

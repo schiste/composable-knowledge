@@ -584,3 +584,75 @@ async fn unfamiliar_topic_composes_a_lookup_via_public_tools() {
         );
     }
 }
+
+#[tokio::test]
+async fn public_service_declares_its_configured_origin_and_verifies_ownership() {
+    use composable_knowledge::{
+        render::UI_URI,
+        server::{PublicApp, public_router},
+    };
+    let challenge_path = "/.well-known/openai-apps-challenge";
+    let mut client = Client::new();
+    let get_challenge = || {
+        Request::builder()
+            .uri(challenge_path)
+            .body(Body::empty())
+            .unwrap()
+    };
+    assert_eq!(
+        client
+            .service
+            .clone()
+            .oneshot(get_challenge())
+            .await
+            .unwrap()
+            .status(),
+        StatusCode::NOT_FOUND
+    );
+    for invalid in [
+        "http://example.org",
+        "https://example.org/path",
+        "https://user@example.org",
+        "https://example.org#fragment",
+        "https://example.org:invalid",
+    ] {
+        assert!(PublicApp::new(Some(invalid.into()), None).is_err());
+    }
+    assert!(PublicApp::new(None, Some("token\n".into())).is_err());
+    let app = PublicApp::new(
+        Some("https://example.toolforge.org/".into()),
+        Some("portal-token-123".into()),
+    )
+    .unwrap();
+    client.service = public_router(
+        Catalogue::load().unwrap(),
+        vec!["example.toolforge.org".into()],
+        vec![],
+        app,
+    )
+    .unwrap();
+    let response = client
+        .service
+        .clone()
+        .oneshot(get_challenge())
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(
+        response.headers()["content-type"]
+            .to_str()
+            .unwrap()
+            .starts_with("text/plain")
+    );
+    assert_eq!(
+        &to_bytes(response.into_body(), 100).await.unwrap()[..],
+        b"portal-token-123"
+    );
+    client.initialize().await;
+    let res = client
+        .request("resources/read", json!({"uri":UI_URI}))
+        .await;
+    let meta = &res["contents"][0]["_meta"]["ui"];
+    assert_eq!(meta["domain"], "https://example.toolforge.org");
+    assert_eq!(meta["csp"]["connectDomains"], json!([]));
+}

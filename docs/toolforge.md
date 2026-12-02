@@ -23,6 +23,8 @@ toolforge webservice status
 
 Use a published branch or tag for `RELEASE_REF`. Wait for the build to succeed before you start the service. When updating a running service, build the chosen release and run `toolforge webservice restart`. Use `toolforge webservice logs` for startup errors. Keep a single replica during the pilot so that legacy MCP session IDs stay with the process that issued them. A service restart discards transient sessions. The host can reconnect and submit a portable draft again. [Toolforge webservices](https://wikitech.wikimedia.org/wiki/Help:Toolforge/Web)
 
+For ChatGPT directory preparation, set `CK_PUBLIC_ORIGIN` to the tool’s HTTPS origin. Set `CK_OPENAI_APPS_CHALLENGE` when the portal issues a token for the hostname. See the [ChatGPT release procedure](chatgpt-release.md).
+
 ## Verify the public endpoint
 
 Run the smoke test from outside Toolforge after each deployment. It exercises HTTPS and the Toolforge proxy with the same MCP session initialization, metadata, structured results and export calls used locally.

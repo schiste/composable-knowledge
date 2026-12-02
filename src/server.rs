@@ -34,10 +34,47 @@ const SERVICE_HOME: &str = r#"<!doctype html>
 </main>
 </html>"#;
 
+/// Operator-supplied settings for the public HTTP service. Local clients omit these.
+#[derive(Default)]
+pub struct PublicApp {
+    origin: Option<String>,
+    challenge: Option<String>,
+}
+
+impl PublicApp {
+    pub fn new(origin: Option<String>, challenge: Option<String>) -> Result<Self, &'static str> {
+        let origin = origin
+            .map(|raw| {
+                let origin = raw.strip_suffix('/').unwrap_or(&raw);
+                let host = origin
+                    .strip_prefix("https://")
+                    .ok_or("CK_PUBLIC_ORIGIN must be an HTTPS origin")?;
+                let authority = host.parse::<axum::http::uri::Authority>().map_err(
+                    |_| "CK_PUBLIC_ORIGIN must contain only an HTTPS scheme and authority",
+                )?;
+                if host.contains(['@', '/', '?', '#'])
+                    || authority.host().is_empty()
+                    || (host != authority.host() && authority.port_u16().is_none())
+                {
+                    return Err("CK_PUBLIC_ORIGIN must contain only an HTTPS scheme and authority");
+                }
+                Ok(origin.to_owned())
+            })
+            .transpose()?;
+        if challenge.as_ref().is_some_and(|token| {
+            token.is_empty() || token.trim() != token || token.chars().any(char::is_control)
+        }) {
+            return Err("CK_OPENAI_APPS_CHALLENGE must be the exact single-line portal token");
+        }
+        Ok(Self { origin, challenge })
+    }
+}
+
 #[derive(Clone)]
 struct KnowledgeServer {
     catalogue: Arc<Catalogue>,
     app: Arc<str>,
+    public_origin: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -64,11 +101,12 @@ struct BaseRevision {
 }
 
 impl KnowledgeServer {
-    fn new(catalogue: Catalogue) -> Result<Self, serde_json::Error> {
+    fn new(catalogue: Catalogue, public_origin: Option<String>) -> Result<Self, serde_json::Error> {
         let app = app_html(&catalogue.packs)?.into();
         Ok(Self {
             catalogue: Arc::new(catalogue),
             app,
+            public_origin,
         })
     }
 }
@@ -76,7 +114,7 @@ impl KnowledgeServer {
 /// Serve exactly the same catalogue, schema, tools and UI resource to a local MCP host.
 pub async fn serve_stdio(catalogue: Catalogue) -> Result<(), Box<dyn std::error::Error>> {
     use rmcp::ServiceExt;
-    KnowledgeServer::new(catalogue)?
+    KnowledgeServer::new(catalogue, None)?
         .serve(rmcp::transport::stdio())
         .await?
         .waiting()
@@ -89,7 +127,16 @@ pub fn router(
     hosts: Vec<String>,
     origins: Vec<String>,
 ) -> Result<Router, serde_json::Error> {
-    let knowledge = KnowledgeServer::new(catalogue)?;
+    public_router(catalogue, hosts, origins, PublicApp::default())
+}
+
+pub fn public_router(
+    catalogue: Catalogue,
+    hosts: Vec<String>,
+    origins: Vec<String>,
+    public_app: PublicApp,
+) -> Result<Router, serde_json::Error> {
+    let knowledge = KnowledgeServer::new(catalogue, public_app.origin)?;
     let config = StreamableHttpServerConfig::default()
         .with_allowed_hosts(hosts)
         .with_allowed_origins(origins)
@@ -101,10 +148,20 @@ pub fn router(
         Arc::new(LocalSessionManager::default()),
         config,
     );
-    Ok(Router::new()
+    let mut routes = Router::new()
         .route_service("/mcp", service)
         .route("/healthz", get(|| async { "ok\n" }))
-        .route("/", get(|| async { Html(SERVICE_HOME) })))
+        .route("/", get(|| async { Html(SERVICE_HOME) }));
+    if let Some(token) = public_app.challenge {
+        routes = routes.route(
+            "/.well-known/openai-apps-challenge",
+            get(move || {
+                let token = token.clone();
+                async move { token }
+            }),
+        );
+    }
+    Ok(routes)
 }
 
 impl ServerHandler for KnowledgeServer {
@@ -164,26 +221,48 @@ impl ServerHandler for KnowledgeServer {
     ) -> Result<ReadResourceResponse, ErrorData> {
         let uri = request.uri;
         let record = match uri.as_str() {
-            UI_URI => ResourceContents::text(self.app.to_string(), &uri)
-                .with_mime_type(UI_MIME)
-                .with_meta(MetaObject(object(json!({"ui": {"csp": {"connectDomains": [], "resourceDomains": []}, "prefersBorder": true}})))),
+            UI_URI => {
+                let mut ui =
+                    json!({"csp":{"connectDomains":[],"resourceDomains":[]},"prefersBorder":true});
+                if let Some(origin) = &self.public_origin {
+                    ui["domain"] = json!(origin);
+                }
+                ResourceContents::text(self.app.to_string(), &uri)
+                    .with_mime_type(UI_MIME)
+                    .with_meta(MetaObject(object(json!({"ui":ui}))))
+            }
             GUIDE_URI => ResourceContents::text(GUIDE, &uri).with_mime_type("text/markdown"),
-            DESIGN_GUIDE_URI => ResourceContents::text(DESIGN_GUIDE, &uri).with_mime_type("text/markdown"),
-            COMPOSE_SKILL_URI => ResourceContents::text(COMPOSE_SKILL, &uri).with_mime_type("text/markdown"),
-            MAP_GUIDE_URI => ResourceContents::text(MAP_GUIDE, &uri).with_mime_type("text/markdown"),
-            MAP_EXAMPLES_URI => ResourceContents::text(MAP_EXAMPLES, &uri).with_mime_type("application/json"),
+            DESIGN_GUIDE_URI => {
+                ResourceContents::text(DESIGN_GUIDE, &uri).with_mime_type("text/markdown")
+            }
+            COMPOSE_SKILL_URI => {
+                ResourceContents::text(COMPOSE_SKILL, &uri).with_mime_type("text/markdown")
+            }
+            MAP_GUIDE_URI => {
+                ResourceContents::text(MAP_GUIDE, &uri).with_mime_type("text/markdown")
+            }
+            MAP_EXAMPLES_URI => {
+                ResourceContents::text(MAP_EXAMPLES, &uri).with_mime_type("application/json")
+            }
             SCHEMA_URI => ResourceContents::text(
                 serde_json::to_string(&schemars::schema_for!(Draft)).map_err(internal_error)?,
                 &uri,
-            ).with_mime_type("application/schema+json"),
-            CATALOGUE_URI => ResourceContents::text(self.catalogue.directory.to_string(), &uri).with_mime_type("application/json"),
+            )
+            .with_mime_type("application/schema+json"),
+            CATALOGUE_URI => ResourceContents::text(self.catalogue.directory.to_string(), &uri)
+                .with_mime_type("application/json"),
             _ if CREATION_EXAMPLES.iter().any(|example| example.uri == uri) => {
-                let example = self.catalogue.creation_example(&uri)
-                    .ok_or_else(|| ErrorData::internal_error("The creation example did not pass validation.", None))?;
+                let example = self.catalogue.creation_example(&uri).ok_or_else(|| {
+                    ErrorData::internal_error("The creation example did not pass validation.", None)
+                })?;
                 ResourceContents::text(example.to_string(), &uri).with_mime_type("application/json")
             }
             _ => {
-                let pack = self.catalogue.packs.iter().find(|pack| pack.uri == uri)
+                let pack = self
+                    .catalogue
+                    .packs
+                    .iter()
+                    .find(|pack| pack.uri == uri)
                     .ok_or_else(|| ErrorData::resource_not_found("Unknown catalogue URI", None))?;
                 let data = serde_json::to_string(pack).map_err(internal_error)?;
                 ResourceContents::text(data, &uri).with_mime_type("application/json")

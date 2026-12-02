@@ -15,7 +15,10 @@ jobs:
       - run: python3 scripts/check_repository.py
       - run: |
           cargo +1.89 build --release --locked
-          PORT=8787 sh -c "$(sed -n 's/^web: //p' Procfile)" &
+          CK_PUBLIC_ORIGIN=https://example.toolforge.org CK_OPENAI_APPS_CHALLENGE=ci-test-token PORT=8787 sh -c "$(sed -n 's/^web: //p' Procfile)" &
           server_pid=$!
           trap 'kill "$server_pid"' EXIT
           python3 scripts/smoke_mcp.py http://127.0.0.1:8787/mcp
+          printf %s ci-test-token > "$RUNNER_TEMP/expected-challenge"
+          curl --fail --silent --show-error http://127.0.0.1:8787/.well-known/openai-apps-challenge | cmp - "$RUNNER_TEMP/expected-challenge"
+          python3 scripts/rehearse_demo.py --endpoint http://127.0.0.1:8787/mcp "$RUNNER_TEMP/beagle.html"

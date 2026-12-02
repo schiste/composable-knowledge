@@ -15,6 +15,7 @@ The MCP endpoint defaults to `http://127.0.0.1:8787/mcp`. Open the exported HTML
 - [Run a comparative host pilot](docs/pilot.md)
 - [Setup, MCP connection and export](docs/getting-started.md)
 - [Toolforge deployment](docs/toolforge.md)
+- [ChatGPT directory release preparation](docs/chatgpt-release.md)
 - [Host acceptance](docs/host-acceptance.md)
 - [Architecture decisions](docs/adr/README.md)
 - [First-build design](docs/design/README.md)

@@ -28,3 +28,9 @@ Bind a scene to a selected event, one question and a readable answer with claim 
 ## Check the result before delivery
 
 Name the learning task each major interaction serves. Check that the selected record, narrative, visual and evidence still agree after using it, changing detail and resetting. Open evidence at the point of use. Try the readable path with no media and at a narrow viewport. Run package validation and review factual support separately. Use the supported simpler path when the data or renderer cannot deliver the desired effect.
+
+## Choose a portable layout
+
+Use the layout options in `prepare_creation`. Keep the topic's suggested presentation by omitting `draft.layout`. Set it to `checkpoint-journey@0.1` when the sequence helps answer the question. Select at least two dated events and keep the timeline component. Set it to `linked-records@0.1` when comparing dates, places or records matters more. A new layout can use the same validated evidence and revision base.
+
+To contribute another subject, add `data/packs/<id>/v1.json` with its scope, retrieval and review records, claims and cited places. The build discovers numbered pack versions and keeps old URIs resolvable. Provide precise aliases or a sibling `discovery.json` with a topic ID, groups of alternative phrases and optional exclusions. A goal must match one phrase from every group and its named years must fit the pack scope. Bind any prepared scenes in a sibling `scenes-v1.json` to an exact pack URI and language. Add a directory entry for capability search and a fixture with the reader's question and learning task. The public pack resource, topic preparation and generic layouts then work through MCP.

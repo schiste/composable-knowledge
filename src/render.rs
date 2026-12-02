@@ -13,60 +13,27 @@ const CSS: &str = include_str!("../web/view.css");
 const JS: &str = concat!(
     include_str!("../web/mission.js"),
     "\n",
+    include_str!("../web/journey-land.js"),
+    "\n",
+    include_str!("../web/journey.js"),
+    "\n",
     include_str!("../web/view.js")
 );
 const MISSION_HTML: &str = include_str!("../web/mission.html");
 const MISSION_CSS: &str = include_str!("../web/mission.css");
+const JOURNEY_HTML: &str = include_str!("../web/journey.html");
+const JOURNEY_CSS: &str = include_str!("../web/journey.css");
 
 fn asset_preview(media: &Media) -> Option<String> {
-    let source = match media.asset_path.as_deref()? {
-        "data/assets/as11-40-5903.jpg" => {
-            include_bytes!("../data/assets/as11-40-5903.jpg").as_slice()
-        }
-        "data/assets/paris-carnavalet-ph83254.jpg" => {
-            include_bytes!("../data/assets/paris-carnavalet-ph83254.jpg").as_slice()
-        }
-        "data/assets/s69-39525.jpg" => include_bytes!("../data/assets/s69-39525.jpg").as_slice(),
-        "data/assets/as11-36-5355.jpg" => {
-            include_bytes!("../data/assets/as11-36-5355.jpg").as_slice()
-        }
-        "data/assets/as11-44-6550.jpg" => {
-            include_bytes!("../data/assets/as11-44-6550.jpg").as_slice()
-        }
-        "data/assets/as11-44-6574.jpg" => {
-            include_bytes!("../data/assets/as11-44-6574.jpg").as_slice()
-        }
-        "data/assets/as11-40-5961.jpg" => {
-            include_bytes!("../data/assets/as11-40-5961.jpg").as_slice()
-        }
-        "data/assets/as11-44-6642.jpg" => {
-            include_bytes!("../data/assets/as11-44-6642.jpg").as_slice()
-        }
-        "data/assets/as11-44-6667.jpg" => {
-            include_bytes!("../data/assets/as11-44-6667.jpg").as_slice()
-        }
-        "data/assets/apollo11-usn-splashdown.jpg" => {
-            include_bytes!("../data/assets/apollo11-usn-splashdown.jpg").as_slice()
-        }
-        "data/assets/as11-36-5298.jpg" => {
-            include_bytes!("../data/assets/as11-36-5298.jpg").as_slice()
-        }
-        "data/assets/as11-36-5313.jpg" => {
-            include_bytes!("../data/assets/as11-36-5313.jpg").as_slice()
-        }
-        "data/assets/as11-44-6692.jpg" => {
-            include_bytes!("../data/assets/as11-44-6692.jpg").as_slice()
-        }
-        _ => return None,
-    };
+    let path = media.asset_path.as_deref()?;
+    let (_, mime, source) = crate::embedded::ASSETS
+        .iter()
+        .find(|(key, _, _)| *key == path)?;
     let digest = media.metadata.get("asset")?.get("sha256")?.as_str()?;
     if format!("{:x}", Sha256::digest(source)) != digest {
         return None;
     }
-    Some(format!(
-        "data:image/jpeg;base64,{}",
-        STANDARD.encode(source)
-    ))
+    Some(format!("data:{mime};base64,{}", STANDARD.encode(source)))
 }
 
 fn json_for_html(value: &impl Serialize) -> Result<String, serde_json::Error> {
@@ -85,14 +52,18 @@ pub fn app_html(packs: &[Pack]) -> Result<String, serde_json::Error> {
         .filter(|record| record.rights.embed)
         .filter_map(|record| {
             let url = asset_preview(record)?;
-            Some((record.id.clone(), Value::String(url)))
+            Some((record.preview_key()?, Value::String(url)))
         })
         .collect();
     let script = format!(
         "globalThis.ckBundledPreviews = {};\n{JS}",
         json_for_html(&previews)?
     );
-    Ok(document(&script, "null"))
+    Ok(document(
+        &script,
+        "null",
+        "Use the text result in the conversation to read the collection.",
+    ))
 }
 
 pub fn export_html(mut view: View, pack: &Pack) -> Result<String, serde_json::Error> {
@@ -106,20 +77,33 @@ pub fn export_html(mut view: View, pack: &Pack) -> Result<String, serde_json::Er
             .find(|asset| asset.id == record.id && asset.rights.copy)
             .and_then(asset_preview);
     }
-    Ok(document(JS, &json_for_html(&view)?))
+    Ok(document(JS, &json_for_html(&view)?, &view.fallback))
 }
 
-fn document(script: &str, data: &str) -> String {
+fn document(script: &str, data: &str, fallback: &str) -> String {
     let script = format!(
         "/*
 {LICENSE}
 */
 {script}"
     );
-    HTML.replacen("/*__VIEW_CSS__*/", &format!("{CSS}\n{MISSION_CSS}"), 1)
-        .replacen("<!--__MISSION_HTML__-->", MISSION_HTML, 1)
-        .replacen("/*__VIEW_JS__*/", &script, 1)
-        .replacen("__VIEW_DATA__", data, 1)
+    HTML.replacen(
+        "/*__VIEW_CSS__*/",
+        &format!("{CSS}\n{MISSION_CSS}\n{JOURNEY_CSS}"),
+        1,
+    )
+    .replacen("<!--__MISSION_HTML__-->", MISSION_HTML, 1)
+    .replacen("<!--__JOURNEY_HTML__-->", JOURNEY_HTML, 1)
+    .replacen("/*__VIEW_JS__*/", &script, 1)
+    .replacen("__VIEW_DATA__", data, 1)
+    .replacen(
+        "__TEXT_FALLBACK__",
+        &fallback
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;"),
+        1,
+    )
 }
 
 #[cfg(test)]
@@ -148,5 +132,12 @@ mod tests {
             serde_json::from_str::<String>(&data).unwrap(),
             "</script><script>alert(1)</script>"
         );
+    }
+
+    #[test]
+    fn static_text_fallback_is_html_escaped() {
+        let html = document("", "null", "<checkpoint> A & B");
+        assert!(html.contains("&lt;checkpoint&gt; A &amp; B"));
+        assert!(!html.contains("<checkpoint>"));
     }
 }

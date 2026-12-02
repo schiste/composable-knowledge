@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Composable Knowledge</title>
   <style>/*__VIEW_CSS__*/</style>
+  <noscript><style>#app-status { display: none; }</style></noscript>
 </head>
 <body>
   <main>
@@ -16,6 +17,7 @@
       <p id="export-status" class="detail" role="status"></p>
     </div>
     <!--__MISSION_HTML__-->
+    <!--__JOURNEY_HTML__-->
     <div id="experience" hidden>
       <header class="intro">
         <h1 id="title"></h1>
@@ -73,7 +75,12 @@
         <ul id="source-list" class="source-list" role="list"></ul>
       </section>
     </div>
-    <noscript><p>JavaScript is required to explore this collection.</p></noscript>
+    <section id="orientation-context" aria-labelledby="orientation-heading" hidden>
+      <h2 id="orientation-heading">Modern city references</h2>
+      <p class="detail">Generalized city points for geographic orientation.</p>
+      <ul id="orientation-list" class="records" role="list"></ul>
+    </section>
+    <noscript><p class="text-fallback">__TEXT_FALLBACK__</p></noscript>
   </main>
 
   <dialog id="source-dialog" aria-labelledby="source-title">

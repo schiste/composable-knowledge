@@ -1,0 +1,599 @@
+{
+  "id": "darwin-beagle",
+  "uri": "knowledge://darwin-beagle/core/v1",
+  "version": "v1",
+  "presentation": "checkpoint-journey@0.1",
+  "title": "Darwin’s Beagle voyage",
+  "summary": "Follow five documented stops on Charles Darwin’s voyage with Captain Robert FitzRoy, from Plymouth to Praia, the Galápagos, Sydney and the return to England.",
+  "scope": {
+    "from": "1831-12-27",
+    "through": "1836-10-02"
+  },
+  "languages": [
+    "en"
+  ],
+  "aliases": [
+    "Darwin's Beagle voyage",
+    "Darwin's voyage",
+    "HMS Beagle",
+    "voyage of the Beagle",
+    "Charles Darwin",
+    "Beagle circumnavigation"
+  ],
+  "publication": {
+    "status": "curated",
+    "published_on": "2026-12-02",
+    "import_method": "bounded_manual_review"
+  },
+  "sources": [
+    {
+      "id": "beagle-diary",
+      "title": "Charles Darwin’s Beagle diary (1831–1836)",
+      "provider_id": "darwin-online",
+      "url": "https://darwin-online.org.uk/converted/manuscripts/Darwin_C_R_BeagleDiary_EHBeagleDiary.html",
+      "upstream_id": "EH88202366",
+      "version": "RN23, page updated 2026-10-16",
+      "retrieved_on": "2026-12-02",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "manuscript_transcription",
+        "scope": "Dated eyewitness diary entries for the four selected harbour stops after departure."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Charles Darwin / English Heritage. Transcription by Darwin Online."
+    },
+    {
+      "id": "fitzroy-narrative",
+      "title": "FitzRoy’s Narrative of the surveying voyages, volume II",
+      "provider_id": "darwin-online",
+      "url": "https://darwin-online.org.uk/converted/published/1839_Voyage_F10.2/1839_Voyage_F10.2.html",
+      "upstream_id": "F10.2",
+      "version": "1839 first edition, volume II",
+      "retrieved_on": "2026-12-02",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "digitized_print_edition",
+        "scope": "Chapter III, page 42. The Beagle’s departure from Barn Pool."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Robert FitzRoy / Darwin Online"
+    },
+    {
+      "id": "darwin-journal",
+      "title": "Darwin’s Journal of researches, second edition",
+      "provider_id": "darwin-online",
+      "url": "https://darwin-online.org.uk/converted/published/1845_Beagle_F14/1845_Beagle_F14.html",
+      "upstream_id": "F14",
+      "version": "1845 second edition",
+      "retrieved_on": "2026-12-02",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "digitized_print_edition",
+        "scope": "Chapter I, page 1. Departure date, command and purpose of the survey."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Charles Darwin / Darwin Online"
+    },
+    {
+      "id": "cambridge-beagle",
+      "title": "Voyage of HMS Beagle",
+      "provider_id": "darwin-correspondence-project",
+      "url": "https://www.darwinproject.ac.uk/commentary/voyage-hms-beagle",
+      "upstream_id": null,
+      "version": null,
+      "retrieved_on": "2026-12-02",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "institutional_commentary",
+        "scope": "Introductory account of Darwin’s invitation, FitzRoy’s role and the voyage dates."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Darwin Correspondence Project / Cambridge University Library"
+    },
+    {
+      "id": "beagle-itinerary",
+      "title": "Darwin’s itinerary on the voyage of the Beagle",
+      "provider_id": "darwin-online",
+      "url": "https://darwin-online.org.uk/converted/Ancillary/Rookmaaker_Beagle_Itinerary_A575.html",
+      "upstream_id": "A575",
+      "version": "RN12, page updated 2026-10-16",
+      "retrieved_on": "2026-12-02",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "published_itinerary_and_coordinate_method",
+        "scope": "Modern place identifications and approximate map-derived coordinates for the selected harbour and locality entries."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Kees Rookmaaker and John van Wyhe / Darwin Online"
+    },
+    {
+      "id": "barn-pool-location",
+      "title": "Plymouth Local Notice to Mariners 044/24",
+      "provider_id": "royal-navy-khm-plymouth",
+      "url": "https://www.royalnavy.mod.uk/khm/plymouth/local-notices/lntm/2024/plntm-044-plymouth-triathlon---direction",
+      "upstream_id": "PLNTM 044/24",
+      "version": "044/24",
+      "retrieved_on": "2026-12-02",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_page",
+        "scope": "Paragraph 2, modern general position for Barn Pool."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "King’s Harbour Master Plymouth / Royal Navy"
+    },
+    {
+      "id": "sydney-cove-map",
+      "title": "Governors’ Domain and Civic Precinct location and boundary map",
+      "provider_id": "australian-national-heritage",
+      "url": "https://www.dcceew.gov.au/sites/default/files/env/pages/a591988f-c06f-4436-a2f4-81ce82cd4179/files/governors-domain-civic-precinct-location-boundary-map.pdf#page=1",
+      "upstream_id": "National Heritage List Place ID 106103",
+      "version": "2021-02-09",
+      "retrieved_on": "2026-12-02",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_map",
+        "scope": "Sydney Cove label and graticule as a modern reference for the harbour named in Darwin’s diary."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Commonwealth of Australia / Geospatial & Information Analytics Branch"
+    }
+  ],
+  "claims": [
+    {
+      "id": "beagle-left-plymouth",
+      "statement": "On 27 December 1831, HMS Beagle set out from Barn Pool in Plymouth Sound after two earlier attempts were turned back by bad weather.",
+      "evidence": [
+        {
+          "source_id": "fitzroy-narrative",
+          "locator": "Chapter III, page 42, opening paragraphs"
+        },
+        {
+          "source_id": "darwin-journal",
+          "locator": "Chapter I, page 1, opening paragraph"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "darwin-and-fitzroy",
+      "statement": "Robert FitzRoy commanded the Beagle. Charles Darwin joined as a companion to FitzRoy with the opportunity to study natural history.",
+      "evidence": [
+        {
+          "source_id": "cambridge-beagle",
+          "locator": "Introduction, paragraphs on Henslow’s recommendation and the final departure"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "beagle-anchored-praia",
+      "statement": "On 16 January 1832, the Beagle anchored in the bay of Porto Praya, now Praia, on Santiago in Cape Verde.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Pages 59 and 61, 16 January 1832 entry"
+        },
+        {
+          "source_id": "beagle-itinerary",
+          "locator": "Day 20, 16 January 1832, Porto Praya on St Jago"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "darwin-observed-praia",
+      "statement": "Darwin described a dry, stepped landscape shaped by past volcanic activity as the ship approached the island of Santiago.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Pages 59 and 61, 16 January 1832 entry"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "beagle-moved-st-stephens",
+      "statement": "On 17 September 1835, the Beagle moved into St Stephens Harbour, identified as Puerto Grande on San Cristóbal in the Galápagos.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Pages 604–606, 17 September 1835 entry"
+        },
+        {
+          "source_id": "beagle-itinerary",
+          "locator": "Day 1360, 17 September 1835, Chatham Island, St Stephens Harbor"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "darwin-observed-shore",
+      "statement": "Darwin recorded dark lizards on the black lava at the shore and collected flowers during his 17 September excursion.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Pages 604–606, 17 September 1835 entry"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "beagle-anchored-sydney",
+      "statement": "On 12 January 1836, the Beagle anchored inside Sydney Cove and Darwin walked through the town that evening.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Pages 680–681, 12 January 1836 entry"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "darwin-recorded-sydney-cove",
+      "statement": "Darwin’s diary describes a small basin at Sydney Cove with large ships in the water and warehouses around it.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Pages 680–681, 12 January 1836 entry"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "beagle-anchored-falmouth",
+      "statement": "On 2 October 1836, the Beagle anchored at Falmouth, Cornwall, after a passage from the Azores in heavy weather.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Page 779, 2 October 1836 entry"
+        },
+        {
+          "source_id": "beagle-itinerary",
+          "locator": "Days 1733–1740, Azores to England and arrival on 2 October 1836"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "darwin-left-for-shrewsbury",
+      "statement": "Darwin left the Beagle at Falmouth and set off for Shrewsbury by mail coach that night.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Page 779, 2 October 1836 entry"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-02",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "departure",
+      "title": "Departure from Plymouth",
+      "date": {
+        "from": "1831-12-27",
+        "through": "1831-12-27",
+        "precision": "day",
+        "basis": "Recorded voyage date"
+      },
+      "claim_ids": [
+        "beagle-left-plymouth",
+        "darwin-and-fitzroy"
+      ],
+      "place_ids": [
+        "barn-pool"
+      ]
+    },
+    {
+      "id": "praia",
+      "title": "At anchor in Praia Bay",
+      "date": {
+        "from": "1832-01-16",
+        "through": "1832-01-16",
+        "precision": "day",
+        "basis": "Recorded voyage date"
+      },
+      "claim_ids": [
+        "beagle-anchored-praia",
+        "darwin-observed-praia"
+      ],
+      "place_ids": [
+        "praia-bay"
+      ]
+    },
+    {
+      "id": "san-cristobal",
+      "title": "A harbour stop in the Galápagos",
+      "date": {
+        "from": "1835-09-17",
+        "through": "1835-09-17",
+        "precision": "day",
+        "basis": "Recorded voyage date"
+      },
+      "claim_ids": [
+        "beagle-moved-st-stephens",
+        "darwin-observed-shore"
+      ],
+      "place_ids": [
+        "puerto-grande"
+      ]
+    },
+    {
+      "id": "sydney",
+      "title": "Arrival in Sydney Cove",
+      "date": {
+        "from": "1836-01-12",
+        "through": "1836-01-12",
+        "precision": "day",
+        "basis": "Recorded voyage date"
+      },
+      "claim_ids": [
+        "beagle-anchored-sydney",
+        "darwin-recorded-sydney-cove"
+      ],
+      "place_ids": [
+        "sydney-cove"
+      ]
+    },
+    {
+      "id": "falmouth",
+      "title": "Return to England",
+      "date": {
+        "from": "1836-10-02",
+        "through": "1836-10-02",
+        "precision": "day",
+        "basis": "Recorded voyage date"
+      },
+      "claim_ids": [
+        "beagle-anchored-falmouth",
+        "darwin-left-for-shrewsbury"
+      ],
+      "place_ids": [
+        "falmouth-harbour"
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": "barn-pool",
+      "title": "Barn Pool, Plymouth Sound",
+      "role": "departure_area",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.1718,
+          50.356
+        ],
+        "role": "modern_harbour_reference",
+        "precision": "approximate",
+        "source_id": "barn-pool-location"
+      },
+      "geometry_note": "Modern general position for Barn Pool. FitzRoy identifies the anchorage area from which the Beagle departed.",
+      "evidence": [
+        {
+          "source_id": "fitzroy-narrative",
+          "locator": "Chapter III, page 42, opening paragraphs"
+        },
+        {
+          "source_id": "barn-pool-location",
+          "locator": "Paragraph 2, general position in Barn Pool: 50°21.36′N, 004°10.31′W"
+        }
+      ]
+    },
+    {
+      "id": "praia-bay",
+      "title": "Praia Bay, Santiago",
+      "role": "anchorage_area",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -23.5,
+          14.9167
+        ],
+        "role": "reconstructed_harbour_reference",
+        "precision": "approximate",
+        "source_id": "beagle-itinerary"
+      },
+      "geometry_note": "Approximate harbour location reconstructed from the itinerary. Darwin’s diary places the ship in the bay of Porto Praya.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Pages 59 and 61, 16 January 1832 entry"
+        },
+        {
+          "source_id": "beagle-itinerary",
+          "locator": "Day 20: 14°55′N, 23°30′W. Introduction, item 5, coordinate method."
+        }
+      ]
+    },
+    {
+      "id": "puerto-grande",
+      "title": "Puerto Grande, San Cristóbal",
+      "role": "anchorage_area",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.45,
+          -0.75
+        ],
+        "role": "reconstructed_harbour_reference",
+        "precision": "approximate",
+        "source_id": "beagle-itinerary"
+      },
+      "geometry_note": "Approximate harbour reference for St Stephens Harbour, identified as Puerto Grande by the itinerary.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Pages 604–606, 17 September 1835 entry"
+        },
+        {
+          "source_id": "beagle-itinerary",
+          "locator": "Day 1360: 0°45′S, 89°27′W. Introduction, item 5, coordinate method."
+        }
+      ]
+    },
+    {
+      "id": "sydney-cove",
+      "title": "Sydney Cove",
+      "role": "anchorage_area",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          151.212,
+          -33.858
+        ],
+        "role": "modern_harbour_reference",
+        "precision": "approximate",
+        "source_id": "sydney-cove-map"
+      },
+      "geometry_note": "Approximate point within Sydney Cove read from a modern heritage map. Darwin’s diary identifies the cove where the ship anchored.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Pages 680–681, 12 January 1836 entry"
+        },
+        {
+          "source_id": "sydney-cove-map",
+          "locator": "Sydney Cove between Dawes Point and Bennelong Point, near 33°51½′S, 151°12¾′E on the map graticule"
+        }
+      ]
+    },
+    {
+      "id": "falmouth-harbour",
+      "title": "Falmouth, Cornwall",
+      "role": "arrival_area",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.05,
+          50.15
+        ],
+        "role": "reconstructed_locality_reference",
+        "precision": "approximate",
+        "source_id": "beagle-itinerary"
+      },
+      "geometry_note": "Approximate locality reference for Falmouth. The diary records the return to Falmouth and Darwin’s departure by mail coach.",
+      "evidence": [
+        {
+          "source_id": "beagle-diary",
+          "locator": "Page 779, 2 October 1836 entry"
+        },
+        {
+          "source_id": "beagle-itinerary",
+          "locator": "Day 1740: 50°09′N, 5°03′W. Introduction, item 5, coordinate method."
+        }
+      ]
+    }
+  ],
+  "media": []
+}

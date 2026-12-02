@@ -59,6 +59,7 @@ pub const CREATION_EXAMPLES: [CreationExample; 2] = [
 pub struct Catalogue {
     pub packs: Vec<Pack>,
     pub directory: Value,
+    discovery: Vec<TopicRule>,
 }
 
 #[derive(Default, Deserialize)]
@@ -66,6 +67,8 @@ pub struct Catalogue {
 pub struct Search {
     pub query: String,
     pub kind: Option<String>,
+    pub access_status: Option<String>,
+    pub access_mode: Option<String>,
     pub capabilities: Vec<String>,
     pub input_format: Option<String>,
     pub output_format: Option<String>,
@@ -99,15 +102,14 @@ pub struct HostCapabilities {
 
 impl Catalogue {
     pub fn load() -> Result<Self, serde_json::Error> {
-        let packs = [
-            include_str!("../data/packs/paris1910/v1.json"),
-            include_str!("../data/packs/apollo11/v3.json"),
-            include_str!("../data/packs/apollo11/v2.json"),
-            include_str!("../data/packs/apollo11/v1.json"),
-        ]
-        .into_iter()
-        .map(serde_json::from_str)
-        .collect::<Result<Vec<Pack>, _>>()?;
+        let packs = crate::embedded::PACKS
+            .iter()
+            .map(|raw| serde_json::from_str(raw))
+            .collect::<Result<Vec<Pack>, _>>()?;
+        let discovery = crate::embedded::DISCOVERY
+            .iter()
+            .map(|raw| serde_json::from_str(raw))
+            .collect::<Result<Vec<TopicRule>, _>>()?;
         let mut directory: Value = serde_json::from_str(include_str!("../data/catalogue.json"))?;
         let entries = directory["entries"].as_array_mut().ok_or_else(|| {
             <serde_json::Error as serde::de::Error>::custom("catalogue entries must be an array")
@@ -122,6 +124,12 @@ impl Catalogue {
             "output": {"formats": ["creation_package"], "delivery_targets": [Target::McpApp,Target::SiteExport], "offline": true}
         })));
         entries.extend([
+            json!({"id":"checkpoint-journey","version":"0.1","kind":"component","title":"Checkpoint journey",
+                "capabilities":["journey.replay","time.select_event","experience.adjust_depth"],
+                "summary":"Replay dated checkpoints, inspect the selected stop and progressively reveal its sources.",
+                "input":{"formats":["creation_package"],"presentation":"checkpoint-journey@0.1","requires":["two dated events","claim locators"]},
+                "output":{"formats":["interactive_view"],"interactive":true,"offline":true,"delivery_targets":["mcp_app","site_export"]},
+                "access":{"mode":"registered_component","status":"available"},"fallback":"Chronological sourced event list.","uri":DESIGN_GUIDE_URI}),
             json!({"id":"historical-event","title":"Historical event recipe","version":"0.1","kind":"recipe","capabilities":["experience.historical_event"],"summary":"Explain a documented event across time and place.","uri":GUIDE_URI,"access":{"status":"available"}}),
             json!({
                 "id": DESIGN_GUIDE_ID, "title": "Experience design guide",
@@ -194,7 +202,11 @@ impl Catalogue {
                 "Inspect a source and its evidence locator from the point of use.",
             ),
         ]);
-        Ok(Self { packs, directory })
+        Ok(Self {
+            packs,
+            directory,
+            discovery,
+        })
     }
 
     pub fn pack(&self, id: &str) -> Option<&Pack> {
@@ -247,28 +259,38 @@ impl Catalogue {
     pub fn prepare(&self, request: Prepare) -> Value {
         let goal = request.goal.trim();
         let lower = goal.to_lowercase();
-        let topic = request
-            .topic_id
-            .as_deref()
-            .or_else(|| resolve_topic(&lower));
-        let Some(pack) = topic.and_then(|id| self.pack(id)) else {
+        let pack = match request.topic_id.as_deref() {
+            Some(id) => self.pack(id),
+            None => self.resolve_topic(&lower),
+        };
+        let Some(pack) = pack else {
             return json!({
                 "status":"insufficient_evidence",
                 "message":"No checked topic pack matched this scope. Ask for the intended topic if ambiguous, or answer from separately verified sources.",
                 "available_topics":self.packs.iter().map(|pack| &pack.title).collect::<std::collections::BTreeSet<_>>(),
             });
         };
+        let requested_measurement = pack.claims.iter().find(|claim| {
+            claim.measurement.as_ref().is_some_and(|reading| {
+                let number = reading.value.to_string();
+                has_phrase(&search_words(&lower), &number)
+            })
+        });
         let concise = [
             "one sentence",
             "in a sentence",
             "brief answer",
             "text only",
             "en une phrase",
-            "8.62",
-            "8,62",
+            "what date",
+            "what year",
+            "when did",
+            "à quelle date",
+            "en quelle année",
         ]
         .iter()
-        .any(|token| lower.contains(token));
+        .any(|token| lower.contains(token))
+            || requested_measurement.is_some();
         let preferred = request.output_preference.unwrap_or(if concise {
             Target::Text
         } else {
@@ -280,11 +302,17 @@ impl Catalogue {
         };
         let language = request.language.as_deref().unwrap_or("en");
         let mut draft = starter_draft(pack, target, goal, language);
-        let gauge_question = ["8.62", "8,62"].iter().any(|token| lower.contains(token));
-        if pack.id == "paris1910" && target == Target::Text && gauge_question {
-            draft
-                .narrative
-                .retain(|block| block.claim_ids.iter().any(|claim| claim == "gauge-peak"));
+        if target == Target::Text && concise {
+            if let Some(claim) = requested_measurement {
+                draft.narrative = vec![claim.into()];
+            } else if let Some(event) = focused_event(pack, goal) {
+                draft.narrative = pack
+                    .claims
+                    .iter()
+                    .filter(|claim| event.claim_ids.contains(&claim.id))
+                    .map(crate::package::Block::from)
+                    .collect();
+            }
         }
         if let Some(audience) = request.audience {
             draft.intent.audience = audience;
@@ -296,7 +324,7 @@ impl Catalogue {
                 .media
                 .iter()
                 .any(|media| media.rights.embed && media.asset_path.is_some()))
-            .then_some("No bundled preview. Use attributed media record links."),
+            .then_some(if pack.media.is_empty() { "This collection contains no eligible photographs. Use its dated accounts and source locators." } else { "No bundled preview. Use attributed media record links." }),
         ]
         .into_iter()
         .flatten()
@@ -305,6 +333,10 @@ impl Catalogue {
             "status":"ready",
             "topic": {"id":pack.id,"title":pack.title,"scope":pack.scope,"uri":pack.uri,"version":pack.version},
             "target":target,
+            "layout_options":if target != Target::Text && pack.events.iter().filter(|event| event.date.is_some()).count() >= 2 {
+                json!([{"id":"linked-records@0.1","purpose":"Compare records by date and place."},
+                    {"id":"checkpoint-journey@0.1","purpose":"Follow a sequence and inspect the evidence at each stop."}])
+            } else { json!([]) },
             "assumption":format!("Interpreting the question as {}.", pack.title),
             "recipe_uri":GUIDE_URI,
             "design_guide_uri":DESIGN_GUIDE_URI,
@@ -315,6 +347,67 @@ impl Catalogue {
             "draft":draft,
             "next":"Read the pinned pack with get_resource and consult the design guide and creation example for an interactive view. Adapt the narrative to the user's goal and audience while keeping claim IDs. Validate the draft; render it when a view or export is useful."
         })
+    }
+
+    pub fn topic_titles(&self) -> String {
+        self.packs
+            .iter()
+            .map(|p| p.title.as_str())
+            .collect::<std::collections::BTreeSet<_>>()
+            .into_iter()
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+
+    fn resolve_topic(&self, goal: &str) -> Option<&Pack> {
+        let words = search_words(goal);
+        let years: Vec<u16> = words
+            .split_whitespace()
+            .filter(|w| w.len() == 4)
+            .filter_map(|word| word.parse().ok())
+            .filter(|year| (1000..=2999).contains(year))
+            .collect();
+        let mut seen = std::collections::BTreeSet::new();
+        let mut matches = self
+            .packs
+            .iter()
+            .filter(|p| seen.insert(&p.id))
+            .filter(|pack| {
+                let from = pack.scope.from.get(..4).and_then(|v| v.parse::<u16>().ok());
+                let through = pack
+                    .scope
+                    .through
+                    .get(..4)
+                    .and_then(|v| v.parse::<u16>().ok());
+                if years.iter().any(|year| {
+                    from.is_some_and(|min| *year < min) || through.is_some_and(|max| *year > max)
+                }) {
+                    return false;
+                }
+                if let Some(rule) = self.discovery.iter().find(|r| r.topic_id == pack.id) {
+                    return rule
+                        .term_groups
+                        .iter()
+                        .all(|group| group.iter().any(|phrase| has_phrase(&words, phrase)))
+                        && !rule
+                            .exclusions
+                            .iter()
+                            .any(|phrase| has_phrase(&words, phrase));
+                }
+                has_phrase(&words, &pack.title)
+                    || pack
+                        .metadata
+                        .get("aliases")
+                        .and_then(Value::as_array)
+                        .is_some_and(|aliases| {
+                            aliases
+                                .iter()
+                                .filter_map(Value::as_str)
+                                .any(|alias| has_phrase(&words, alias))
+                        })
+            });
+        let result = matches.next()?;
+        matches.next().is_none().then_some(result)
     }
 
     pub fn search(&self, query: &Search) -> Value {
@@ -336,6 +429,14 @@ impl Catalogue {
                     .kind
                     .as_ref()
                     .is_some_and(|kind| entry["kind"] != *kind)
+                    || query
+                        .access_status
+                        .as_ref()
+                        .is_some_and(|status| entry["access"]["status"] != *status)
+                    || query
+                        .access_mode
+                        .as_ref()
+                        .is_some_and(|mode| entry["access"]["mode"] != *mode)
                     || query
                         .capabilities
                         .iter()
@@ -408,37 +509,41 @@ fn component(id: &str, title: &str, capability: &str, summary: &str) -> Value {
     })
 }
 
-fn resolve_topic(goal: &str) -> Option<&'static str> {
-    let named_years = goal
-        .split(|c: char| !c.is_ascii_digit())
-        .filter_map(|word| {
-            (word.len() == 4)
-                .then(|| word.parse::<u16>().ok())
-                .flatten()
-        })
-        .filter(|year| (1800..=2100).contains(year));
-    let paris = ["paris", "seine", "austerlitz"]
-        .iter()
-        .any(|token| goal.contains(token))
-        && ["flood", "crue", "inondation", "1910", "8.62", "8,62"]
-            .iter()
-            .any(|token| goal.contains(token))
-        && !["november", "novembre"]
-            .iter()
-            .any(|token| goal.contains(token))
-        && named_years.clone().all(|year| year == 1910);
-    let apollo = (goal.contains("apollo")
-        && goal
-            .split(|c: char| !c.is_ascii_digit())
-            .any(|token| token == "11")
-        || goal.contains("first moon landing")
-        || goal.contains("premier alunissage"))
-        && named_years.clone().all(|year| year == 1969);
-    match (paris, apollo) {
-        (true, false) => Some("paris1910"),
-        (false, true) => Some("apollo11"),
-        _ => None,
-    }
+#[derive(Clone, Debug, Deserialize)]
+struct TopicRule {
+    topic_id: String,
+    term_groups: Vec<Vec<String>>,
+    #[serde(default)]
+    exclusions: Vec<String>,
+}
+
+fn search_words(text: &str) -> String {
+    text.to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn has_phrase(words: &str, phrase: &str) -> bool {
+    let phrase = search_words(phrase);
+    !phrase.is_empty() && format!(" {words} ").contains(&format!(" {phrase} "))
+}
+
+fn focused_event<'a>(pack: &'a Pack, goal: &str) -> Option<&'a crate::package::Event> {
+    let words = search_words(goal);
+    let mut matched = pack.events.iter().filter(|event| {
+        has_phrase(&words, &event.id)
+            || has_phrase(&words, &event.title)
+            || event.place_ids.iter().any(|id| {
+                pack.places
+                    .iter()
+                    .find(|p| &p.id == id)
+                    .is_some_and(|p| has_phrase(&words, &p.title))
+            })
+    });
+    let event = matched.next()?;
+    matched.next().is_none().then_some(event)
 }
 
 fn values(value: &Value) -> &[Value] {

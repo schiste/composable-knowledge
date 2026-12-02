@@ -63,16 +63,33 @@ struct BaseRevision {
     digest: String,
 }
 
+impl KnowledgeServer {
+    fn new(catalogue: Catalogue) -> Result<Self, serde_json::Error> {
+        let app = app_html(&catalogue.packs)?.into();
+        Ok(Self {
+            catalogue: Arc::new(catalogue),
+            app,
+        })
+    }
+}
+
+/// Serve exactly the same catalogue, schema, tools and UI resource to a local MCP host.
+pub async fn serve_stdio(catalogue: Catalogue) -> Result<(), Box<dyn std::error::Error>> {
+    use rmcp::ServiceExt;
+    KnowledgeServer::new(catalogue)?
+        .serve(rmcp::transport::stdio())
+        .await?
+        .waiting()
+        .await?;
+    Ok(())
+}
+
 pub fn router(
     catalogue: Catalogue,
     hosts: Vec<String>,
     origins: Vec<String>,
 ) -> Result<Router, serde_json::Error> {
-    let app = app_html(&catalogue.packs)?.into();
-    let knowledge = KnowledgeServer {
-        catalogue: Arc::new(catalogue),
-        app,
-    };
+    let knowledge = KnowledgeServer::new(catalogue)?;
     let config = StreamableHttpServerConfig::default()
         .with_allowed_hosts(hosts)
         .with_allowed_origins(origins)
@@ -94,7 +111,7 @@ impl ServerHandler for KnowledgeServer {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_resources().build())
             .with_server_info(Implementation::new("composable-knowledge", env!("CARGO_PKG_VERSION")))
-            .with_instructions("For ordinary learning questions about the January 1910 Paris flood or the first Moon landing, call prepare_creation with the user's goal. Follow the returned recipe and pin its evidence. Return a short sourced answer for concise requests. Render the interactive view when exploring recorded dates and places helps. Use search_catalogue to discover sources or tools by capability. Send only the learning goal and relevant presentation preferences.")
+            .with_instructions("For learning questions about subjects listed by prepare_creation, call prepare_creation with the user's goal. Follow the returned recipe and pin its evidence. Return a short sourced answer for concise requests. Render the interactive view when exploring recorded dates and places helps. Use search_catalogue to discover sources or tools by capability. Send only the learning goal and relevant presentation preferences.")
     }
 
     async fn list_tools(
@@ -102,7 +119,7 @@ impl ServerHandler for KnowledgeServer {
         _: Option<PaginatedRequestParams>,
         _: RequestContext<RoleServer>,
     ) -> Result<ListToolsResult, ErrorData> {
-        Ok(ListToolsResult::with_all_items(tools()))
+        Ok(ListToolsResult::with_all_items(tools(&self.catalogue)))
     }
 
     async fn list_resources(
@@ -198,6 +215,22 @@ impl ServerHandler for KnowledgeServer {
                         "INVALID_PLACE_QUERY",
                         "/query",
                         "Supply a city name or prefix of up to 120 bytes.",
+                    );
+                }
+                if input.country_code.as_ref().is_some_and(|code| {
+                    code.len() != 2 || !code.bytes().all(|c| c.is_ascii_alphabetic())
+                }) {
+                    return repair(
+                        "INVALID_COUNTRY_CODE",
+                        "/country_code",
+                        "Use a two-letter ISO country code.",
+                    );
+                }
+                if input.limit.is_some_and(|limit| !(1..=25).contains(&limit)) {
+                    return repair(
+                        "INVALID_RESULT_LIMIT",
+                        "/limit",
+                        "Request between 1 and 25 cities.",
                     );
                 }
                 CallToolResult::structured(search_places(input))
@@ -322,7 +355,7 @@ impl KnowledgeServer {
             let mut result = CallToolResult::structured(json!({
                 "status":"rendered", "target":target, "validation":check, "draft":draft,
                 "base_digest":base.as_ref().map(|base| &base.digest), "view":view,
-                "delivery":{"export_available":export.is_some(),"offline":export.is_some()}
+                "delivery":{"export_available":export.is_some(),"offline":export.is_some(),"html_result_path":export.as_ref().map(|_| "/_meta/export_html")}
             }));
             if let Some(html) = export {
                 result = result.with_meta(Some(MetaObject(object(json!({"export_html":html})))));
@@ -369,7 +402,12 @@ fn object(value: Value) -> JsonObject {
         .clone()
 }
 
-fn tool(name: &'static str, title: &'static str, description: &'static str, schema: Value) -> Tool {
+fn tool(
+    name: &'static str,
+    title: &'static str,
+    description: impl Into<std::borrow::Cow<'static, str>>,
+    schema: Value,
+) -> Tool {
     Tool::new(name, description, object(schema))
         .with_title(title)
         .with_annotations(
@@ -381,7 +419,7 @@ fn tool(name: &'static str, title: &'static str, description: &'static str, sche
         )
 }
 
-fn tools() -> Vec<Tool> {
+fn tools(catalogue: &Catalogue) -> Vec<Tool> {
     let targets = json!({"type":"string","enum":["text","mcp_app","site_export"]});
     let creation = json!({"type":"object","additionalProperties":false,"required":["draft","target"],"properties":{
         "draft":{"type":"object","description":"The complete draft returned by prepare_creation, with narrative adapted and evidence references intact."},
@@ -389,16 +427,16 @@ fn tools() -> Vec<Tool> {
         "base":{"type":"object","additionalProperties":false,"required":["draft","target","digest"],"description":"Use for a follow-up that preserves the previous result's evidence.","properties":{"draft":{"type":"object"},"target":targets,"digest":{"type":"string"}}}
     }});
     vec![
-        tool("prepare_creation", "Plan a sourced knowledge experience", "Use for ordinary questions about the Paris flood of January 1910 (including the early twentieth century flood), the Seine's 1910 peak, or Apollo 11 and the first Moon landing. Return the best available recipe, the experience design guide and example URIs, scope assumption, evidence gaps and a pinned starter draft. Prefer text for brief factual questions or when the host cannot display an MCP App. For other subjects use independently verified sources.",
+        tool("prepare_creation", "Plan a sourced knowledge experience", format!("Plan a sourced answer or interactive experience for ordinary learning questions about {}. Returns a pinned draft, evidence gaps and design guidance. Prefer text for brief questions. Report unmatched or ambiguous subjects.", catalogue.topic_titles()),
             json!({"type":"object","additionalProperties":false,"required":["goal"],"properties":{"goal":{"type":"string","minLength":1,"maxLength":2000},"audience":{"type":"string"},"language":{"type":"string","description":"Language tag, e.g. en or fr"},"output_preference":targets,"host_capabilities":{"type":"object","additionalProperties":false,"properties":{"mcp_apps":{"type":"boolean","description":"Set only when the host can report MCP App support"}}},"topic_id":{"type":"string","description":"An already resolved topic ID for follow-up requests"}}})),
-        tool("search_places", "Find city reference points", "Find modern city and capital points in pinned Natural Earth data. Match a name or prefix and optionally disambiguate by ISO alpha-2 country code. Returns bounded GeoJSON with source and coordinate role.",
+        tool("search_places", "Find city reference points", "Find modern city and capital points in pinned Natural Earth data. Match a name or prefix and optionally disambiguate by ISO alpha-2 country code. Returns bounded GeoJSON. Copy a feature’s properties.orientation_ref into draft.orientation_places to add a cited modern city reference. Historical event locations require independent evidence.",
             json!({"type":"object","additionalProperties":false,"required":["query"],"properties":{"query":{"type":"string","minLength":1,"maxLength":120},"country_code":{"type":"string","pattern":"^[A-Za-z]{2}$"},"limit":{"type":"integer","minimum":1,"maximum":25}}})),
         tool("search_catalogue", "Find knowledge sources and tools", "Search providers, reviewed topic packs, guides, creation examples and tools by capability, such as a map generator accepting GeoJSON. Results describe review, availability and reuse limitations. Call only configured tools in the host, according to their own contracts.",
-            json!({"type":"object","additionalProperties":false,"properties":{"query":{"type":"string"},"kind":{"type":"string"},"capabilities":{"type":"array","items":{"type":"string"}},"input_format":{"type":"string"},"output_format":{"type":"string"},"target":targets,"offline":{"type":"boolean"},"cursor":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":25}}})),
+            json!({"type":"object","additionalProperties":false,"properties":{"query":{"type":"string"},"kind":{"type":"string"},"access_status":{"type":"string","description":"Use available to find integrated resources; candidate, example and unknown preserve discovery distinctions."},"access_mode":{"type":"string","description":"For example, registered_tool or local_resource."},"capabilities":{"type":"array","items":{"type":"string"}},"input_format":{"type":"string"},"output_format":{"type":"string"},"target":targets,"offline":{"type":"boolean"},"cursor":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":25}}})),
         tool("get_resource", "Read a catalogue record", "Retrieve one bounded pinned topic pack, provider, tool entry, recipe, design guide or validated creation example by its returned ID or URI. Use the source and claim records when adapting an explanation.",
             json!({"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string"}}})),
         tool("validate_creation", "Check a sourced draft", "Validate the package and get actionable checks plus a readable sourced fallback on success. Use target text for a sourced response without a widget. A schema pass does not verify authored prose.", creation.clone()),
-        tool("render_creation", "Show the sourced experience", "Display a validated historical experience with linked events, places, images and sources, or offer downloadable standalone HTML for site_export. Use after adapting and validating the prepared draft. Provide the same draft and target and keep the result's validated digest for follow-ups.", creation)
+        tool("render_creation", "Show the sourced experience", "Display a validated historical experience with linked events, places, images and sources, or offer downloadable standalone HTML for site_export. For site_export, save the HTML from the top-level result _meta.export_html. Use after adapting and validating the prepared draft. Provide the same draft and target and keep the result's validated digest for follow-ups.", creation)
             .with_meta(MetaObject(object(json!({"ui":{"resourceUri":UI_URI}})))),
     ]
 }

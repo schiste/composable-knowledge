@@ -39,6 +39,14 @@
       "task": "Find the post-ascent rendezvous and distinguish the two vehicles."
     },
     {
+      "id": "darwin-beagle-checkpoints",
+      "kind": "held_out",
+      "prompt": "What did Darwin see on his Beagle voyage, especially when he went ashore in the Galápagos?",
+      "expected": {"topic_id": "darwin-beagle", "target": "mcp_app"},
+      "task": "Select the 17 September harbour visit, inspect the diary, and identify the role and precision of its map point.",
+      "follow_up": "Narrow the dates to January 1836 and open the Sydney checkpoint’s evidence."
+    },
+    {
       "id": "paris-scope-gap",
       "kind": "negative",
       "prompt": "What happened during the 2016 Paris flood?",

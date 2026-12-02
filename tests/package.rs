@@ -1,7 +1,8 @@
 use composable_knowledge::package::{
-    Draft, Media, NarrativeLineage, Pack, Source, Target, build_view, evidence_unchanged,
-    readable_fallback, starter_draft, validate,
+    Draft, Media, NarrativeLineage, OrientationPlaceRef, Pack, Source, Target, build_view,
+    evidence_unchanged, readable_fallback, starter_draft, validate,
 };
+use composable_knowledge::server::export_draft;
 use serde::Deserialize;
 
 fn paris() -> Pack {
@@ -10,6 +11,129 @@ fn paris() -> Pack {
 
 fn paris_draft(pack: &Pack) -> Draft {
     starter_draft(pack, Target::McpApp, "Explain the Paris flood", "en")
+}
+
+fn paris_city_reference() -> OrientationPlaceRef {
+    OrientationPlaceRef {
+        city_id: 1159151613,
+        source_id: "natural-earth-places".into(),
+        source_version: "5.1.2".into(),
+    }
+}
+
+#[test]
+fn pinned_city_references_are_independent_of_the_historical_selection() {
+    let pack = paris();
+    let mut draft = paris_draft(&pack);
+    draft.interaction.as_mut().unwrap().initial_state.event_id = Some("peak".into());
+    let base = validate(&draft, &pack, Target::McpApp);
+    draft.orientation_places.push(paris_city_reference());
+    let report = validate(&draft, &pack, Target::McpApp);
+    assert!(report.valid, "{:?}", report.issues);
+    assert_ne!(base.digest, report.digest);
+
+    let view = build_view(&draft, &pack);
+    let [orientation] = view.orientation_places.as_slice() else {
+        panic!("expected one orientation point")
+    };
+    let point = orientation.coordinates.as_ref().unwrap();
+    assert_eq!((point.longitude, point.latitude), (2.352992, 48.858092));
+    assert_eq!(point.role, "city_reference_point");
+    assert_eq!(point.precision, "generalized_reference");
+    assert!(view.places.iter().all(|place| place.id != orientation.id));
+    assert!(
+        view.events
+            .iter()
+            .all(|event| !event.place_ids.contains(&orientation.id))
+    );
+    assert!(
+        view.media
+            .iter()
+            .all(|medium| !medium.place_ids.contains(&orientation.id))
+    );
+    let source = view
+        .sources
+        .iter()
+        .find(|source| source.id == point.source_id)
+        .unwrap();
+    assert_eq!(source.version.as_deref(), Some("5.1.2"));
+    assert_eq!(source.credit.as_deref(), Some("Natural Earth"));
+    assert_eq!(source.rights_status.as_deref(), Some("public_domain"));
+    assert!(
+        view.fallback
+            .contains("Modern city reference points\n- Paris, France")
+    );
+    assert!(view.fallback.contains(&source.url));
+
+    let html = export_draft(&draft, &pack).unwrap();
+    assert!(html.contains("\"orientation_places\":[{\"id\":\"orientation-city-1159151613\""));
+
+    let mut text = starter_draft(&pack, Target::Text, "Place the flood in context", "fr");
+    text.orientation_places = draft.orientation_places.clone();
+    assert!(validate(&text, &pack, Target::Text).valid);
+    let view = build_view(&text, &pack);
+    assert!(view.places.is_empty());
+    assert!(
+        view.fallback
+            .contains("Repères géographiques actuels\n- Paris, France")
+    );
+    assert!(view.fallback.contains(&source.url));
+}
+
+#[test]
+fn city_references_require_exact_unique_pins_and_cannot_select_an_event_place() {
+    let pack = paris();
+    let base = paris_draft(&pack);
+    let reference = paris_city_reference();
+    let mut draft = base.clone();
+    draft.orientation_places = vec![reference.clone()];
+    assert!(!evidence_unchanged(&base, &draft));
+
+    draft.interaction.as_mut().unwrap().initial_state.place_id =
+        Some("orientation-city-1159151613".into());
+    assert!(
+        validate(&draft, &pack, Target::McpApp)
+            .issues
+            .iter()
+            .any(|issue| { issue.code == "INITIAL_PLACE_NOT_VISIBLE" })
+    );
+    draft.interaction.as_mut().unwrap().initial_state.place_id = None;
+
+    for (references, code) in [
+        (
+            vec![reference.clone(), reference.clone()],
+            "DUPLICATE_ORIENTATION_REFERENCE",
+        ),
+        (vec![reference.clone(); 26], "ORIENTATION_LIMIT_EXCEEDED"),
+        (
+            vec![OrientationPlaceRef {
+                source_version: "5.1.1".into(),
+                ..reference.clone()
+            }],
+            "INVALID_ORIENTATION_REFERENCE",
+        ),
+        (
+            vec![OrientationPlaceRef {
+                source_id: "unreviewed-data".into(),
+                ..reference.clone()
+            }],
+            "INVALID_ORIENTATION_REFERENCE",
+        ),
+        (
+            vec![OrientationPlaceRef {
+                city_id: 0,
+                ..reference
+            }],
+            "INVALID_ORIENTATION_REFERENCE",
+        ),
+    ] {
+        draft.orientation_places = references;
+        let report = validate(&draft, &pack, Target::McpApp);
+        assert!(!report.valid);
+        assert!(report.issues.iter().any(|issue| issue.code == code));
+        let fallback = readable_fallback(&draft, &pack).unwrap();
+        assert!(!fallback.contains("Modern city reference points"));
+    }
 }
 
 #[test]
@@ -463,4 +587,26 @@ fn scene_prose_can_be_revised_without_rebinding_evidence() {
         .claim_ids
         .push("station-flooded".into());
     assert!(!evidence_unchanged(&base, &revision));
+}
+
+#[test]
+fn same_evidence_can_be_presented_as_a_journey_or_linked_records() {
+    use composable_knowledge::package::Layout;
+    let pack = paris();
+    let mut draft = starter_draft(&pack, Target::SiteExport, "Follow the dated records", "en");
+    let original = draft.clone();
+    draft.layout = Some(Layout::CheckpointJourney);
+    assert!(validate(&draft, &pack, Target::SiteExport).valid);
+    assert!(evidence_unchanged(&original, &draft));
+    let view = serde_json::to_value(build_view(&draft, &pack)).unwrap();
+    assert_eq!(view["presentation"], "checkpoint-journey@0.1");
+    draft.selection.event_ids.truncate(1);
+    let issues = validate(&draft, &pack, Target::SiteExport).issues;
+    assert!(
+        issues
+            .iter()
+            .any(|issue| issue.code == "JOURNEY_NEEDS_CHECKPOINTS")
+    );
+    draft.layout = Some(Layout::LinkedRecords);
+    assert!(build_view(&draft, &pack).presentation.is_none());
 }

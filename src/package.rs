@@ -7,9 +7,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::sync::LazyLock;
 
+use crate::maps::{
+    CITY_INDEX, CITY_PRECISION, CITY_ROLE, CITY_SOURCE_CREDIT, CITY_SOURCE_ID, CITY_SOURCE_TERMS,
+    CITY_SOURCE_URL, CITY_SOURCE_VERSION, resolve_city,
+};
+
 pub const VERSION: &str = "0.1";
 pub const INTERACTION_PROFILE: &str = "historical-event-selection@0.1";
 pub const SCENE_VERSION: &str = "0.1";
+const MAX_ORIENTATION_PLACES: usize = 25;
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -51,6 +57,17 @@ pub struct Pack {
 pub enum Presentation {
     #[serde(rename = "apollo11-flight@0.1")]
     Apollo11Flight,
+    #[serde(rename = "checkpoint-journey@0.1")]
+    CheckpointJourney,
+}
+
+/// A host may select a different registered layout while retaining the evidence.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
+pub enum Layout {
+    #[serde(rename = "linked-records@0.1")]
+    LinkedRecords,
+    #[serde(rename = "checkpoint-journey@0.1")]
+    CheckpointJourney,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -207,11 +224,17 @@ pub enum Target {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Draft {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layout: Option<Layout>,
     pub schema_version: String,
     pub intent: Intent,
     pub recipe: Recipe,
     pub resources: Vec<Resource>,
     pub selection: Selection,
+    /// Modern places for geographic orientation, resolved from the city lookup index.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[schemars(length(max = MAX_ORIENTATION_PLACES))]
+    pub orientation_places: Vec<OrientationPlaceRef>,
     pub narrative: Vec<Block>,
     pub components: Vec<Component>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -304,6 +327,14 @@ pub struct Selection {
     pub media_ids: Vec<String>,
 }
 
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct OrientationPlaceRef {
+    pub city_id: u64,
+    pub source_id: String,
+    pub source_version: String,
+}
+
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum BlockKind {
@@ -319,6 +350,17 @@ pub struct Block {
     pub text: String,
     #[serde(default)]
     pub claim_ids: Vec<String>,
+}
+
+impl From<&Claim> for Block {
+    fn from(claim: &Claim) -> Self {
+        Self {
+            id: claim.id.clone(),
+            kind: BlockKind::Factual,
+            text: claim.statement.clone(),
+            claim_ids: vec![claim.id.clone()],
+        }
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
@@ -710,6 +752,41 @@ fn validate_scenes(draft: &Draft, pack: &Pack) -> Vec<Issue> {
     issues
 }
 
+fn validate_orientation_places(places: &[OrientationPlaceRef]) -> Vec<Issue> {
+    if places.len() > MAX_ORIENTATION_PLACES {
+        return vec![Issue::blocking(
+            "ORIENTATION_LIMIT_EXCEEDED",
+            "/orientation_places",
+            "Use at most 25 modern city references.",
+        )];
+    }
+    let mut seen = BTreeSet::new();
+    places
+        .iter()
+        .enumerate()
+        .filter_map(|(index, reference)| {
+            let (code, repair) = if resolve_city(reference).is_none() {
+                (
+                    "INVALID_ORIENTATION_REFERENCE",
+                    "Copy the exact orientation_ref from a search_places result.",
+                )
+            } else if !seen.insert(reference.city_id) {
+                (
+                    "DUPLICATE_ORIENTATION_REFERENCE",
+                    "Include each modern city reference once.",
+                )
+            } else {
+                return None;
+            };
+            Some(Issue::blocking(
+                code,
+                format!("/orientation_places/{index}"),
+                repair,
+            ))
+        })
+        .collect()
+}
+
 pub fn validate(draft: &Draft, pack: &Pack, target: Target) -> Validation {
     let mut issues = Vec::new();
     let mut warnings = Vec::new();
@@ -725,6 +802,19 @@ pub fn validate(draft: &Draft, pack: &Pack, target: Target) -> Validation {
         "Use package schema 0.1.",
     );
     let linked = draft.recipe.id == "historical-event";
+    if draft.layout == Some(Layout::CheckpointJourney) && target != Target::Text {
+        let dated_count = pack
+            .events
+            .iter()
+            .filter(|event| event.date.is_some() && draft.selection.event_ids.contains(&event.id))
+            .count();
+        check(
+            linked && dated_count >= 2 && draft.components.iter().any(|c| c.kind == "timeline@0.1"),
+            "JOURNEY_NEEDS_CHECKPOINTS",
+            "/layout".into(),
+            "Choose at least two documented dated events with timeline@0.1, or use linked-records@0.1.",
+        );
+    }
     check(
         draft.recipe.version == VERSION && (linked || draft.recipe.id == "sourced-text"),
         "UNSUPPORTED_RECIPE",
@@ -1193,6 +1283,7 @@ pub fn validate(draft: &Draft, pack: &Pack, target: Target) -> Validation {
         );
     }
     issues.extend(validate_scenes(draft, pack));
+    issues.extend(validate_orientation_places(&draft.orientation_places));
     let valid = issues.is_empty();
     issues.extend(warnings);
     let pins_mission_reading = draft
@@ -1205,9 +1296,14 @@ pub fn validate(draft: &Draft, pack: &Pack, target: Target) -> Validation {
         serde_json::to_vec(&(VERSION, target, draft, pack))
     }
     .expect("package wire types serialize to JSON");
+    let mut digest = Sha256::new();
+    digest.update(bytes);
+    if !draft.orientation_places.is_empty() {
+        digest.update(CITY_INDEX);
+    }
     Validation {
         valid,
-        digest: format!("sha256:{:x}", Sha256::digest(bytes)),
+        digest: format!("sha256:{:x}", digest.finalize()),
         issues,
         assessment: Assessment {
             deterministic: if valid { "passed" } else { "failed" },
@@ -1233,6 +1329,7 @@ pub fn evidence_unchanged(base: &Draft, revision: &Draft) -> bool {
         && base.intent.scope.through == revision.intent.scope.through
         && base.resources == revision.resources
         && base.selection == revision.selection
+        && base.orientation_places == revision.orientation_places
         && claim_ids(base) == claim_ids(revision)
         && base.scenes.len() == revision.scenes.len()
         && base.scenes.iter().all(|scene| {
@@ -1250,6 +1347,9 @@ pub fn evidence_unchanged(base: &Draft, revision: &Draft) -> bool {
 /// A readable fallback is eligible when its authored narrative passes its own checks.
 pub fn readable_fallback(draft: &Draft, pack: &Pack) -> Option<String> {
     let mut text = draft.clone();
+    if !validate_orientation_places(&text.orientation_places).is_empty() {
+        text.orientation_places.clear();
+    }
     if !text.scenes.is_empty() {
         text.components
             .retain(|component| component.kind != "map@0.1");
@@ -1277,14 +1377,14 @@ struct SceneFixture {
     scenes: Vec<Scene>,
 }
 
-static SCENE_FIXTURES: LazyLock<[SceneFixture; 2]> = LazyLock::new(|| {
-    [
-        include_str!("../data/packs/apollo11/scenes-v1.json"),
-        include_str!("../data/packs/paris1910/scenes-v1.json"),
-    ]
-    .map(|fixture| {
-        serde_json::from_str(fixture).expect("bundled scene fixture must follow the scene format")
-    })
+static SCENE_FIXTURES: LazyLock<Vec<SceneFixture>> = LazyLock::new(|| {
+    crate::embedded::SCENES
+        .iter()
+        .map(|fixture| {
+            serde_json::from_str(fixture)
+                .expect("bundled scene fixture must follow the scene format")
+        })
+        .collect()
 });
 
 fn starter_scenes(pack: &Pack, language: &str) -> Vec<Scene> {
@@ -1347,6 +1447,7 @@ pub fn starter_draft(pack: &Pack, target: Target, goal: &str, language: &str) ->
         add("sources", "source-inspector@0.1", "core", None);
     }
     Draft {
+        layout: None,
         schema_version: VERSION.into(),
         intent: Intent {
             goal: goal.into(),
@@ -1383,14 +1484,10 @@ pub fn starter_draft(pack: &Pack, target: Target, goal: &str, language: &str) ->
                     .and_then(serde_json::Value::as_bool)
                     != Some(true)
             })
-            .map(|claim| Block {
-                id: claim.id.clone(),
-                kind: BlockKind::Factual,
-                text: claim.statement.clone(),
-                claim_ids: vec![claim.id.clone()],
-            })
+            .map(Block::from)
             .collect(),
         selection,
+        orientation_places: Vec::new(),
         components,
         scenes: if linked {
             starter_scenes(pack, language)
@@ -1416,6 +1513,8 @@ pub struct View {
     pub narrative: Vec<ViewBlock>,
     pub events: Vec<ViewEvent>,
     pub places: Vec<ViewPlace>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub orientation_places: Vec<ViewPlace>,
     pub media: Vec<ViewMedia>,
     pub sources: Vec<ViewSource>,
     pub components: Vec<Component>,
@@ -1635,6 +1734,8 @@ pub struct Coordinates {
 #[derive(Clone, Debug, Serialize)]
 pub struct ViewMedia {
     pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preview_key: Option<String>,
     pub caption: String,
     pub alt: Option<String>,
     pub date: Option<RecordDate>,
@@ -1697,8 +1798,38 @@ fn metadata_link(metadata: Option<&serde_json::Value>) -> Option<String> {
     metadata_text(metadata).filter(|url| safe_link(url))
 }
 
+fn orientation_view(reference: &OrientationPlaceRef, french: bool) -> Option<ViewPlace> {
+    let city = resolve_city(reference)?;
+    let [longitude, latitude] = city.coordinates;
+    Some(ViewPlace {
+        id: format!("orientation-city-{}", city.id),
+        label: format!("{}, {}", city.name, city.country),
+        role: CITY_ROLE.into(),
+        coordinates: Some(Coordinates {
+            latitude,
+            longitude,
+            role: CITY_ROLE.into(),
+            precision: CITY_PRECISION.into(),
+            source_id: CITY_SOURCE_ID.into(),
+        }),
+        geometry_note: Some(
+            if french {
+                "Point de repère approximatif pour situer la ville actuelle."
+            } else {
+                "Generalized modern city point for geographic orientation."
+            }
+            .into(),
+        ),
+        references: References::new([Citation {
+            source_id: CITY_SOURCE_ID.into(),
+            locator: format!("v{CITY_SOURCE_VERSION}, NE_ID {}", city.id),
+        }]),
+    })
+}
+
 /// Construct user-facing delivery data from a validated draft and its pinned pack.
 pub fn build_view(draft: &Draft, pack: &Pack) -> View {
+    let french = draft.intent.language.split('-').next() == Some("fr");
     let references = |ids: &[String]| {
         References::new(selected_claims(pack, ids).flat_map(|claim| claim.evidence.iter().cloned()))
     };
@@ -1776,6 +1907,11 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
             })
         })
         .collect();
+    let orientation_places: Vec<_> = draft
+        .orientation_places
+        .iter()
+        .filter_map(|reference| orientation_view(reference, french))
+        .collect();
     let media: Vec<_> = draft
         .selection
         .media_ids
@@ -1787,6 +1923,7 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
                 .iter()
                 .find(|source| source.id == medium.source_id)?;
             Some(ViewMedia {
+                preview_key: medium.preview_key(),
                 id: medium.id.clone(),
                 caption: medium.title.clone(),
                 alt: medium.alt.clone(),
@@ -1853,7 +1990,7 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
                 .flat_map(|note| note.evidence.iter().map(|citation| &citation.source_id)),
         )
         .collect();
-    let sources = pack
+    let mut sources: Vec<_> = pack
         .sources
         .iter()
         .filter(|source| used.contains(&source.id))
@@ -1875,9 +2012,22 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
             }
         })
         .collect();
+    if !orientation_places.is_empty() {
+        sources.push(ViewSource {
+            id: CITY_SOURCE_ID.into(),
+            title: "Natural Earth populated places".into(),
+            url: CITY_SOURCE_URL.into(),
+            credit: Some(CITY_SOURCE_CREDIT.into()),
+            version: Some(CITY_SOURCE_VERSION.into()),
+            retrieved_on: None,
+            terms_url: Some(CITY_SOURCE_TERMS.into()),
+            rights_note: None,
+            rights_status: Some("public_domain".into()),
+        });
+    }
     let scope = &draft.intent.scope;
     let scope_note = (scope.resolution == "assumed_from_request").then(|| {
-        if draft.intent.language.split('-').next() == Some("fr") {
+        if french {
             format!(
                 "Cette réponse porte sur « {} » (du {} au {}).",
                 pack.title, scope.from, scope.through
@@ -1892,7 +2042,11 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
     let mut view = View {
         topic_id: pack.id.clone(),
         title: pack.title.clone(),
-        presentation: pack.presentation,
+        presentation: match draft.layout {
+            Some(Layout::LinkedRecords) => None,
+            Some(Layout::CheckpointJourney) => Some(Presentation::CheckpointJourney),
+            None => pack.presentation,
+        },
         scope_note,
         language: draft.intent.language.clone(),
         labels_language: pack
@@ -1903,6 +2057,7 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
         narrative,
         events,
         places,
+        orientation_places,
         media,
         sources,
         components: draft.components.clone(),
@@ -2179,6 +2334,23 @@ fn fallback(view: &View) -> String {
             cite(&mut text, &place.references);
         }
     }
+    if !view.orientation_places.is_empty() {
+        text.push_str(if french {
+            "\n\nRepères géographiques actuels"
+        } else {
+            "\n\nModern city reference points"
+        });
+        for place in &view.orientation_places {
+            let _ = write!(text, "\n- {}", place.label);
+            if let Some(point) = &place.coordinates {
+                let _ = write!(text, " · {}, {}", point.latitude, point.longitude);
+            }
+            if let Some(note) = &place.geometry_note {
+                let _ = write!(text, " · {note}");
+            }
+            cite(&mut text, &place.references);
+        }
+    }
     if !media.is_empty() {
         text.push_str(if french { "\n\nMédias" } else { "\n\nMedia" });
         for medium in media {
@@ -2207,4 +2379,14 @@ fn fallback(view: &View) -> String {
         }
     }
     text
+}
+
+impl Media {
+    pub(crate) fn preview_key(&self) -> Option<String> {
+        if !self.rights.embed {
+            return None;
+        }
+        let sha = self.metadata.get("asset")?.get("sha256")?.as_str()?;
+        Some(format!("{}:{}", self.id, sha))
+    }
 }

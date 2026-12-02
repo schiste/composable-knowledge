@@ -534,3 +534,53 @@ async fn rejects_an_unlisted_host_or_origin() {
     assert!(host_status.is_client_error());
     assert_eq!(origin_status, StatusCode::FORBIDDEN);
 }
+
+#[tokio::test]
+async fn unfamiliar_topic_composes_a_lookup_via_public_tools() {
+    let mut mcp = Client::new();
+    mcp.initialize().await;
+    let goal = "What did Darwin see on his voyage aboard the Beagle?";
+    let plan = mcp.tool("prepare_creation", json!({"goal":goal})).await;
+    let plan = &plan["structuredContent"];
+    assert_eq!(plan["topic"]["id"], "darwin-beagle");
+    let matches = mcp.tool("search_catalogue", json!({"capabilities":["city.search"],"access_status":"available","access_mode":"registered_tool"})).await;
+    let lookup = matches["structuredContent"]["entries"][0]["invocation"]["tool"]
+        .as_str()
+        .unwrap();
+    let result = mcp
+        .tool(lookup, json!({"query":"Sydney","country_code":"AU"}))
+        .await;
+    let reference = &result["structuredContent"]["features"][0]["properties"]["orientation_ref"];
+    let mut draft = plan["draft"].clone();
+    draft["orientation_places"] = json!([reference]);
+    let args = json!({"draft":draft,"target":"mcp_app"});
+    let check = mcp.tool("validate_creation", args.clone()).await;
+    assert_eq!(
+        check["structuredContent"]["validation"]["valid"], true,
+        "{check}"
+    );
+    let rendered = mcp.tool("render_creation", args).await;
+    let view = &rendered["structuredContent"]["view"];
+    assert_eq!(view["presentation"], "checkpoint-journey@0.1");
+    assert_eq!(view["scenes"].as_array().unwrap().len(), 5);
+    assert_eq!(view["orientation_places"].as_array().unwrap().len(), 1);
+    let sydney = view["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["id"] == "sydney")
+        .unwrap();
+    assert_eq!(sydney["place_ids"], json!(["sydney-cove"]));
+    assert_ne!(view["orientation_places"][0]["id"], "sydney-cove");
+    for question in [
+        "Tell me about Darwin’s theory of evolution",
+        "How did Darwin’s voyage compare with the first Moon landing?",
+        "Tell me about Darwin’s Beagle voyages in 1810",
+    ] {
+        let response = mcp.tool("prepare_creation", json!({"goal":question})).await;
+        assert_eq!(
+            response["structuredContent"]["status"], "insufficient_evidence",
+            "{question}"
+        );
+    }
+}

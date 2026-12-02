@@ -13,3 +13,7 @@ The modern river centerlines and selected park outlines use OpenStreetMap data Â
 ## City reference index
 
 The bundled index selects names, IDs, country codes and point geometry from [Natural Earth populated places simple, v5.1.2](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_populated_places_simple.geojson). Natural Earth data is [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The index uses feature geometry for spatial placement and excludes population estimates.
+
+## Journey basemap
+
+The renderer uses modern land outlines from Natural Earthâ€™s public-domain 1:110m land data, v5.1.2, rounded to hundredths of a degree for offline display. Each pack provides its own sources for historical checkpoint locations. [Pinned land geometry](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_land.geojson), [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/)

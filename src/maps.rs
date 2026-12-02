@@ -1,23 +1,38 @@
 use std::sync::LazyLock;
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{Value, json};
 
-const PLACE_SOURCE: &str = "https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_populated_places_simple.geojson";
+use crate::package::OrientationPlaceRef;
 
-#[derive(Deserialize, Serialize)]
-struct City {
-    id: u64,
-    name: String,
-    country: String,
+pub(crate) const CITY_INDEX: &str = include_str!("../data/cities-v5.1.2.json");
+pub(crate) const CITY_SOURCE_ID: &str = "natural-earth-places";
+pub(crate) const CITY_SOURCE_VERSION: &str = "5.1.2";
+pub(crate) const CITY_SOURCE_URL: &str = "https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_populated_places_simple.geojson";
+pub(crate) const CITY_SOURCE_CREDIT: &str = "Natural Earth";
+pub(crate) const CITY_SOURCE_TERMS: &str = "https://www.naturalearthdata.com/about/terms-of-use/";
+pub(crate) const CITY_ROLE: &str = "city_reference_point";
+pub(crate) const CITY_PRECISION: &str = "generalized_reference";
+
+#[derive(Deserialize)]
+pub(crate) struct City {
+    pub id: u64,
+    pub name: String,
+    pub country: String,
     country_code: String,
-    coordinates: [f64; 2],
+    pub coordinates: [f64; 2],
 }
 
 static CITIES: LazyLock<Vec<City>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../data/cities-v5.1.2.json"))
-        .expect("bundled Natural Earth city index is valid")
+    serde_json::from_str(CITY_INDEX).expect("bundled Natural Earth city index is valid")
 });
+
+pub(crate) fn resolve_city(reference: &OrientationPlaceRef) -> Option<&'static City> {
+    if reference.source_id != CITY_SOURCE_ID || reference.source_version != CITY_SOURCE_VERSION {
+        return None;
+    }
+    CITIES.iter().find(|city| city.id == reference.city_id)
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -56,8 +71,13 @@ pub fn search_places(input: PlaceSearch) -> Value {
                     "name": city.name,
                     "country": city.country,
                     "country_code": city.country_code,
-                    "coordinate_role": "city_reference_point",
-                    "precision": "generalized_reference"
+                    "coordinate_role": CITY_ROLE,
+                    "precision": CITY_PRECISION,
+                    "orientation_ref": OrientationPlaceRef {
+                        city_id: city.id,
+                        source_id: CITY_SOURCE_ID.into(),
+                        source_version: CITY_SOURCE_VERSION.into(),
+                    }
                 }
             })
         })
@@ -66,8 +86,8 @@ pub fn search_places(input: PlaceSearch) -> Value {
         "type": "FeatureCollection",
         "features": places,
         "total_matches": count,
-        "source": {"id": "natural-earth-places", "version": "5.1.2", "url": PLACE_SOURCE,
-            "credit": "Natural Earth", "rights": "public_domain"},
+        "source": {"id": CITY_SOURCE_ID, "version": CITY_SOURCE_VERSION, "url": CITY_SOURCE_URL,
+            "credit": CITY_SOURCE_CREDIT, "rights": "public_domain", "terms_url": CITY_SOURCE_TERMS},
         "scope": "A selection of major cities and capitals for modern geographic orientation.",
         "limitations": ["Coordinates represent city reference points. Verify locations for individual events, buildings and historical boundaries separately."]
     })

@@ -17,6 +17,6 @@ Use the Paris flood as the first fixture. Date selection should update documente
 
 ## City and boundary sources
 
-Use `search_places` to resolve major cities before choosing a frame. Pass a country code when names may be ambiguous. Its GeoJSON includes modern reference points from the pinned Natural Earth index. Keep this provenance if you use the points. GeoNames is a catalogue lead for smaller settlements.
+Use `search_places` to resolve major cities before choosing a frame. Pass a country code when names may be ambiguous. Its GeoJSON includes modern reference points from the pinned Natural Earth index. For a modern orientation marker, append the returned `properties.orientation_ref` verbatim to `draft.orientation_places` before validation. Keep the event’s `place_ids` bound to independently documented historical places. Inspect both roles in the export and its readable equivalent. GeoNames is a catalogue lead for smaller settlements.
 
 Use [Map Generator](https://github.com/schiste/map-generator/blob/main/docs/api.md) for a country or subdivision basemap through a configured external interface. Its Rust engine already supports deterministic projection, thematic region IDs and labelled SVG. Retrieve map metadata alongside the asset to keep credit, licence and source release. Maphue demonstrates joining by stable codes and checking boundary-year mismatches. Reuse those contracts in a future thematic map renderer. Keep detailed city street and water layers independent of administrative boundary generation.

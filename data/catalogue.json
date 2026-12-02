@@ -770,6 +770,130 @@
       "terms_url": "https://gallica.bnf.fr/accueil/fr/html/conditions-dutilisation-de-gallica"
     },
     {
+      "id": "darwin-online",
+      "version": "v1",
+      "kind": "provider",
+      "title": "The Complete Work of Charles Darwin Online",
+      "summary": "Find manuscript transcriptions, digitised historical editions and a researched Beagle itinerary.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "darwin-online",
+      "url": "https://darwin-online.org.uk/",
+      "coverage": {
+        "languages": [
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck the reviewed locators when manuscript transcriptions or itinerary revisions change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Distinguish manuscript evidence, later editions and approximate coordinates derived from maps."
+      ],
+      "evidence_role": "primary_and_secondary_sources"
+    },
+    {
+      "id": "darwin-correspondence-project",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Darwin Correspondence Project",
+      "summary": "Find letters and institutional commentary on Darwin’s life and his voyage aboard HMS Beagle.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "darwin-correspondence-project",
+      "url": "https://www.darwinproject.ac.uk/",
+      "coverage": {
+        "languages": [
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck commentary URLs and relevant evidence when the collection moves or its scope changes."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review letters and institutional commentary at their own record level."
+      ],
+      "evidence_role": "primary_and_secondary_sources"
+    },
+    {
+      "id": "royal-navy-khm-plymouth",
+      "version": "v1",
+      "kind": "provider",
+      "title": "King’s Harbour Master Plymouth",
+      "summary": "Find published local notices and modern harbour references for the Dockyard Port of Plymouth.",
+      "capabilities": [
+        "place.geometry.lookup"
+      ],
+      "provider": "royal-navy-khm-plymouth",
+      "url": "https://www.royalnavy.mod.uk/khm/plymouth",
+      "coverage": {
+        "languages": [
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck the numbered notice or its archived record when publication paths change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "The notice supplies the modern general position of a named place."
+      ],
+      "evidence_role": "modern_harbour_reference"
+    },
+    {
+      "id": "australian-national-heritage",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Australian Department of Climate Change, Energy, the Environment and Water",
+      "summary": "Find Australian National Heritage List descriptions and published location maps.",
+      "capabilities": [
+        "place.geometry.lookup"
+      ],
+      "provider": "australian-national-heritage",
+      "url": "https://www.dcceew.gov.au/parks-heritage/heritage/places/national/governors-domain-civic-precinct",
+      "coverage": {
+        "languages": [
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck the numbered heritage map and its scope when the department publishes a replacement."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "The mapped cove is a modern geographic reference for the historically documented location."
+      ],
+      "evidence_role": "modern_harbour_reference"
+    },
+    {
       "id": "nasa",
       "version": "v1",
       "kind": "provider",
@@ -1024,6 +1148,39 @@
       "evidence_role": "curated_resource",
       "limitations": [
         "Evidence covers the events, places and media selected in this version."
+      ]
+    },
+    {
+      "id": "darwin-beagle",
+      "title": "Darwin’s Beagle voyage",
+      "version": "v1",
+      "kind": "topic_pack",
+      "uri": "knowledge://darwin-beagle/core/v1",
+      "summary": "Follow five documented stops on Charles Darwin’s voyage with Captain Robert FitzRoy, from Plymouth to Praia, the Galápagos, Sydney and the return to England.",
+      "capabilities": [
+        "experience.historical_event"
+      ],
+      "provider": "composable-knowledge",
+      "access": {
+        "mode": "local_resource",
+        "status": "available"
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck dated evidence locators and approximate place references before publishing another version."
+      },
+      "coverage": {
+        "from": "1831-12-27",
+        "through": "1836-10-02",
+        "languages": [
+          "en"
+        ]
+      },
+      "evidence_role": "curated_resource",
+      "limitations": [
+        "Five selected checkpoints. Points represent harbour or locality references."
       ]
     },
     {

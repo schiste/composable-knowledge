@@ -1,0 +1,49 @@
+<!-- SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+<template id="journey-template">
+  <div class="journey">
+    <header class="journey-header">
+      <h1 class="journey-title"></h1>
+      <p class="journey-scope"></p>
+    </header>
+    <div class="journey-workspace">
+      <div class="journey-stage">
+        <figure class="journey-map" hidden>
+          <div class="journey-map-chart" role="group" aria-label="Map of documented checkpoint locations"></div>
+          <figcaption class="journey-map-caption"></figcaption>
+        </figure>
+        <div class="journey-controls">
+          <div class="journey-transport" aria-label="Checkpoint playback" role="group">
+            <button type="button" class="journey-previous secondary" aria-label="Previous checkpoint">‹</button>
+            <button type="button" class="journey-play">Play</button>
+            <button type="button" class="journey-next secondary" aria-label="Next checkpoint">›</button>
+          </div>
+          <div class="journey-progress">
+            <p class="journey-status" role="status" aria-atomic="true"></p>
+            <input id="journey-scrub" type="range" min="1" value="1" step="1" aria-label="Choose a checkpoint">
+          </div>
+        </div>
+      </div>
+      <nav class="journey-index" aria-label="Journey checkpoints">
+        <h2>Checkpoints</h2>
+        <ol></ol>
+      </nav>
+    </div>
+    <div class="journey-reading">
+      <article class="journey-account" aria-labelledby="journey-account-title"></article>
+      <div class="journey-level" hidden>
+        <label for="journey-depth">Reading depth</label>
+        <input id="journey-depth" type="range" min="0" max="100" value="0">
+        <div class="journey-level-stops">
+          <button type="button" data-journey-depth="0">Story</button>
+          <button type="button" data-journey-depth="50">Detail</button>
+          <button type="button" data-journey-depth="100">Evidence</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<div id="journey-experience" hidden></div>
+<details id="journey-records" hidden>
+  <summary>Filter dates and browse records</summary>
+</details>

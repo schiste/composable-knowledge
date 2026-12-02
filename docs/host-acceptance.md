@@ -4,6 +4,8 @@
 | --- | --- | --- | --- |
 | In-process MCP test | Streamable HTTP, published tool and resource metadata, validation, render and export | Deterministic requests and portable evidence-preserving revisions | Passed |
 | Chrome offline exports | Actual Paris and Apollo HTML files opened with bundled media and attribution | Paris date selection, gauge scene and reset. Apollo playback, checkpoints and progressive depth | Passed at desktop and 360px widths with bundled assets |
+| Tool-only agent over MCP stdio | Discovered the catalogue, lookup and creation contracts from the running executable | Ordinary Darwin prompt, pinned modern Praia reference, correction of an invalid event, then a middle-school revision focused on San Cristóbal | Passed in one independent agent trial on 2 December 2026 |
+| Chromium Beagle exports | Rehearsed MCP export and Sydney audience revision | Playback, linked selections, staged detail, evidence and focus restoration. Sydney revision opened at stop 4 on a 360 px viewport with reduced motion and zero external requests | Passed on 2 December 2026 |
 | Toolforge public HTTPS | Proxy delivery, MCP session headers and export | Run the same protocol smoke test against `/mcp` | Pending a service deployment |
 | ChatGPT web | Connect the remote app, inspect sources and check fallback | Fresh chat and audience follow-up | Pending a signed-in client and pilot endpoint |
 | Claude web | Connect the remote connector, inspect sources and check fallback | Fresh chat and audience follow-up | Pending a signed-in client and pilot endpoint |
@@ -13,6 +15,8 @@ Start with the exact same draft, pinned pack and target in each host. Check that
 Repeat with ordinary prompts in fresh conversations. Record the client, account configuration, test date, model, observed tool invocation, completed delivery, source accuracy and useful interaction. Count design instructions and corrective follow-ups. Include text-only, out-of-scope and non-knowledge prompts, Apollo 11 and an audience revision. Use the same prompts with the service disabled and with the curated sources alone to assess what the framework contributes. Keep model-authored prose review distinct from deterministic checks. See the [evaluation plan](design/implementation-plan.md#verify-both-hosts-and-the-consistency-of-their-output).
 
 ## Comparative pilot
+
+Use the [pilot runner and recording protocol](pilot.md) to create the assignment schedule and checked-source packets.
 
 Use the [evaluation prompts](../examples/evaluation/creation-prompts.json) in separate fresh conversations per condition. In the baseline condition, keep the host’s normal tools. In the sources-only condition, provide the same checked source pack. In the framework condition, enable the MCP connection. Keep model, prompt, context, effort and account settings comparable. Reserve the held-out task for a run after selection and recipe choices have been fixed.
 

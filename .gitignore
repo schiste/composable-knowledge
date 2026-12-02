@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 /target/
+__pycache__/
+/pilot-run/
 
 # Local Aethyme state
 .aethyme/broker.db*

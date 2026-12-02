@@ -27,7 +27,11 @@ Apollo 11 opens on a moving mission schematic. The route and four acts give an o
 
 In the Paris export, select the peak event to inspect the Austerlitz gauge reading and its source. Its archive photograph is dated 29 January and appears as context for the flood. Choose other events in the timeline to see their documented places.
 
-To export a composition from the service, save the `draft` returned by `render_creation` as JSON and run `cargo run --locked -- export-draft draft.json experience.html`. The same validation and attribution rules apply. The MCP App can request a download through hosts that support the download method.
+To export a composition from the service, save the `draft` returned by `render_creation` as JSON and run `cargo run --locked -- export-draft draft.json experience.html`. The same validation and attribution rules apply. The MCP App can request a download through hosts that support the download method. For a tool-only client requesting `site_export`, check `structuredContent.delivery.export_available` and save UTF-8 HTML from the tool result’s top-level `_meta.export_html`.
+
+## Connect a local tool client
+
+Configure an MCP stdio client to launch the built `composable-knowledge` executable with the single argument `stdio`. The process exchanges newline-delimited JSON-RPC on standard input and output and serves the same catalogue and renderer as the HTTP service. Use the [Beagle rehearsal](demo.md) to verify it without creating a host account.
 
 ## Connect ChatGPT and Claude
 

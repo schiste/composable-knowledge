@@ -96,6 +96,7 @@
   let narrativeLanguage;
   let sendLink;
   let unmountMission;
+  let unmountJourney;
   const dialog = byId("source-dialog");
   const dateFilter = byId("date-filter");
   const from = dateFilter.elements.namedItem("from");
@@ -476,7 +477,7 @@
   }
 
   function mediaPreview(item) {
-    const bundled = globalThis.ckBundledPreviews?.[item.id];
+    const bundled = globalThis.ckBundledPreviews?.[item.preview_key];
     return components.get("media@0.1")?.mode === "preview"
       ? previewURL(item.preview_url ?? bundled)
       : null;
@@ -513,21 +514,26 @@
     }
   }
 
-  function renderSourceList(records) {
-    const list = byId("source-list");
-    list.replaceChildren();
+  function sourceItems(records) {
     const available = new Map();
     for (const reference of records.flatMap(references)) {
       available.set(JSON.stringify([reference.source_id, reference.locator || ""]), reference);
     }
+    const items = [];
     for (const reference of available.values()) {
       const node = sourceButton(reference);
       if (!node) continue;
       const item = el("li", "", "evidence");
       item.append(node);
       if (reference.locator) item.append(el("span", reference.locator, "detail"));
-      list.append(item);
+      items.push(item);
     }
+    return items;
+  }
+
+  function renderSourceList(records) {
+    const list = byId("source-list");
+    list.replaceChildren(...sourceItems(records));
     byId("sources").hidden = !components.has("source-inspector@0.1") || !list.childElementCount;
   }
 
@@ -575,7 +581,8 @@
     renderTimeline(records.events);
     renderPlaces(records.places);
     renderMedia(records.media);
-    renderSourceList([...records.narrative, ...records.events, ...records.places, ...records.media]);
+    renderSourceList([...records.narrative, ...records.events, ...records.places, ...records.media,
+      ...(view.orientation_places || [])]);
     if (focusKey) {
       const replacement = [...document.querySelectorAll("[data-selection]")]
         .find((node) => node.dataset.selection === focusKey && !node.closest("[hidden]"));
@@ -591,19 +598,38 @@
     render();
   }
 
-  function clearMission() {
+  function renderOrientation(places) {
+    const list = byId("orientation-list");
+    list.replaceChildren();
+    for (const place of places) {
+      const item = el("li");
+      item.append(el("h3", place.label));
+      if (place.geometry_note) item.append(el("p", place.geometry_note, "detail"));
+      addEvidence(item, place);
+      list.append(item);
+    }
+    byId("orientation-context").hidden = !list.childElementCount;
+  }
+
+  function clearExperience() {
     featuredId = undefined;
     featuredDepth = 0;
     renderedReadout = undefined;
     byId("featured-scene-content").replaceChildren();
     unmountMission?.();
     unmountMission = undefined;
-    document.documentElement.classList.remove("ck-mission");
+    unmountJourney?.();
+    unmountJourney = undefined;
+    const records = byId("journey-records");
+    if (records.contains(byId("experience"))) records.after(byId("experience"));
+    records.hidden = true;
+    records.open = false;
+    document.documentElement.classList.remove("ck-mission", "ck-journey");
   }
 
   function setView(data) {
     if (dialog.open) dialog.close();
-    clearMission();
+    clearExperience();
     view = data;
     state = { ...overviewState(), ...view.initial_state };
     sourceById = new Map(view.sources.map((source) => [source.id, source]));
@@ -612,6 +638,7 @@
     narrativeLanguage = languageTag(view.language);
     formatDate = new Intl.DateTimeFormat(labelsLanguage, { dateStyle: "long", timeZone: "UTC" });
     document.title = view.title;
+    renderOrientation(view.orientation_places || []);
     unmountMission = globalThis.ckMission?.mount(byId("mission-experience"), view, {
       inspect: inspectEvidence,
       sourceDialog: dialog,
@@ -626,6 +653,27 @@
       byId("app-status").hidden = true;
       byId("experience").hidden = true;
       return;
+    }
+    unmountJourney = globalThis.ckJourney?.mount(byId("journey-experience"), view, {
+      sourceDialog: dialog,
+      dateLabel: (date) => dateLabel(date, null),
+      reading: buildSceneReading,
+      readout: buildSceneReadout,
+      media: buildSceneMedia,
+      sourceButton: sceneEvidence,
+      sourceItems,
+      addEvidence,
+      account,
+      link: externalLink,
+      labelsLanguage,
+      narrativeLanguage,
+      visibleForEvent: (id) => visibleRecords(view, changeSelection(overviewState(), "event", id)),
+    });
+    if (unmountJourney) {
+      document.documentElement.classList.add("ck-journey");
+      const records = byId("journey-records");
+      records.append(byId("experience"));
+      records.hidden = false;
     }
     byId("title").lang = labelsLanguage;
     byId("title").textContent = view.title;
@@ -672,7 +720,8 @@
   });
 
   function fallback(text) {
-    clearMission();
+    clearExperience();
+    renderOrientation([]);
     byId("experience").hidden = true;
     const status = byId("app-status");
     status.textContent = text || "Use the text result in the conversation to read the collection.";

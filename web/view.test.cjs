@@ -6,6 +6,7 @@ const test = require("node:test");
 const { changeSelection, dateMatch, overviewState, visibleRecords, sceneForSelection, sourceURL, previewURL } = require("./view.js");
 
 const { checkpoints, clockString, replayPoint, detailLayers, actForPhase } = require("./mission.js");
+const journey = require("./journey.js");
 
 const day = (date) => ({ from: "1910-01-" + date, through: "1910-01-" + date, precision: "day" });
 const event = (id, label, date, place_ids, claim_ids) => ({ id, label, date, place_ids, claim_ids });
@@ -165,4 +166,46 @@ test("flight checkpoints span four acts with stable boundary phases", () => {
     [0, 0, 0, 1, 1, 2, 3, 3],
   );
   assert.equal(actForPhase("missing"), -1);
+});
+
+test("a generic journey orders usable events and preserves an explicitly filtered initial view", () => {
+  const data = {
+    ...view,
+    topic_id: "any-topic",
+    presentation: "checkpoint-journey@0.1",
+    events: [view.events[2], { ...view.events[0], id: "unknown", date: null }, ...view.events.slice(0, 2)],
+  };
+  const ids = (data) => journey.checkpoints(data).map((event) => event.id);
+  assert.deepEqual(ids(data), ["navigation", "station", "peak"]);
+  assert.deepEqual(ids({ ...data, initial_state: { event_id: "peak" } }), ids(data));
+  assert.deepEqual(ids({ ...data, initial_state: { event_id: "unknown" } }), []);
+  assert.deepEqual(ids({ ...data, initial_state: { date_range: day("28") } }), []);
+  assert.deepEqual(ids({ ...data, initial_state: { place_id: "austerlitz" } }), []);
+  assert.deepEqual(ids({ ...data, presentation: "apollo11-flight@0.1" }), []);
+  assert.deepEqual(ids({ ...data, components: [] }), []);
+  assert.deepEqual(ids({ ...data, events: data.events.slice(0, 2) }), []);
+});
+
+test("journey links only consecutive checkpoints with one documented point each", () => {
+  const site = (id, longitude) => ({ id, coordinates: { longitude, latitude: 0 } });
+  const a = site("a", 179);
+  const b = site("b", -178);
+  const c = site("c", 120);
+  assert.deepEqual(journey.checkpointLinks([[a], [b], [], [c], [a, b], [c], [c]]), [
+    { from: a.coordinates, to: b.coordinates, index: 1 },
+  ]);
+  const project = journey.projection([a.coordinates, b.coordinates]);
+  assert.equal(project.width, 12);
+  const [ax] = project.point(a.coordinates);
+  const [bx] = project.point(b.coordinates);
+  assert.equal(Math.round(bx - ax), 250);
+  assert.match(journey.mapLink(project, a.coordinates, b.coordinates), new RegExp(`L${bx},225`));
+});
+
+test("nearby journey markers move apart while keeping their documented anchors", () => {
+  const first = journey.markerPosition([500, 300], []);
+  const second = journey.markerPosition([503, 301], [first]);
+  assert.deepEqual(first, [500, 300]);
+  assert.ok(Math.hypot(second[0] - first[0], second[1] - first[1]) >= 70);
+  assert.deepEqual(journey.markerPosition([0, 450], []), [28, 422]);
 });

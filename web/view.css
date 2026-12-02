@@ -232,7 +232,7 @@ button.scene-source {
 .scene-media figcaption > a { display: inline-block; font-size: .82rem; }
 .scene-media figcaption > button + a { margin-inline-start: .65rem; }
 
-:root:has(#experience.has-scenes:not([hidden])) {
+:root:not(.ck-journey):has(#experience.has-scenes:not([hidden])) {
   color-scheme: light;
   --canvas: #f8f2e6;
   --panel: #fffcf4;
@@ -243,7 +243,7 @@ button.scene-source {
   --accent: #734a36;
   --focus: #884e30;
 }
-main:has(#experience.has-scenes:not([hidden])) { width: min(100% - 2rem, 68rem); }
+:root:not(.ck-journey) main:has(#experience.has-scenes:not([hidden])) { width: min(100% - 2rem, 68rem); }
 .has-scenes .intro { border-top-width: .18rem; }
 .has-scenes .overview { line-height: 1.45; }
 .has-scenes .records > li { border-radius: 0; background: transparent; border-bottom: 1px solid var(--line); border-top: 0; border-inline: 0; }
@@ -298,3 +298,7 @@ main:has(#experience.has-scenes:not([hidden])) { width: min(100% - 2rem, 68rem);
   text-align: start;
 }
 .paris-pin-label-left { left: auto; right: calc(100% + .23rem); }
+
+#orientation-context > p { margin-top: .35rem; }
+#orientation-context .records { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.text-fallback { white-space: pre-wrap; }

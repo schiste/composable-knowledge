@@ -6,7 +6,7 @@ use composable_knowledge::{
     server::{export_draft, router},
 };
 
-const USAGE: &str = "Usage: composable-knowledge [serve | export <topic-id> <output.html> | export-draft <draft.json> <output.html>]";
+const USAGE: &str = "Usage: composable-knowledge [serve | stdio | export <topic-id> <output.html> | export-draft <draft.json> <output.html>]";
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -14,6 +14,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
     match args.as_slice() {
         [] => serve().await,
         [command] if command == "serve" => serve().await,
+        [command] if command == "stdio" => {
+            composable_knowledge::server::serve_stdio(Catalogue::load()?).await
+        }
         [flag] if flag == "--help" || flag == "-h" => {
             println!("{USAGE}");
             Ok(())

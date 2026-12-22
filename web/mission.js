@@ -54,6 +54,22 @@
     return { index, offset: cursor - index };
   }
 
+  // A shared address such as #landing opens that checkpoint. Other fragments are page anchors.
+  function linkedCheckpoint(events, hash) {
+    let id;
+    try {
+      id = decodeURIComponent(hash.replace(/^#/, ""));
+    } catch {
+      return -1;
+    }
+    return events.findIndex((event) => event.id === id);
+  }
+
+  // The headline readout already shows its own quantity.
+  function unrepeatedMeasurements(measurements, readout) {
+    return readout?.quantity ? measurements.filter((entry) => entry.quantity !== readout.quantity) : measurements;
+  }
+
   function checkpoints(view) {
     if (view.presentation !== "apollo11-flight@0.1") return [];
     if (!view.components.some((component) => component.type === "timeline@0.1")) return [];
@@ -63,7 +79,9 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { checkpoints, clockString, replayPoint, detailLayers, actForPhase };
+    module.exports = {
+      checkpoints, clockString, replayPoint, detailLayers, actForPhase, linkedCheckpoint, unrepeatedMeasurements,
+    };
   }
   if (typeof document === "undefined") return;
 
@@ -81,10 +99,10 @@
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
       return state / 4294967296;
     };
-    for (let index = 0; index < 146; index += 1) {
+    for (let index = 0; index < 238; index += 1) {
       const star = document.createElementNS(svgNS, "circle");
       star.setAttribute("cx", (random() * 960).toFixed(1));
-      star.setAttribute("cy", (random() * 350).toFixed(1));
+      star.setAttribute("cy", (random() * 570 - 110).toFixed(1));
       star.setAttribute("r", index % 17 === 0 ? "1.35" : "0.6");
       star.setAttribute("opacity", (0.18 + random() * 0.62).toFixed(2));
       container.append(star);
@@ -141,7 +159,9 @@
     for (const [phase, { path, length }] of paths) rawPositions.set(phase, path.getPointAtLength(length));
     let selected = Math.max(0, events.findIndex((event) => event.id === view.initial_state.event_id));
     const initial = selected;
-    let playing = !reducedMotion.matches;
+    const linked = services.linkable ? linkedCheckpoint(events, location.hash) : -1;
+    if (linked >= 0) selected = linked;
+    let playing = !reducedMotion.matches && linked < 0;
     let scrubbing = false;
     let traceLength = 0;
     let progress = 0;
@@ -354,7 +374,8 @@
       const clock = event.flight_checkpoint;
       const next = events[selected + 1];
       const withInterval = layers.interval && !!next;
-      const visible = event.measurements.slice(0, layers.measurements);
+      const recorded = atEngineering ? unrepeatedMeasurements(event.measurements, scene?.readout) : event.measurements;
+      const visible = recorded.slice(0, layers.measurements);
       const technicalReadout = !scene?.readout && technical && guide.engineering_readout;
       const onboard = !technicalReadout && layers.onboard ? visible.shift() : undefined;
       instruments.hidden = !layers.clock && !event.mission_reading?.insight;
@@ -435,7 +456,7 @@
       setText(".mission-craft-act", acts[chapter].label);
       const compact = current.label.length > 29 ? current.label.slice(0, 27) + "…" : current.label;
       setText(".mission-craft-step", compact);
-      craftLabel.firstElementChild.setAttribute("width", String(Math.max(142, 6.7 * compact.length + 36)));
+      craftLabel.firstElementChild.setAttribute("width", String(Math.max(142, 6.7 * compact.length + 36, 7.8 * acts[chapter].label.length + 24)));
       const eventDate = query(".mission-date");
       eventDate.dateTime = current.date?.from || "";
       eventDate.textContent = current.date ? `${date.format(new Date(`${current.date.from}T00:00:00Z`))} UTC` : "";
@@ -511,12 +532,22 @@
       else paintProgress();
     }
 
+    // Record deliberate stops only, so playback leaves the address alone.
+    function shareCheckpoint() {
+      if (services.linkable) history.replaceState(null, "", `#${encodeURIComponent(events[selected].id)}`);
+    }
+
     function seek(index) {
       if (index < 0 || index >= events.length) return;
       playing = false;
       setPosition(index, true);
-      if (selected === events.length - 1) playing = false;
       syncPlayback();
+      shareCheckpoint();
+    }
+
+    function followLink() {
+      const index = linkedCheckpoint(events, location.hash);
+      if (index >= 0) seek(index);
     }
 
     function tick(now) {
@@ -532,6 +563,7 @@
     play.addEventListener("click", () => {
       if (playing) {
         pause();
+        shareCheckpoint();
         return;
       }
       if (selected === events.length - 1) setPosition(0, true);
@@ -553,6 +585,7 @@
       if (selected === events.length - 1) playing = false;
       announceCheckpoint(events[selected], query(".mission-clock strong").textContent);
       syncPlayback();
+      shareCheckpoint();
     }
     for (const event of ["change", "pointercancel", "blur"]) range.addEventListener(event, endScrub);
     range.addEventListener("keydown", (event) => {
@@ -590,6 +623,7 @@
     document.addEventListener("visibilitychange", syncPlayback);
     services.sourceDialog.addEventListener("close", syncPlayback);
     reducedMotion.addEventListener("change", applyMotionPreference);
+    if (services.linkable) window.addEventListener("hashchange", followLink);
     renderCheckpoint(false);
     if (selected === events.length - 1) playing = false;
     syncPlayback();
@@ -598,6 +632,7 @@
       document.removeEventListener("visibilitychange", syncPlayback);
       services.sourceDialog.removeEventListener("close", syncPlayback);
       reducedMotion.removeEventListener("change", applyMotionPreference);
+      window.removeEventListener("hashchange", followLink);
       root.replaceChildren();
       root.hidden = true;
     };

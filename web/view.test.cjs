@@ -5,7 +5,9 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const { changeSelection, dateMatch, overviewState, visibleRecords, sceneForSelection, sourceURL, previewURL } = require("./view.js");
 
-const { checkpoints, clockString, replayPoint, detailLayers, actForPhase } = require("./mission.js");
+const {
+  checkpoints, clockString, replayPoint, detailLayers, actForPhase, linkedCheckpoint, unrepeatedMeasurements,
+} = require("./mission.js");
 const journey = require("./journey.js");
 
 const day = (date) => ({ from: "1910-01-" + date, through: "1910-01-" + date, precision: "day" });
@@ -158,6 +160,21 @@ test("portable scenes follow the visible event and don't widen the ordinary medi
   const event = changeSelection(state, "event", "peak");
   assert.equal(sceneIn(event), peak);
   assert.deepEqual(visibleRecords(view, event).media, []);
+});
+
+test("a shared address opens only a checkpoint of this mission", () => {
+  const events = [{ id: "launch" }, { id: "landing" }];
+  assert.equal(linkedCheckpoint(events, "#landing"), 1);
+  assert.equal(linkedCheckpoint(events, "#mission-record"), -1);
+  assert.equal(linkedCheckpoint(events, ""), -1);
+  assert.equal(linkedCheckpoint(events, "#%E0%A4%A"), -1);
+});
+
+test("a headline readout replaces its own measurement and keeps the rest", () => {
+  const measurements = [{ quantity: "Alarms" }, { quantity: "Height" }];
+  assert.deepEqual(unrepeatedMeasurements(measurements, { quantity: "Alarms" }), [{ quantity: "Height" }]);
+  assert.deepEqual(unrepeatedMeasurements(measurements, { label: "Cutoff" }), measurements);
+  assert.deepEqual(unrepeatedMeasurements(measurements, undefined), measurements);
 });
 
 test("flight checkpoints span four acts with stable boundary phases", () => {

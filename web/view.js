@@ -143,6 +143,13 @@
     return link;
   }
 
+  function addReuseTerms(container, record) {
+    const terms = el("details", "", "reuse-terms");
+    terms.append(el("summary", "Rights and reuse"));
+    addRights(terms, record);
+    if (terms.childElementCount > 1) container.append(terms);
+  }
+
   function addRights(container, record) {
     if (record.rights_status) {
       container.append(el("p", "Rights status · " + roleLabel(record.rights_status), "detail"));
@@ -295,7 +302,7 @@
     if (role === "archival_context") caption.append(el("p", "Archival context", "scene-kicker"));
     caption.append(el("p", item.caption, "scene-caption"), el("p", dateLabel(item.date, null), "detail"));
     if (item.credit) caption.append(el("p", item.credit, "detail"));
-    addRights(caption, item);
+    addReuseTerms(caption, item);
     const source = sceneEvidence("Photo record", item);
     if (source) caption.append(source);
     const catalogue = externalLink(item.url, "Open catalogue record");
@@ -627,7 +634,7 @@
     document.documentElement.classList.remove("ck-mission", "ck-journey");
   }
 
-  function setView(data) {
+  function setView(data, linkable = false) {
     if (dialog.open) dialog.close();
     clearExperience();
     view = data;
@@ -643,6 +650,7 @@
       inspect: inspectEvidence,
       sourceDialog: dialog,
       preview: mediaPreview,
+      linkable,
       dateLabel: (date) => date ? dateLabel(date, null) : null,
       reading: buildSceneReading,
       readout: buildSceneReadout,
@@ -874,7 +882,7 @@
     fallback("This collection could not be loaded.");
   }
   if (embedded) {
-    setView(embedded);
+    setView(embedded, true);
   } else if (window.parent !== window) {
     startBridge();
   } else {

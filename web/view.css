@@ -241,6 +241,7 @@ button.scene-source {
   --line: #cbbda6;
   --wash: #eee3ce;
   --accent: #734a36;
+  --on-accent: #ffffff;
   --focus: #884e30;
 }
 :root:not(.ck-journey) main:has(#experience.has-scenes:not([hidden])) { width: min(100% - 2rem, 68rem); }
@@ -262,6 +263,9 @@ button.scene-source {
 .featured-depth-options { display: flex; justify-content: space-between; }
 .featured-depth-options button { border: 0; font-size: .8rem; min-height: 1.8rem; padding-inline: 0; }
 .collection-overview { margin-top: .7rem; color: var(--muted); }
+.reuse-terms { margin-block: .2rem; font-size: .85rem; }
+.reuse-terms summary { cursor: pointer; min-height: 1.5rem; }
+.reuse-terms summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .collection-overview summary { cursor: pointer; color: var(--accent); }
 .collection-overview summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 

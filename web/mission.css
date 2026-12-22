@@ -18,7 +18,7 @@
 .ck-mission main { width: min(100% - clamp(2rem, 5vw, 6rem), 89rem); padding-top: clamp(1.1rem, 3.4vw, 3rem); }
 .mission { --mono: ui-monospace, "SFMono-Regular", Consolas, monospace; --depth: 0; }
 .mission-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); align-items: end; gap: 1.65rem; margin-bottom: clamp(.85rem, 2.25vw, 1.8rem); }
-.mission-header h1 { font: 690 clamp(3.35rem, 7.5vw, 6.5rem)/.91 system-ui, sans-serif; letter-spacing: -.083em; margin: .25rem 0 .45rem -.043em; }
+.mission-header h1 { font: 690 clamp(3.35rem, 7.5vw, 6.5rem)/.91 system-ui, sans-serif; letter-spacing: -.055em; margin: .25rem 0 .45rem -.043em; }
 .mission-header h1 span { color: var(--accent); margin-left: .045em; }
 .mission-label { color: var(--muted); font: 625 .67rem/1.35 var(--mono); letter-spacing: .095em; text-transform: uppercase; }
 .mission-dates { color: var(--accent); }
@@ -227,6 +227,18 @@ main .mission .mission-archive {
 .mission-source-index summary { cursor: pointer; }
 .mission-source-index ul { columns: 2 17rem; list-style: none; padding: 0; margin: .3rem 0 0; }
 .mission-source-index li { break-inside: avoid; }
+
+/* Detailed reading outgrows the chart column, so the archive takes its own full-width row. */
+@media (min-width: 961px) {
+  .mission-technical .mission-workspace { grid-template-areas: "scene brief" "controls brief" "instruments brief" "archive archive"; grid-template-rows: auto auto 1fr auto; }
+  .mission-technical .mission-aside { display: contents; }
+  main .mission-technical .mission-brief { grid-area: brief; }
+  main .mission-technical .mission-archive { grid-area: archive; margin-top: 1.4rem; }
+  .mission-technical .mission-archive-grid { gap: 1.6rem; }
+  .mission-technical .mission-archive-grid:has(.mission-radio:not([hidden])) { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: start; }
+  .mission-technical .mission-archive .scene-media { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; }
+  .mission-technical .mission-archive figure img { max-height: 24rem; }
+}
 
 @media (max-width: 960px) {
   .mission-workspace { grid-template-columns: minmax(0, calc(65% - 13% * var(--depth))) minmax(0, 1fr); }

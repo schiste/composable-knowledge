@@ -1,0 +1,58 @@
+{
+  "topic_pack_uri": "knowledge://apollo11/core/v3",
+  "language": "en",
+  "scenes": [
+    {
+      "id": "launch",
+      "version": "0.1",
+      "event_id": "launch",
+      "title": "Leaving Earth",
+      "question": "Why did Saturn V shed parts of the rocket on the way up?",
+      "answer": {
+        "text": "The 363-foot Saturn V carried Armstrong, Aldrin and Collins away from Pad 39A in three stages. Dropping the spent first and second stages reduced the weight the third stage had to carry into Earth orbit.",
+        "claim_ids": ["mission-launched", "launch-pad", "launch-height"]
+      },
+      "media": {"media_id": "liftoff-photo", "role": "event_evidence"},
+      "readout": {"source": "mission_reading"}
+    },
+    {
+      "id": "landing",
+      "version": "0.1",
+      "event_id": "landing",
+      "title": "Eagle’s final descent",
+      "question": "Why did they continue through the guidance alarms?",
+      "answer": {
+        "text": "Mission Control recognized that the guidance computer was overloaded and that its restart software could recover the essential jobs. Houston cleared the crew to continue. Armstrong later took manual control and set Eagle down in the Sea of Tranquility on 20 July 1969 UTC.",
+        "claim_ids": ["landing-guidance-alarms", "landing-descent", "lunar-landing"]
+      },
+      "media": {"media_id": "eagle-undocked-photo", "role": "archival_context"},
+      "readout": {"source": "claim_measurement", "claim_id": "landing-guidance-alarms"}
+    },
+    {
+      "id": "moonwalk",
+      "version": "0.1",
+      "event_id": "moonwalk",
+      "title": "First steps on the Moon",
+      "question": "What did Armstrong and Aldrin do on the Moon, and what stayed behind?",
+      "answer": {
+        "text": "Armstrong took the first step at 02:56 UTC on 21 July, while it was still 20 July in the eastern United States. He and Aldrin set up experiments and collected 21.55 kg of lunar material. Eagle’s upper half later lifted them into lunar orbit, leaving the descent stage on the Moon.",
+        "claim_ids": ["first-step", "moonwalk-samples", "moonwalk-sample-mass", "lunar-liftoff-rendezvous"]
+      },
+      "media": {"media_id": "aldrin-photo", "role": "event_evidence"},
+      "readout": {"source": "mission_reading"}
+    },
+    {
+      "id": "splashdown",
+      "version": "0.1",
+      "event_id": "splashdown",
+      "title": "Back in the Pacific",
+      "question": "Which spacecraft brought the crew home?",
+      "answer": {
+        "text": "Columbia left lunar orbit with all three astronauts aboard and brought them home. Three main parachutes lowered its command module to the Pacific on 24 July, 13 nautical miles from the recovery ship USS Hornet.",
+        "claim_ids": ["earth-burn-burn", "pacific-splashdown", "splashdown-recovery", "splashdown-range"]
+      },
+      "media": {"media_id": "splashdown-photo", "role": "event_evidence"},
+      "readout": {"source": "mission_reading"}
+    }
+  ]
+}

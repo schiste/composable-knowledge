@@ -1,6 +1,6 @@
 # Catalogue discovery for assistants
 
-**Status** · Proposed v0.1 design
+**Status** · v0.1 discovery contract
 
 An assistant should be able to ask where to find historical photographs, which tool can generate a map, or which component can link a map to a timeline. Use one catalogue with distinct entry kinds for providers and collections, datasets and media, topic packs, tools, components, and recipes. An entry carries a short description and enough structured metadata for an assistant to choose a usable option. Detailed schemas, access instructions and examples are retrieved on demand.
 
@@ -29,15 +29,15 @@ Discovery can combine entries. A collection supplies photographs. A dataset supp
 
 Use capability IDs and contract fields for matching. Use free-text descriptions and aliases to help interpret the request. Track separately whether an entry is reviewed and whether the current host or deployment can access it. A useful directory entry can have an access mode of documented link, host connector or service adapter. Describe availability as unknown when it has not been reported or verified.
 
-## Proposed MCP lookup
+## MCP lookup
 
-Add a read-only `search_catalogue` tool for focused discovery. It accepts a query, optional filters such as kind, capabilities, input and output formats, delivery target, offline support, and geographic or language coverage, plus a bounded result limit and pagination cursor. `prepare_creation` uses the same lookup internally and can return a short list of matches and gaps alongside its plan. `get_resource` retrieves the exact entry version and any contract or example the assistant needs.
+The read-only `search_catalogue` tool filters by kind, capability, input and output formats, delivery target and offline support. It also accepts a bounded result limit and pagination cursor. Use `get_resource` to retrieve a matching entry or linked example. Preparation returns relevant guides and the pinned example for a selected topic.
 
-Apply explicit constraints before ranking the results. Prefer entries that can be used in the current context and explain why each result matched. When a relevant tool fits the requested capability but is unavailable, return that fact as a gap if it helps the agent choose a fallback. Search reports what can be used and how to find it. Tool invocation uses its documented connector or adapter. Outputs still pass the creation package checks, and interactive maps use registered components.
+Explicit constraints apply before ranking. Access status indicates whether the entry describes a service capability, an illustrative example or a candidate external tool. Use a configured tool through its documented interface. Validate external results before incorporating them into a creation.
 
 ## Map generator example
 
-The [map generator cards](../../examples/catalogue/map-generators.json) show the discovery fields for two illustrative tools. Full entries for real tools will also need provider, review and invocation details.
+The [map generator cards](../../examples/catalogue/map-generators.json) show the discovery fields for two illustrative tools. The cards include synthetic input and output sketches, coordinate order, attribution, dependencies and repair guidance. The service’s registered point map uses a checked creation package and is discoverable with capability `map.generate` and input format `creation_package`.
 
 For a request to generate a linked map from documented point geometry in an MCP App, the assistant can search using:
 

@@ -1,0 +1,5 @@
+{
+  "topic_id": "paris1910",
+  "term_groups": [["paris", "seine", "austerlitz"], ["flood", "crue", "inondation", "1910", "8.62", "8,62"]],
+  "exclusions": ["november", "novembre"]
+}

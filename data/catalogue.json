@@ -1,0 +1,1386 @@
+{
+  "schema_version": "0.1",
+  "version": "v1",
+  "capability_aliases": {
+    "entity id": "entity.resolve",
+    "identify a topic": "entity.resolve",
+    "wikidata id": "entity.resolve",
+    "historical sources": "claim.find",
+    "source evidence": "claim.find",
+    "historical records": "claim.find",
+    "primary source": "claim.find",
+    "historical photographs": "media.find",
+    "find photographs": "media.find",
+    "find images": "media.find",
+    "archive images": "media.find",
+    "find coordinates": "place.geometry.lookup",
+    "place coordinates": "place.geometry.lookup",
+    "geometry lookup": "place.geometry.lookup",
+    "where is this place": "place.geometry.lookup",
+    "map generator": "map.generate",
+    "make a map": "map.generate",
+    "plot these places": "map.generate",
+    "interactive map": "map.select_place",
+    "link a map to a timeline": "map.select_place",
+    "select a place on a map": "map.select_place",
+    "history experience": "experience.historical_event",
+    "historical event": "experience.historical_event",
+    "historical timeline": "experience.historical_event",
+    "creation example": "experience.compose_scene",
+    "design guide": "experience.design",
+    "fetch wikimedia": "wikimedia.fetch"
+  },
+  "entries": [
+    {
+      "id": "natural-earth-places",
+      "kind": "dataset",
+      "version": "5.1.2",
+      "title": "Natural Earth populated places",
+      "summary": "Find city and capital reference points to compose maps offline.",
+      "capabilities": [
+        "place.geometry.lookup",
+        "city.search"
+      ],
+      "url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-populated-places/",
+      "license": "public_domain",
+      "access": {
+        "mode": "registered_tool",
+        "status": "available"
+      },
+      "invocation": {
+        "tool": "search_places"
+      },
+      "output": {
+        "formats": [
+          "geojson"
+        ],
+        "offline": true
+      },
+      "limitations": [
+        "Generalized modern orientation points for selected cities. Verify precise and historical locations separately."
+      ]
+    },
+    {
+      "id": "schiste-map-generator",
+      "kind": "tool",
+      "version": "api-v1",
+      "title": "Map Generator",
+      "summary": "Render map SVGs from versioned administrative boundary datasets and retrieve metadata or stable region codes.",
+      "capabilities": [
+        "map.generate",
+        "map.boundaries",
+        "map.join_regions"
+      ],
+      "url": "https://github.com/schiste/map-generator/blob/main/docs/api.md",
+      "access": {
+        "mode": "external_http",
+        "status": "candidate"
+      },
+      "input": {
+        "formats": [
+          "dataset_region",
+          "render_spec"
+        ]
+      },
+      "output": {
+        "formats": [
+          "svg",
+          "map_metadata"
+        ],
+        "offline": false
+      },
+      "invocation": {
+        "api_base": "https://map-generator.toolforge.org/api/v1/",
+        "discovery": [
+          "datasets",
+          "version",
+          "render-options"
+        ],
+        "example": {
+          "dataset": "ne-admin1",
+          "region": "FRA"
+        }
+      },
+      "source_policy": "Pin the dataset release and preserve credit, terms and boundary year from the metadata for each map.",
+      "limitations": [
+        "Live endpoint not verified here. Administrative boundary maps serve a different scale from detailed city basemaps. Import approved geometry or vetted assets through a registered renderer."
+      ]
+    },
+    {
+      "id": "geonames",
+      "kind": "provider",
+      "version": "documented",
+      "title": "GeoNames gazetteer",
+      "summary": "Discover smaller settlements and geographic names beyond the bundled major city index.",
+      "capabilities": [
+        "city.search",
+        "place.geometry.lookup"
+      ],
+      "url": "https://www.geonames.org/export/",
+      "access": {
+        "mode": "documented_link",
+        "status": "candidate"
+      },
+      "limitations": [
+        "Check feature class, locality, source and reuse information. Use a configured importer before offering as a callable tool."
+      ]
+    },
+    {
+      "id": "wikimedia",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikimedia project roster",
+      "summary": "Directory of Wikimedia project families, publicly accessible wikis and language editions.",
+      "capabilities": [
+        "entity.resolve",
+        "claim.find",
+        "media.find"
+      ],
+      "provider": "wikimedia",
+      "url": "https://meta.wikimedia.org/wiki/Complete_list_of_Wikimedia_projects",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Verify the target wiki, revision and role of each candidate record."
+      ],
+      "site_matrix_url": "https://meta.wikimedia.org/wiki/Special:SiteMatrix"
+    },
+    {
+      "id": "wikidata",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikidata",
+      "summary": "Resolve topic identities and find entity labels, statements and references.",
+      "capabilities": [
+        "entity.resolve",
+        "place.geometry.lookup"
+      ],
+      "provider": "wikidata",
+      "url": "https://www.wikidata.org/wiki/Wikidata:Data_access",
+      "coverage": {},
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Check each statement’s references. Use the underlying source for dated historical claims."
+      ],
+      "evidence_role": "topic_identification"
+    },
+    {
+      "id": "wikimedia-commons",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikimedia Commons",
+      "summary": "Discover media files and inspect recorded dates, creators, original sources and rights statements.",
+      "capabilities": [
+        "media.find"
+      ],
+      "provider": "wikimedia-commons",
+      "url": "https://commons.wikimedia.org/wiki/Commons:Machine-readable_data",
+      "coverage": {},
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Check original records and reuse terms for each selected asset."
+      ],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikipedia",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikipedia",
+      "summary": "Multilingual topic orientation and reference discovery.",
+      "capabilities": [
+        "claim.find",
+        "entity.resolve"
+      ],
+      "provider": "wikipedia",
+      "url": "https://www.wikipedia.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikisource",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikisource",
+      "summary": "Primary texts and editions with source scans where available.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "wikisource",
+      "url": "https://wikisource.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wiktionary",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wiktionary",
+      "summary": "Definitions, etymologies, pronunciations and usage examples.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "wiktionary",
+      "url": "https://www.wiktionary.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikiquote",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikiquote",
+      "summary": "Discover quotations and references to original works.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "wikiquote",
+      "url": "https://www.wikiquote.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikibooks",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikibooks and Wikijunior",
+      "summary": "Textbooks, worked examples and age-appropriate learning material.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "wikibooks",
+      "url": "https://www.wikibooks.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikiversity",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikiversity",
+      "summary": "Lessons, exercises and learning activities.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "wikiversity",
+      "url": "https://www.wikiversity.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikivoyage",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikivoyage",
+      "summary": "Place context, itineraries and references for further discovery.",
+      "capabilities": [
+        "entity.resolve"
+      ],
+      "provider": "wikivoyage",
+      "url": "https://www.wikivoyage.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikispecies",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikispecies",
+      "summary": "Taxonomic names and references for classification lookup.",
+      "capabilities": [
+        "entity.resolve"
+      ],
+      "provider": "wikispecies",
+      "url": "https://species.wikimedia.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikinews",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikinews",
+      "summary": "Archived reporting and historical discovery across language editions.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "wikinews",
+      "url": "https://www.wikinews.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikifunctions",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikifunctions",
+      "summary": "Discover reusable transformations and calculations.",
+      "capabilities": [],
+      "provider": "wikifunctions",
+      "url": "https://www.wikifunctions.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "abstract-wikipedia",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Abstract Wikipedia",
+      "summary": "Discover the project and its work on multilingual descriptions.",
+      "capabilities": [],
+      "provider": "abstract-wikipedia",
+      "url": "https://meta.wikimedia.org/wiki/Abstract_Wikipedia",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikimedia-incubator",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikimedia Incubator",
+      "summary": "Discover test wikis and emerging language editions.",
+      "capabilities": [],
+      "provider": "wikimedia-incubator",
+      "url": "https://incubator.wikimedia.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikimedia-community",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Wikimedia public community wikis",
+      "summary": "Project history, community practices and movement documentation across Meta-Wiki, Outreach and Wikimania.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "wikimedia-community",
+      "url": "https://meta.wikimedia.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [
+        "https://outreach.wikimedia.org/",
+        "https://wikimania.wikimedia.org/"
+      ],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "wikimedia-technical",
+      "version": "v1",
+      "kind": "provider",
+      "title": "MediaWiki and Wikitech",
+      "summary": "Technical documentation about MediaWiki, Wikimedia APIs and infrastructure.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "wikimedia-technical",
+      "url": "https://www.mediawiki.org/",
+      "coverage": {},
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review edition, revision, applicability and reuse terms before admission."
+      ],
+      "related_urls": [
+        "https://wikitech.wikimedia.org/"
+      ],
+      "evidence_role": "candidate_discovery"
+    },
+    {
+      "id": "archives-paris",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Archives de Paris",
+      "summary": "Municipal archive and educational records, including the January 1910 flood chronology.",
+      "capabilities": [
+        "claim.find",
+        "media.find"
+      ],
+      "provider": "archives-paris",
+      "url": "https://archives.paris.fr/",
+      "coverage": {
+        "geography": [
+          "Paris"
+        ],
+        "languages": [
+          "fr"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [],
+      "evidence_role": "institutional_chronology"
+    },
+    {
+      "id": "drieat",
+      "version": "v1",
+      "kind": "provider",
+      "title": "DRIEAT Île-de-France",
+      "summary": "Official hydrology and flood history for Île-de-France, including the 1910 gauge peak.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "drieat",
+      "url": "https://www.drieat.ile-de-france.developpement-durable.gouv.fr/",
+      "coverage": {
+        "geography": [
+          "Île-de-France"
+        ],
+        "languages": [
+          "fr"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [],
+      "evidence_role": "institutional_hydrological_account"
+    },
+    {
+      "id": "hydroportail",
+      "version": "v1",
+      "kind": "provider",
+      "title": "HydroPortail",
+      "summary": "Official French hydrometric station metadata and geographic coordinates.",
+      "capabilities": [
+        "claim.find",
+        "place.geometry.lookup"
+      ],
+      "provider": "hydroportail",
+      "url": "https://hydro.eaufrance.fr/",
+      "coverage": {
+        "geography": [
+          "France"
+        ],
+        "languages": [
+          "fr"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Read station identity, dates, projection and measurement role before using coordinates."
+      ],
+      "evidence_role": "official_station_registry"
+    },
+    {
+      "id": "hydroportail.austerlitz-historical",
+      "version": "v1",
+      "kind": "dataset",
+      "title": "Historical Paris-Austerlitz gauge",
+      "summary": "Hydrometric station F700000109, its historical operating dates and Lambert-93 reference point.",
+      "capabilities": [
+        "place.geometry.lookup"
+      ],
+      "provider": "hydroportail",
+      "url": "https://hydro.eaufrance.fr/stationhydro/F700000109/impression-fiche",
+      "coverage": {
+        "geography": [
+          "Paris"
+        ],
+        "languages": [
+          "fr"
+        ],
+        "from": "1876-01-01",
+        "through": "1965-12-31"
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "The location is a gauge reference point. The station page specifies publication limits for rating and correction curves."
+      ],
+      "evidence_role": "historical_station_reference"
+    },
+    {
+      "id": "bnf-gallica",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Bibliothèque nationale de France and Gallica",
+      "summary": "Discover archival photographs and catalogue records from the BnF and participating institutions.",
+      "capabilities": [
+        "claim.find",
+        "media.find"
+      ],
+      "provider": "bnf-gallica",
+      "url": "https://gallica.bnf.fr/",
+      "coverage": {
+        "languages": [
+          "fr"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Check the source holding institution, attribution and action-specific reuse terms."
+      ],
+      "terms_url": "https://gallica.bnf.fr/accueil/fr/html/conditions-dutilisation-de-gallica"
+    },
+    {
+      "id": "darwin-online",
+      "version": "v1",
+      "kind": "provider",
+      "title": "The Complete Work of Charles Darwin Online",
+      "summary": "Find manuscript transcriptions, digitised historical editions and a researched Beagle itinerary.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "darwin-online",
+      "url": "https://darwin-online.org.uk/",
+      "coverage": {
+        "languages": [
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck the reviewed locators when manuscript transcriptions or itinerary revisions change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Distinguish manuscript evidence, later editions and approximate coordinates derived from maps."
+      ],
+      "evidence_role": "primary_and_secondary_sources"
+    },
+    {
+      "id": "darwin-correspondence-project",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Darwin Correspondence Project",
+      "summary": "Find letters and institutional commentary on Darwin’s life and his voyage aboard HMS Beagle.",
+      "capabilities": [
+        "claim.find"
+      ],
+      "provider": "darwin-correspondence-project",
+      "url": "https://www.darwinproject.ac.uk/",
+      "coverage": {
+        "languages": [
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck commentary URLs and relevant evidence when the collection moves or its scope changes."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Review letters and institutional commentary at their own record level."
+      ],
+      "evidence_role": "primary_and_secondary_sources"
+    },
+    {
+      "id": "royal-navy-khm-plymouth",
+      "version": "v1",
+      "kind": "provider",
+      "title": "King’s Harbour Master Plymouth",
+      "summary": "Find published local notices and modern harbour references for the Dockyard Port of Plymouth.",
+      "capabilities": [
+        "place.geometry.lookup"
+      ],
+      "provider": "royal-navy-khm-plymouth",
+      "url": "https://www.royalnavy.mod.uk/khm/plymouth",
+      "coverage": {
+        "languages": [
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck the numbered notice or its archived record when publication paths change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "The notice supplies the modern general position of a named place."
+      ],
+      "evidence_role": "modern_harbour_reference"
+    },
+    {
+      "id": "australian-national-heritage",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Australian Department of Climate Change, Energy, the Environment and Water",
+      "summary": "Find Australian National Heritage List descriptions and published location maps.",
+      "capabilities": [
+        "place.geometry.lookup"
+      ],
+      "provider": "australian-national-heritage",
+      "url": "https://www.dcceew.gov.au/parks-heritage/heritage/places/national/governors-domain-civic-precinct",
+      "coverage": {
+        "languages": [
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck the numbered heritage map and its scope when the department publishes a replacement."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "The mapped cove is a modern geographic reference for the historically documented location."
+      ],
+      "evidence_role": "modern_harbour_reference"
+    },
+    {
+      "id": "nasa",
+      "version": "v1",
+      "kind": "provider",
+      "title": "National Aeronautics and Space Administration",
+      "summary": "Mission histories, timings and historical photographs maintained by NASA.",
+      "capabilities": [
+        "claim.find",
+        "media.find"
+      ],
+      "provider": "nasa",
+      "url": "https://www.nasa.gov/",
+      "coverage": {
+        "languages": [
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [],
+      "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+    },
+    {
+      "id": "nasa.apollo11-photo",
+      "version": "v1",
+      "kind": "media",
+      "title": "NASA Apollo 11 photography",
+      "summary": "Catalogue record for Neil Armstrong’s photograph of Buzz Aldrin during the Apollo 11 moonwalk.",
+      "capabilities": [
+        "media.find"
+      ],
+      "provider": "nasa",
+      "url": "https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_40_5903.html",
+      "coverage": {
+        "languages": [
+          "en"
+        ],
+        "from": "1969-07-21",
+        "through": "1969-07-21"
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "The recorded reuse scope is factual educational and informational use with attribution."
+      ],
+      "evidence_role": "depicted_mission_activity",
+      "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+    },
+    {
+      "id": "data-gouv-fr",
+      "version": "v1",
+      "kind": "provider",
+      "title": "data.gouv.fr catalogue",
+      "summary": "Find independently published French open datasets and determine the authoritative publisher.",
+      "capabilities": [
+        "claim.find",
+        "place.geometry.lookup"
+      ],
+      "provider": "data-gouv-fr",
+      "url": "https://www.data.gouv.fr/dataservices/api-catalogue-des-donnees-ouvertes-data-gouv-fr",
+      "coverage": {
+        "geography": [
+          "France"
+        ],
+        "languages": [
+          "fr"
+        ]
+      },
+      "review": {
+        "status": "roster_only",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Check the dataset publisher, version, geographic coverage and terms."
+      ]
+    },
+    {
+      "id": "web-search",
+      "version": "v1",
+      "kind": "tool",
+      "title": "Host web search",
+      "summary": "Discover candidate publisher URLs, archival records and datasets using an optional host search tool.",
+      "capabilities": [
+        "claim.find",
+        "media.find"
+      ],
+      "provider": "host",
+      "url": null,
+      "coverage": {},
+      "review": {
+        "status": "catalogued",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "host_connector",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Host access varies. Inspect the publisher record and complete evidence review before admission."
+      ],
+      "input": {
+        "formats": [
+          "text"
+        ]
+      },
+      "output": {
+        "formats": [
+          "candidate_links"
+        ],
+        "delivery_targets": [],
+        "offline": false
+      },
+      "evidence_role": "candidate_discovery",
+      "invocation": "Use the host’s configured search tool when it is available.",
+      "external_data_sent": [
+        "Search terms selected by the host"
+      ]
+    },
+    {
+      "id": "wikidata.entity-lookup",
+      "version": "v1",
+      "kind": "tool",
+      "title": "Wikidata bounded entity lookup",
+      "summary": "Read entity metadata by a known Wikidata ID and pin its revision for topic discovery.",
+      "capabilities": [
+        "entity.resolve"
+      ],
+      "provider": "wikidata",
+      "url": "https://www.wikidata.org/wiki/Wikidata:Data_access",
+      "coverage": {},
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Use a finite list of known IDs. Inspect statements and cited sources separately before admitting historical claims."
+      ],
+      "input": {
+        "formats": [
+          "wikidata_id"
+        ]
+      },
+      "output": {
+        "formats": [
+          "json"
+        ],
+        "delivery_targets": [],
+        "offline": false
+      },
+      "evidence_role": "topic_identification",
+      "invocation": {
+        "method": "GET",
+        "template": "https://www.wikidata.org/wiki/Special:EntityData/{id}.json?revision={revision}"
+      },
+      "external_data_sent": [
+        "Wikidata entity ID",
+        "Revision ID"
+      ],
+      "example": {
+        "entity_id": "Q3005548",
+        "revision": 2514384073
+      }
+    },
+    {
+      "id": "paris1910",
+      "title": "The January 1910 Paris flood",
+      "version": "v1",
+      "kind": "topic_pack",
+      "uri": "knowledge://paris1910/core/v1",
+      "summary": "The Seine flood interrupted navigation and rail service in Paris. Follow three dated events and inspect archival photographs from 28 and 29 January.",
+      "capabilities": [
+        "experience.historical_event"
+      ],
+      "provider": "composable-knowledge",
+      "access": {
+        "mode": "local_resource",
+        "status": "available"
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01"
+      },
+      "coverage": {
+        "from": "1910-01-01",
+        "through": "1910-01-31",
+        "languages": [
+          "en"
+        ]
+      },
+      "evidence_role": "curated_resource",
+      "limitations": [
+        "Evidence covers the events, places and media selected in this version."
+      ]
+    },
+    {
+      "id": "apollo11",
+      "title": "Apollo 11",
+      "version": "v3",
+      "kind": "topic_pack",
+      "uri": "knowledge://apollo11/core/v3",
+      "summary": "Follow twelve documented flight checkpoints from Saturn V launch through Eagle’s landing and Columbia’s return. Includes mission clocks, measurements, radio excerpts and archival photographs. Mission dates use Universal Time.",
+      "capabilities": [
+        "experience.historical_event"
+      ],
+      "provider": "composable-knowledge",
+      "access": {
+        "mode": "local_resource",
+        "status": "available"
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01"
+      },
+      "coverage": {
+        "from": "1969-07-16",
+        "through": "1969-07-24",
+        "languages": [
+          "en"
+        ]
+      },
+      "evidence_role": "curated_resource",
+      "limitations": [
+        "Evidence covers the events, places and media selected in this version."
+      ]
+    },
+    {
+      "id": "darwin-beagle",
+      "title": "Darwin’s Beagle voyage",
+      "version": "v1",
+      "kind": "topic_pack",
+      "uri": "knowledge://darwin-beagle/core/v1",
+      "summary": "Follow five documented stops on Charles Darwin’s voyage with Captain Robert FitzRoy, from Plymouth to Praia, the Galápagos, Sydney and the return to England.",
+      "capabilities": [
+        "experience.historical_event"
+      ],
+      "provider": "composable-knowledge",
+      "access": {
+        "mode": "local_resource",
+        "status": "available"
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-02",
+        "refresh": "Recheck dated evidence locators and approximate place references before publishing another version."
+      },
+      "coverage": {
+        "from": "1831-12-27",
+        "through": "1836-10-02",
+        "languages": [
+          "en"
+        ]
+      },
+      "evidence_role": "curated_resource",
+      "limitations": [
+        "Five selected checkpoints. Points represent harbour or locality references."
+      ]
+    },
+    {
+      "id": "bootstrapping",
+      "title": "Bootstrapping in statistics",
+      "version": "v1",
+      "kind": "topic_pack",
+      "uri": "knowledge://bootstrapping/core/v1",
+      "summary": "Learn how one sample can reveal its own uncertainty. Draw resamples by hand, build confidence intervals, compare methods and test where the bootstrap fails.",
+      "capabilities": [
+        "experience.historical_event",
+        "experience.concept_lab"
+      ],
+      "provider": "composable-knowledge",
+      "access": {
+        "mode": "local_resource",
+        "status": "available"
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-22",
+        "refresh": "Recheck the pinned Wikipedia revision and the resample-count advice before publishing another version."
+      },
+      "coverage": {
+        "from": "1979-01-01",
+        "through": "1993-12-31",
+        "languages": [
+          "en"
+        ]
+      },
+      "evidence_role": "curated_resource",
+      "limitations": [
+        "Covers case resampling of independent observations. Regression, Bayesian and smoothed variants are outside this version.",
+        "Four research papers were checked against their published abstracts."
+      ]
+    },
+    {
+      "id": "wm-fetch",
+      "version": "2.1.0+a942d5b",
+      "kind": "tool",
+      "title": "wm-fetch",
+      "summary": "Read a Wikimedia page or API response using a separately installed Rust CLI with identifying User-Agent, pacing and backoff.",
+      "capabilities": [
+        "source.fetch",
+        "wikimedia.fetch"
+      ],
+      "provider": "tieguy",
+      "url": "https://github.com/tieguy/wm-fetch/blob/a942d5b92bd545c87fb53c35e63e3add23f0f123/README.md",
+      "license": "BlueOak-1.0.0",
+      "evidence_role": "candidate_source_retrieval",
+      "input": {
+        "formats": [
+          "https_url"
+        ],
+        "required": [
+          "one approved Wikimedia URL",
+          "operator contact configuration"
+        ]
+      },
+      "output": {
+        "formats": [
+          "response_body"
+        ],
+        "offline": false
+      },
+      "access": {
+        "mode": "local_cli",
+        "status": "candidate"
+      },
+      "review": {
+        "status": "pinned_documentation_reviewed",
+        "owner": "Composable Knowledge maintainers"
+      },
+      "invocation": {
+        "tool": "wm-fetch",
+        "documentation_url": "https://github.com/tieguy/wm-fetch/blob/a942d5b92bd545c87fb53c35e63e3add23f0f123/README.md"
+      },
+      "external_data_sent": [
+        "Requested URL and configured operator identification"
+      ],
+      "dependencies": [
+        "Locally installed binary",
+        "Network access",
+        "Operator contact and retrieval policy"
+      ],
+      "source_policy": {
+        "roles": [
+          "discovery",
+          "candidate source retrieval"
+        ],
+        "needs_host_validation": [
+          "Allowlisted hosts and redirects",
+          "Response byte limits",
+          "API and robots policy"
+        ],
+        "rights": "Read rights from the underlying record and verify them before reuse."
+      },
+      "failure_modes": [
+        {
+          "code": "1",
+          "meaning": "Fetch failed or exceeded its time budget. Preserve any already checked source record."
+        },
+        {
+          "code": "2",
+          "meaning": "Invalid usage or missing operator configuration."
+        },
+        {
+          "code": "3",
+          "meaning": "Upstream policy refusal. Preserve the refusal and use eligible cached records."
+        }
+      ],
+      "examples": [
+        {
+          "status": "upstream_documented",
+          "input": {
+            "url": "https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&format=json&formatversion=2"
+          },
+          "output": {
+            "format": "response_body",
+            "meaning": "MediaWiki site metadata for discovery"
+          }
+        }
+      ]
+    },
+    {
+      "id": "paris-musees",
+      "version": "v1",
+      "kind": "provider",
+      "title": "Paris Musées Collections",
+      "summary": "Discover works in the City of Paris museums, including photographs from Musée Carnavalet.",
+      "capabilities": [
+        "claim.find",
+        "media.find"
+      ],
+      "provider": "paris-musees",
+      "url": "https://www.parismuseescollections.paris.fr/",
+      "terms_url": "https://apicollections.parismusees.paris.fr/cgu",
+      "coverage": {
+        "geography": [
+          "Paris"
+        ],
+        "languages": [
+          "fr",
+          "en"
+        ]
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "documented_link",
+        "status": "unknown"
+      },
+      "limitations": [
+        "Check the rights marking of each individual reproduction and retain its credit."
+      ]
+    },
+    {
+      "id": "paris-musees.ph83254",
+      "version": "v1",
+      "kind": "media",
+      "title": "Crue de la Seine. Quai des Grands Augustins, 29 janvier 1910",
+      "summary": "CC0 reproduction of a Musée Carnavalet photograph showing Quai des Grands Augustins on 29 January 1910.",
+      "capabilities": [
+        "media.find"
+      ],
+      "provider": "paris-musees",
+      "url": "https://www.parismuseescollections.paris.fr/en/node/707916",
+      "terms_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "coverage": {
+        "geography": [
+          "Paris"
+        ],
+        "languages": [
+          "fr",
+          "en"
+        ],
+        "from": "1910-01-29",
+        "through": "1910-01-29"
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-01",
+        "refresh": "Recheck when admitting new records or when access, scope or terms change."
+      },
+      "access": {
+        "mode": "local_resource",
+        "status": "available"
+      },
+      "evidence_role": "depicted_place",
+      "limitations": [
+        "The photographed quay is documented. The camera position is undetermined."
+      ],
+      "resource_uri": "knowledge://paris1910/core/v1",
+      "license": "CC0-1.0"
+    }
+  ]
+}

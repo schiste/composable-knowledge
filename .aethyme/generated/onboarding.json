@@ -4,16 +4,162 @@
     "name": "composable-knowledge",
     "root": ".",
     "kind": "repository",
-    "languages": [],
-    "primary_language": null,
-    "package_manager": "unknown",
-    "manifests": []
+    "languages": [
+      "rust"
+    ],
+    "primary_language": "rust",
+    "package_manager": "cargo",
+    "manifests": [
+      "Cargo.toml",
+      "Procfile"
+    ]
   },
-  "workspaces": [],
-  "primary_workspace": null,
-  "commands": [],
-  "primary_commands": {},
+  "workspaces": [
+    {
+      "root": ".",
+      "manifest": {
+        "path": "Cargo.toml",
+        "kind": "cargo"
+      },
+      "package_manager": "cargo",
+      "languages": [
+        "rust"
+      ],
+      "members": [],
+      "lockfiles": [
+        "Cargo.lock"
+      ],
+      "candidate_commands": [
+        {
+          "kind": "fast_test",
+          "command": "cargo test",
+          "source": "Cargo.toml",
+          "confidence": "high"
+        },
+        {
+          "kind": "build",
+          "command": "cargo build",
+          "source": "Cargo.toml",
+          "confidence": "high"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "tracked_manifest",
+          "detail": "Cargo.toml",
+          "confidence": "high"
+        },
+        {
+          "kind": "root_manifest",
+          "detail": "manifest is at repository root",
+          "confidence": "high"
+        }
+      ],
+      "confidence": "high",
+      "primary": true,
+      "ranking": {
+        "root_manifest": true,
+        "declares_workspace": false,
+        "member_count": 0,
+        "ci_mentions": 0,
+        "executable_entrypoints": 1,
+        "source_files": 11
+      }
+    }
+  ],
+  "primary_workspace": {
+    "root": ".",
+    "manifest": {
+      "path": "Cargo.toml",
+      "kind": "cargo"
+    },
+    "package_manager": "cargo",
+    "languages": [
+      "rust"
+    ],
+    "members": [],
+    "lockfiles": [
+      "Cargo.lock"
+    ],
+    "candidate_commands": [
+      {
+        "kind": "fast_test",
+        "command": "cargo test",
+        "source": "Cargo.toml",
+        "confidence": "high"
+      },
+      {
+        "kind": "build",
+        "command": "cargo build",
+        "source": "Cargo.toml",
+        "confidence": "high"
+      }
+    ],
+    "evidence": [
+      {
+        "kind": "tracked_manifest",
+        "detail": "Cargo.toml",
+        "confidence": "high"
+      },
+      {
+        "kind": "root_manifest",
+        "detail": "manifest is at repository root",
+        "confidence": "high"
+      }
+    ],
+    "confidence": "high",
+    "primary": true,
+    "ranking": {
+      "root_manifest": true,
+      "declares_workspace": false,
+      "member_count": 0,
+      "ci_mentions": 0,
+      "executable_entrypoints": 1,
+      "source_files": 11
+    }
+  },
+  "commands": [
+    {
+      "kind": "dev",
+      "command": "cargo run",
+      "source": "Cargo.toml",
+      "confidence": "medium"
+    },
+    {
+      "kind": "dev",
+      "command": "exec env CK_BIND=0.0.0.0:${PORT:-8000} ./target/release/composable-knowledge serve",
+      "source": "Procfile:web",
+      "confidence": "medium"
+    },
+    {
+      "kind": "fast_test",
+      "command": "cargo test",
+      "source": "Cargo.toml",
+      "confidence": "high",
+      "workspace_root": ".",
+      "provenance": "derived from tracked workspace manifest"
+    },
+    {
+      "kind": "build",
+      "command": "cargo build",
+      "source": "Cargo.toml",
+      "confidence": "high",
+      "workspace_root": ".",
+      "provenance": "derived from tracked workspace manifest"
+    }
+  ],
+  "primary_commands": {
+    "dev": "cargo run",
+    "fast_test": "cargo test",
+    "build": "cargo build"
+  },
   "areas": [
+    {
+      "path": ".github",
+      "role": "automation",
+      "reason": "automation and CI configuration",
+      "confidence": "high"
+    },
     {
       "path": "docs",
       "role": "docs",
@@ -25,10 +171,80 @@
       "role": "tooling",
       "reason": "developer tooling or scripts",
       "confidence": "high"
+    },
+    {
+      "path": "src",
+      "role": "source",
+      "reason": "conventional source directory",
+      "confidence": "high"
+    },
+    {
+      "path": "tests",
+      "role": "tests",
+      "reason": "conventional test directory",
+      "confidence": "high"
     }
   ],
-  "entrypoints": [],
-  "primary_entrypoints": {},
+  "entrypoints": [
+    {
+      "path": "Procfile:web",
+      "kind": "process",
+      "role": "app",
+      "reason": "Procfile process entrypoint",
+      "confidence": "high",
+      "relevance": "supporting"
+    },
+    {
+      "path": "src/main.rs",
+      "kind": "file",
+      "role": "app",
+      "reason": "conventional Rust binary entrypoint",
+      "confidence": "high",
+      "relevance": "supporting"
+    },
+    {
+      "path": "src/lib.rs",
+      "kind": "file",
+      "role": "cli",
+      "reason": "library root for Rust crate",
+      "confidence": "medium",
+      "relevance": "supporting"
+    },
+    {
+      "path": "tests",
+      "kind": "directory",
+      "role": "test",
+      "reason": "conventional test root",
+      "confidence": "medium",
+      "relevance": "supporting"
+    }
+  ],
+  "primary_entrypoints": {
+    "app": {
+      "path": "src/main.rs",
+      "kind": "file",
+      "role": "app",
+      "reason": "conventional Rust binary entrypoint",
+      "confidence": "high",
+      "relevance": "supporting"
+    },
+    "cli": {
+      "path": "src/lib.rs",
+      "kind": "file",
+      "role": "cli",
+      "reason": "library root for Rust crate",
+      "confidence": "medium",
+      "relevance": "supporting"
+    },
+    "test": {
+      "path": "tests",
+      "kind": "directory",
+      "role": "test",
+      "reason": "conventional test root",
+      "confidence": "medium",
+      "relevance": "supporting"
+    }
+  },
   "caution_zones": [],
   "generated_paths": [
     {
@@ -41,6 +257,11 @@
     {
       "path": ".aethyme/gates.toml",
       "reason": "repository validation policy; changes affect every broker submission",
+      "provenance": "tracked path classification"
+    },
+    {
+      "path": ".github/workflows",
+      "reason": "repository automation; changes can affect publication or shared CI",
       "provenance": "tracked path classification"
     }
   ],
@@ -80,9 +301,9 @@
     ]
   },
   "freshness": {
-    "source_digest": "332cae9f39a5ecec834cebf28664179416091e22220c17c2082fd6c7205cbe6b",
+    "source_digest": "02e607e916d043bef841c8aece08882468999ec1bf77924b2ac175a3109c623e",
     "source_commit": null,
-    "source_file_count": 31,
+    "source_file_count": 62,
     "generator": "deterministic"
   },
   "telemetry": {
@@ -101,13 +322,13 @@
       "freshness"
     ],
     "counts": {
-      "workspaces": 0,
-      "commands": 0,
-      "areas": 2,
-      "entrypoints": 0,
+      "workspaces": 1,
+      "commands": 4,
+      "areas": 5,
+      "entrypoints": 4,
       "caution_zones": 0,
       "generated_paths": 1,
-      "dangerous_paths": 1,
+      "dangerous_paths": 2,
       "navigation_recipes": 3,
       "notes": 0
     },

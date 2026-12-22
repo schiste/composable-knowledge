@@ -1,0 +1,80 @@
+{
+  "topic_pack_uri": "knowledge://bootstrapping/core/v1",
+  "language": "en",
+  "scenes": [
+    {
+      "id": "idea",
+      "version": "0.1",
+      "event_id": "bootstrap-paper",
+      "title": "Draw from your own sample",
+      "question": "What can one small sample say about its own uncertainty?",
+      "answer": {
+        "text": "You waited for a bus eight times, and the average was nine minutes. Another eight waits would give a different average, but you only have these. So treat them as counters in a bag. Draw one, note it, put it back, and repeat until you have eight. That new set is a resample. Bradley Efron introduced the idea in 1979 and called it the bootstrap.",
+        "claim_ids": [
+          "bootstrap-introduced",
+          "resample-with-replacement"
+        ]
+      }
+    },
+    {
+      "id": "repeat",
+      "version": "0.1",
+      "event_id": "textbook-advice",
+      "title": "Repeat it many times",
+      "question": "How much could the average have moved?",
+      "answer": {
+        "text": "Each resample gives its own average. Thousands of them form a pile, and the width of that pile estimates how much an average of eight waits varies by chance. Its standard deviation is the bootstrap standard error. The pile centres on your sample’s average, so more drawing sharpens the outline without bringing you closer to the truth.",
+        "claim_ids": [
+          "standard-error",
+          "resamples-measure-spread",
+          "resample-count"
+        ]
+      }
+    },
+    {
+      "id": "interval",
+      "version": "0.1",
+      "event_id": "large-sample-theory",
+      "title": "Read off an interval",
+      "question": "How do resamples become a confidence interval?",
+      "answer": {
+        "text": "Keep the middle 95% of the pile and drop the rest. The two edges are the percentile interval. The same recipe works for a median or a standard deviation, where a textbook formula may be missing. In 1981 Bickel and Freedman showed that the approximation holds in large samples for many statistics, and they found exceptions.",
+        "claim_ids": [
+          "percentile-interval",
+          "asymptotic-validity"
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "version": "0.1",
+      "event_id": "better-intervals",
+      "title": "Choose between intervals",
+      "question": "Why do the methods disagree?",
+      "answer": {
+        "text": "With eight skewed values, the methods give different answers. Percentile intervals tend to be too narrow in small samples and don’t reach far enough into a long tail. Bootstrap-t rescales every resample by its own standard error. Efron’s BCa interval, from 1987, corrects for bias and skewness. Its error shrinks in proportion to 1/n in many problems, where simpler intervals manage 1/√n.",
+        "claim_ids": [
+          "narrow-small-samples",
+          "skewed-data",
+          "bca-adjustments",
+          "better-intervals",
+          "second-order"
+        ]
+      }
+    },
+    {
+      "id": "limits",
+      "version": "0.1",
+      "event_id": "infinite-variance",
+      "title": "Test the method itself",
+      "question": "When does the bootstrap mislead you?",
+      "answer": {
+        "text": "Check it where you already know the truth. Draw a sample from a known population, build an interval, and see whether it contains the true mean. Do that many times and count the misses. In 1987 Athreya showed that the ordinary bootstrap of the mean can fail when the variance is infinite. It also fails on dependent data unless you resample whole blocks.",
+        "claim_ids": [
+          "infinite-variance",
+          "dependent-data"
+        ]
+      }
+    }
+  ]
+}

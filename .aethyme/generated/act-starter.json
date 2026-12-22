@@ -21,19 +21,69 @@
     ]
   },
   "commands": {
-    "fast_test": null,
+    "fast_test": "cargo test",
     "full_test": null,
     "lint": null,
-    "build": null,
-    "dev": null
+    "build": "cargo build",
+    "dev": "cargo run"
   },
-  "entrypoints": [],
-  "primary_entrypoints": {},
+  "entrypoints": [
+    {
+      "path": "Procfile:web",
+      "kind": "process",
+      "role": "app",
+      "reason": "Procfile process entrypoint",
+      "confidence": "high",
+      "relevance": "supporting"
+    },
+    {
+      "path": "src/main.rs",
+      "kind": "file",
+      "role": "app",
+      "reason": "conventional Rust binary entrypoint",
+      "confidence": "high",
+      "relevance": "supporting"
+    },
+    {
+      "path": "src/lib.rs",
+      "kind": "file",
+      "role": "cli",
+      "reason": "library root for Rust crate",
+      "confidence": "medium",
+      "relevance": "supporting"
+    }
+  ],
+  "primary_entrypoints": {
+    "app": {
+      "path": "src/main.rs",
+      "kind": "file",
+      "role": "app",
+      "reason": "conventional Rust binary entrypoint",
+      "confidence": "high",
+      "relevance": "supporting"
+    },
+    "cli": {
+      "path": "src/lib.rs",
+      "kind": "file",
+      "role": "cli",
+      "reason": "library root for Rust crate",
+      "confidence": "medium",
+      "relevance": "supporting"
+    },
+    "test": {
+      "path": "tests",
+      "kind": "directory",
+      "role": "test",
+      "reason": "conventional test root",
+      "confidence": "medium",
+      "relevance": "supporting"
+    }
+  },
   "caution_zones": [],
   "telemetry": {
     "derived_from": ".aethyme/generated/onboarding.json",
-    "entrypoint_count": 0,
-    "primary_entrypoint_count": 0,
+    "entrypoint_count": 4,
+    "primary_entrypoint_count": 3,
     "caution_zone_count": 0
   }
 }

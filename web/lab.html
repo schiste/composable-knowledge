@@ -1,0 +1,87 @@
+<!-- SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+<template id="lab-template">
+  <div class="lab">
+    <header class="lab-header">
+      <h1 class="lab-title"></h1>
+      <div class="lab-depth">
+        <label for="lab-level">How far do you want to go?</label>
+        <input id="lab-level" type="range" min="0" value="0" step="1">
+        <ol class="lab-levels"></ol>
+      </div>
+    </header>
+    <div class="lab-workspace">
+      <section class="lab-bench" aria-label="Resampling bench">
+        <div class="lab-options">
+          <label class="lab-option-data">Data <select class="lab-dataset"></select></label>
+          <label class="lab-option-statistic">Statistic
+            <select class="lab-statistic">
+              <option value="mean">Average</option><option value="median">Median</option><option value="deviation">Standard deviation</option>
+            </select>
+          </label>
+          <label class="lab-option-confidence">Confidence <output class="lab-confidence-value"></output>
+            <input class="lab-confidence" type="range" min="80" max="99" value="95">
+          </label>
+        </div>
+        <p class="lab-data-note"></p>
+        <div class="lab-bag">
+          <div class="lab-row"><p>Your sample</p><ol class="lab-counters lab-sample"></ol><p class="lab-row-result lab-sample-result"></p></div>
+          <div class="lab-row"><p>Latest resample</p><ol class="lab-counters lab-resample"></ol><p class="lab-row-result lab-resample-result"></p></div>
+        </div>
+        <div class="lab-pile">
+          <p class="lab-chart-title"></p>
+          <svg class="lab-chart" aria-hidden="true" focusable="false"></svg>
+          <div class="lab-draws">
+            <button type="button" data-draw="1">Draw a resample</button>
+            <button type="button" class="secondary" data-draw="1000">Add 1,000</button>
+            <button type="button" class="secondary" data-draw="10000">Add 10,000</button>
+            <button type="button" class="secondary lab-clear">Start again</button>
+          </div>
+          <dl class="lab-readouts"></dl>
+        </div>
+        <div class="lab-compare">
+          <h3>Four intervals from the same resamples</h3>
+          <div class="lab-methods"></div>
+        </div>
+        <div class="lab-trial">
+          <div class="lab-trial-options">
+            <label>Population
+              <select class="lab-population">
+                <option value="normal">Bell-shaped</option><option value="skewed">Skewed (exponential)</option><option value="heavy">Heavy tail (infinite variance)</option>
+              </select>
+            </label>
+            <label>Sample size
+              <select class="lab-size"><option>10</option><option selected>20</option><option>50</option><option>100</option></select>
+            </label>
+            <label>Interval
+              <select class="lab-method"><option value="percentile">Percentile</option><option value="studentized">Bootstrap-t</option><option value="corrected">BCa</option></select>
+            </label>
+          </div>
+          <p class="lab-chart-title">Each line is a 95% interval from a fresh sample. The horizontal line is the true mean, <span class="lab-truth-value"></span>.<span class="lab-clipped" hidden> Lines that touch the top edge reach further.</span></p>
+          <svg class="lab-trials" aria-hidden="true" focusable="false"></svg>
+          <div class="lab-draws"><button type="button" class="lab-run">Run 100 experiments</button></div>
+          <dl class="lab-trial-readouts"></dl>
+        </div>
+        <p class="lab-status" role="status"></p>
+      </section>
+      <article class="lab-lesson" aria-labelledby="lab-question">
+        <p class="lab-lesson-title"></p>
+        <h2 id="lab-question"></h2>
+        <div class="lab-answer"></div>
+        <p class="lab-task"><strong>Try it</strong> <span></span></p>
+        <section class="lab-check" aria-labelledby="lab-check-question">
+          <h3 id="lab-check-question"></h3>
+          <div class="lab-choices"></div>
+          <div class="lab-feedback" role="status"></div>
+        </section>
+        <button type="button" class="lab-next"></button>
+      </article>
+    </div>
+    <section class="lab-history" aria-labelledby="lab-history-title">
+      <h2 id="lab-history-title">Where these ideas come from</h2>
+      <ol></ol>
+      <details><summary>All sources</summary><ul></ul></details>
+    </section>
+  </div>
+</template>
+<div id="lab-experience" hidden></div>

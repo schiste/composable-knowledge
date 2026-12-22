@@ -1,0 +1,5 @@
+NASA image AS11-40-5903, Neil Armstrong / NASA.
+
+The source image, use conditions and local transformation are recorded in
+../data/ASSET-NOTICES.md. NASA publishes its media usage guidelines at
+https://www.nasa.gov/nasa-brand-center/images-and-media/.

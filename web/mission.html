@@ -1,0 +1,308 @@
+<!-- SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+<template id="mission-template">
+  <div class="mission" lang="en">
+    <header class="mission-header">
+      <div>
+        <p class="mission-label mission-dates">16–24 July 1969</p>
+        <h1>Apollo <span>11</span></h1>
+      </div>
+      <div class="mission-depth" hidden>
+        <label for="mission-depth">View detail</label>
+        <span class="mission-depth-value" aria-hidden="true">0%</span>
+        <input type="range" id="mission-depth" min="0" max="100" value="0" aria-valuetext="Story, 0 percent detail">
+        <div class="mission-depth-stops">
+          <button type="button" data-depth="0">Story</button>
+          <button type="button" data-depth="100">Engineering</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mission-acts" aria-label="Mission acts"><ol></ol></nav>
+    <div class="mission-workspace">
+      <div class="mission-scene">
+        <div class="mission-scene-label"><span class="mission-label">Flight path</span><span>Schematic · illustrative scale</span></div>
+        <p class="mission-flight-status"><span class="mission-label mission-playback-status"></span><strong class="mission-flight-checkpoint"></strong><span class="mission-flight-clock" aria-hidden="true"></span></p>
+        <svg viewBox="0 0 960 350" aria-hidden="true" focusable="false" class="mission-chart">
+          <defs>
+            <radialGradient id="ck-earth-sphere" cx="27%" cy="24%" r="78%">
+              <stop stop-color="#6cabc5"/><stop offset=".44" stop-color="#326783"/><stop offset=".78" stop-color="#193b57"/><stop offset="1" stop-color="#0c1423"/>
+            </radialGradient>
+            <radialGradient id="ck-earth-light" cx="20%" cy="25%" r="87%">
+              <stop offset=".31" stop-color="#a2dfef" stop-opacity=".14"/><stop offset=".72" stop-color="#091324" stop-opacity=".15"/><stop offset="1" stop-color="#060a12" stop-opacity=".82"/>
+            </radialGradient>
+            <radialGradient id="ck-earth-air">
+              <stop offset=".74" stop-color="#7fd4f0" stop-opacity=".42"/><stop offset=".84" stop-color="#5fb4dc" stop-opacity=".13"/><stop offset="1" stop-color="#5fb4dc" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="ck-glow">
+              <stop stop-color="#ffe3ae" stop-opacity=".75"/><stop offset=".4" stop-color="#ee8a4c" stop-opacity=".3"/><stop offset="1" stop-color="#d56a37" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="ck-moon-sphere" cx="26%" cy="29%" r="82%">
+              <stop stop-color="#e4ddd0"/><stop offset=".46" stop-color="#aaa698"/><stop offset=".77" stop-color="#5e605c"/><stop offset="1" stop-color="#232933"/>
+            </radialGradient>
+            <radialGradient id="ck-crater">
+              <stop offset=".52" stop-color="#41464c" stop-opacity=".62"/><stop offset=".82" stop-color="#525650" stop-opacity=".45"/><stop offset="1" stop-color="#ece2cd" stop-opacity=".48"/>
+            </radialGradient>
+            <linearGradient id="ck-flame" x2="0" y2="1">
+              <stop stop-color="#fff5cf"/><stop offset=".26" stop-color="#fdbe7d"/><stop offset=".64" stop-color="#d56a37"/><stop offset="1" stop-color="#d56a37" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="ck-earth-disc"><circle cx="111" cy="251" r="87"/></clipPath>
+            <clipPath id="ck-moon-disc"><circle cx="783" cy="157" r="55"/></clipPath>
+            <g id="ck-art-capsule">
+              <path d="M-14 3 -5-16h10L14 3 12 7h-24z" fill="#d5dbe0" stroke="#101826" stroke-width="1.3"/>
+              <path d="M-12 3 5-16 14 3v2z" fill="#818d99"/>
+              <path d="M-5-8h4v4l-5 1zM2-8h4l2 5-6-1z" fill="#283b4d"/>
+              <path d="M-12 6h24" stroke="#765244" stroke-width="2"/>
+            </g>
+            <g id="ck-art-csm">
+              <use href="#ck-art-capsule"/>
+              <path d="M-13 8h26v27h-26z" fill="#c7ccd0" stroke="#1c2633" stroke-width="1.4"/>
+              <path d="M3 9h9v25H3z" fill="#84909c"/>
+              <path d="M-12 13h8m-8 3h8m-8 3h8m-8 3h8M-12 26h8" stroke="#586576" stroke-width="1"/>
+              <path d="M-4 35h8l6 9H-10z" fill="#303d4b" stroke="#82909d" stroke-width=".7"/>
+              <path d="m14 22 9-6m-2-3 5 5m-10 8v-8" stroke="#a9b5b9" stroke-width="1.4"/>
+            </g>
+            <g id="ck-art-eagle-top">
+              <path d="M-21 1 -12-14l8-5h12l9 6 6 13-9 8h-25z" fill="#b2b7b1" stroke="#27313c" stroke-width="1.2"/>
+              <path d="M-18 2 -9-12 -4-3 -8 3Z M4-3l5-9 7 11-7 4Z" fill="#273743"/>
+              <path d="M-4-16h11m-20 21h29" stroke="#e9e9da" stroke-width="2"/>
+              <path d="m12-13 9-9m-5-4 10 5m-34 7-5-11" fill="none" stroke="#bfc6c3" stroke-width="1.3"/>
+              <path d="M-23 0h8M18 0h9" stroke="#a9a9a7" stroke-width="2.5"/>
+            </g>
+            <g id="ck-art-eagle-base">
+              <path d="M-19 8h38l-4 12h-30z" fill="#b6864d" stroke="#352b28" stroke-width="1.1"/>
+              <path d="M-19 10h38m-32 5h26m-16-5 4 9m-14-10-2 8" stroke="#e9c690" stroke-width="1.3"/>
+              <path d="m-15 12-15 17m15-10-10 2m39-9 15 17m-14-10 10 2m-56 8h9m44 0h9" fill="none" stroke="#d7b186" stroke-width="2"/>
+              <path d="M-4 10v16M2 10v16M-4 14h6m-6 4h6m-6 4h6" stroke="#e1d8bd"/>
+            </g>
+            <g id="ck-art-astronaut">
+              <path d="M-3-9h6v7l1 4H1L0-1l-1 3h-3l1-4zM-5-8h3v5h-2zM3-8l3 4-1 1-3-3z" fill="#e9ecec" stroke="#28323c" stroke-width=".6"/>
+              <circle cy="-12" r="3" fill="#f2f3f0" stroke="#28323c" stroke-width=".6"/><path d="M-1.6-13h3.6v2.4h-3.6z" fill="#b98a35"/>
+            </g>
+            <g id="ck-art-eagle"><use href="#ck-art-eagle-base"/><use href="#ck-art-eagle-top"/></g>
+            <g id="ck-art-upper-stage">
+              <path d="M0-51 8-38v10l10 14v42h-36v-42l10-14v-10Z" fill="#e5e9e9" stroke="#101725" stroke-width="1.2"/>
+              <path d="M4-44 8-38v10l10 14v42H5l2-39-5-13v-11z" fill="#969fa8"/>
+              <path d="M-18-14h36v5h-36zm0 28h36v5h-36z" fill="#26333e"/>
+              <path d="M-11 20v8M-6 20v8M0 20v8M10 20v8" stroke="#5d6975"/>
+              <path d="M-6 28H6l6 10h-24z" fill="#42505e" stroke="#9ca3a6" stroke-width=".8"/>
+            </g>
+            <g id="ck-art-saturn-middle">
+              <path d="M-17 26h34l9 12v45h-52V38Z" fill="#e0e6e9" stroke="#141e2b"/>
+              <path d="M5 26h12l9 12v45H8V40z" fill="#9da8b4"/>
+              <path d="M-25 43h50v7h-50zm0 28h50v8h-50z" fill="#26313e"/>
+              <path d="M-20 42v-6m11 7V32m8 10V32m13 11V33m8 10v-6" stroke="#586675"/>
+            </g>
+            <g id="ck-art-saturn-base">
+              <path d="M-26 83h52v53l-6 7h-40l-6-7z" fill="#dce2e6" stroke="#131a24" stroke-width="1.2"/>
+              <path d="M10 84h16v52l-6 7H8z" fill="#8a98a6"/>
+              <path d="M-25 90h50v5h-50zm0 30h50v13h-50z" fill="#24313d"/>
+              <path d="M-17 121h8v14h-8zm19 0h8v14H2z" fill="#e4e6e8"/>
+              <path d="M-24 126 -33 146h11l5-17m41-3 9 20H22l-5-17" fill="#9aabb7" stroke="#1f2c39" stroke-width="1.5"/>
+              <path d="M-16 143h8l4 8h-16zm21 0h8l4 8H1z" fill="#3e4d59"/>
+            </g>
+          </defs>
+          <g class="mission-starfield"><g class="mission-stars"></g></g>
+          <g class="mission-camera">
+          <g class="mission-grid" fill="none">
+            <path d="M12 75h907M12 145h907M12 215h907M12 285h907M70 45v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280" stroke="#8a9db7" stroke-opacity=".1" stroke-dasharray="2 7"/>
+            <path d="M111 103v235m-96-87h214M783 74v165m-89-82h189" stroke="#8a9db7" stroke-opacity=".25" stroke-dasharray="2 5"/>
+          </g>
+          <g>
+            <circle cx="111" cy="251" r="112" fill="url(#ck-earth-air)"/>
+            <circle cx="111" cy="251" r="89" fill="#2a617f" opacity=".55"/>
+            <circle cx="111" cy="251" r="87" fill="url(#ck-earth-sphere)" stroke="#8ae3f2" stroke-opacity=".44"/>
+            <g clip-path="url(#ck-earth-disc)">
+              <path class="mission-earth-land"/>
+              <circle cx="111" cy="251" r="87" fill="url(#ck-earth-light)"/>
+            </g>
+            <circle cx="783" cy="157" r="69" fill="none" stroke="#8a9db7" stroke-opacity=".16"/>
+            <circle cx="783" cy="157" r="55" fill="url(#ck-moon-sphere)" stroke="#c6c3aa" stroke-opacity=".48"/>
+            <g clip-path="url(#ck-moon-disc)">
+              <path d="M738 123q12-23 29-19l22 21-4 14 17 6 11 19-24 4-5-12-24-4-6-17zm63-5 19 10 6 25-17-5-9-15zM739 159l16-3 10 24-9 17-20-15z" fill="#4d5356" opacity=".37"/>
+              <g fill="url(#ck-crater)" opacity=".76">
+                <ellipse cx="761" cy="125" rx="8" ry="6"/><ellipse cx="786" cy="141" rx="6" ry="5"/><ellipse cx="769" cy="170" rx="10" ry="8"/><ellipse cx="792" cy="181" rx="11" ry="8"/><ellipse cx="805" cy="186" rx="4" ry="3"/><ellipse cx="748" cy="146" rx="6" ry="4"/><ellipse cx="777" cy="193" rx="5" ry="4"/><ellipse cx="816" cy="148" rx="7" ry="5"/><ellipse cx="792" cy="110" rx="5" ry="4"/><ellipse cx="747" cy="181" rx="5" ry="3"/>
+              </g>
+              <image class="mission-moon-texture" x="705" y="82" width="147.5" height="147.5" preserveAspectRatio="xMidYMid slice"/>
+            </g>
+          </g>
+          <g class="mission-routes" fill="none">
+            <path data-arrival="earth_orbit" d="M134 165 Q135 112 211 120"/>
+            <path data-arrival="moon_burn" d="M211 120 Q235 116 262 99"/>
+            <path data-arrival="outbound" d="M262 99 Q351 58 469 68"/>
+            <path data-arrival="lunar_orbit" d="M469 68 Q630 73 735 106"/>
+            <path data-arrival="lunar_descent" d="M735 106 Q778 73 820 97"/>
+            <path data-arrival="landing" d="M820 97 Q821 113 807 111"/>
+            <path data-arrival="moonwalk" d="M807 111 L814 116"/>
+            <path data-arrival="lunar_ascent" d="M814 116 Q815 72 860 81"/>
+            <path data-arrival="earth_burn" d="M860 81 C903 98 922 168 854 214"/>
+            <path data-arrival="reentry" d="M854 214 C658 323 371 324 218 272"/>
+            <path data-arrival="splashdown" d="M218 272 Q182 292 175 292"/>
+            <path class="mission-flight-trace" pathLength="1"/>
+          </g>
+          <g class="mission-chart-labels">
+            <text x="33" y="333">EARTH</text><text x="763" y="249">MOON</text>
+          </g>
+          <g class="mission-nodes"></g>
+          <g class="mission-orbiting-module">
+            <use href="#ck-art-csm" transform="rotate(-27) scale(.43)"/>
+            <text x="15" y="4">Columbia</text>
+          </g>
+          <g class="mission-pointer">
+            <path class="mission-reticle" d="M-24-14v-10h10m28 0h10v10m0 28v10H14m-28 0h-10V14" fill="none"/>
+            <circle r="15" class="mission-halo" fill="none"/>
+            <circle r="5" class="mission-position-dot"/>
+            <g class="mission-drawing">
+              <g data-art="saturn">
+                <g class="mission-plume" fill="#e9e4dc">
+                  <circle cx="-9" cy="14" r="9"/><circle cx="8" cy="13" r="10"/><circle cx="-20" cy="17" r="8"/><circle cx="20" cy="17" r="8"/><circle cx="0" cy="18" r="11"/>
+                </g>
+                <g transform="translate(0 -93) scale(.70)">
+                  <circle class="mission-glow" cy="160" r="52" fill="url(#ck-glow)"/>
+                  <path class="mission-flame mission-launch-flame" d="M-18 147 Q-18 178 0 207 18 174 18 147Z" fill="url(#ck-flame)"/>
+                  <g class="mission-saturn-base"><use href="#ck-art-saturn-base"/></g>
+                  <g class="mission-saturn-middle"><use href="#ck-art-saturn-middle"/></g>
+                  <use href="#ck-art-upper-stage"/>
+                  <path d="M0-51v-17m-2 5h4" stroke="#dde4e8" stroke-width="1.3"/>
+                </g>
+              </g>
+              <g data-art="upper" transform="translate(2 -12) rotate(65)">
+                <circle class="mission-glow" cy="46" r="26" fill="url(#ck-glow)"/>
+                <path class="mission-flame" d="M-6 37Q-8 51 0 68 8 50 6 37Z" fill="url(#ck-flame)"/>
+                <use href="#ck-art-upper-stage"/>
+              </g>
+              <g data-art="docked" transform="translate(3 -14) rotate(60)">
+                <use href="#ck-art-eagle" transform="translate(0 -36) scale(.62) rotate(180)"/>
+                <path d="M-2-25h4v11h-4z" fill="#b5bec3"/>
+                <use href="#ck-art-csm"/>
+              </g>
+              <g data-art="eagle" transform="translate(0 -31) scale(.88)">
+                <g class="mission-dust" fill="none" stroke="#e0d6bf">
+                  <ellipse cy="31" rx="34" ry="6"/><ellipse cy="31" rx="34" ry="6"/><ellipse cy="31" rx="34" ry="6"/>
+                </g>
+                <path class="mission-flame" d="M-5 19Q-7 40 0 51 7 39 5 19Z" fill="url(#ck-flame)"/>
+                <use href="#ck-art-eagle"/>
+                <g class="mission-crew">
+                  <use href="#ck-art-astronaut" x="-42" y="31"/><use href="#ck-art-astronaut" x="-56" y="36"/>
+                </g>
+              </g>
+              <g data-art="ascent" transform="translate(0 -25)">
+                <path class="mission-flame" d="M-5 7Q-7 30 0 46 7 30 5 7Z" fill="url(#ck-flame)"/>
+                <use href="#ck-art-eagle-top"/>
+              </g>
+              <g data-art="csm" transform="translate(0 -9) rotate(-95)">
+                <path class="mission-flame" d="M-6 43Q-7 61 0 77 7 59 6 43Z" fill="url(#ck-flame)"/>
+                <use href="#ck-art-csm"/>
+              </g>
+              <g data-art="capsule" transform="translate(2 -15) rotate(67) scale(1.35)">
+                <circle class="mission-glow" cy="10" r="38" fill="url(#ck-glow)"/>
+                <path class="mission-flame" d="M-13 5Q-24 19 0 35 24 18 13 5Z" fill="url(#ck-flame)"/>
+                <use href="#ck-art-capsule"/>
+              </g>
+              <g data-art="parachute" transform="translate(0 -13)">
+                <g class="mission-ripples" fill="none" stroke="#bfe9f5">
+                  <ellipse cy="7" rx="26" ry="5"/><ellipse cy="7" rx="26" ry="5"/><ellipse cy="7" rx="26" ry="5"/>
+                </g>
+                <g class="mission-canopy">
+                <path d="m-34-37 34 21-17-31m51 10-34 21 17-31m-17 31v-29" stroke="#e2d7c3" stroke-width=".8" fill="none"/>
+                <path d="M-45-39a14 16 0 0 1 28-1q-15-6-28 1m21-6a24 19 0 0 1 48 0q-24-10-48 0m41 5a14 16 0 0 1 28 1q-13-7-28-1" fill="#db8763" stroke="#ffe0bc" stroke-width="1.4"/>
+                <path d="M-8-47q8-11 16 0m-44 6q3-9 8-1m57 0q5-8 8 1" fill="#fff1cd"/>
+                </g>
+                <use href="#ck-art-capsule" transform="scale(.7)"/>
+              </g>
+            </g>
+          </g>
+          </g>
+          <g class="mission-craft-label">
+            <rect rx="4" height="46"/>
+            <text y="17"><tspan class="mission-craft-act" x="12"></tspan><tspan class="mission-craft-step" x="12" dy="17"></tspan></text>
+          </g>
+        </svg>
+        <div class="mission-scene-footer">
+          <button type="button" class="mission-texture-credit" hidden>Moon texture source</button>
+          <p class="mission-vehicle"><span class="mission-label">Vehicle</span><strong></strong></p>
+        </div>
+      </div>
+      <section class="mission-controls" aria-label="Mission timeline">
+        <div class="mission-transport">
+          <button type="button" class="mission-arrow mission-prev" aria-label="Previous checkpoint">‹</button>
+          <button type="button" class="mission-play"><span class="mission-play-icon" aria-hidden="true"></span><span class="mission-play-label"></span></button>
+          <button type="button" class="mission-arrow mission-next" aria-label="Next checkpoint">›</button>
+        </div>
+        <div class="mission-scrub">
+          <input type="range" id="mission-range" aria-label="Mission timeline" min="0" value="0" step="0.01">
+        </div>
+        <div class="mission-play-options">
+          <select id="mission-speed" aria-label="Replay speed">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+          </select>
+          <button type="button" class="mission-follow" aria-pressed="true">Follow craft</button>
+          <button type="button" class="mission-reset">Reset</button>
+        </div>
+        <ol class="mission-milestones" aria-label="Flight checkpoints"></ol>
+        <figure class="mission-elapsed" aria-hidden="true">
+          <figcaption>Days since liftoff, to scale</figcaption>
+          <div class="mission-elapsed-scale"><span class="mission-elapsed-fill"></span><span class="mission-elapsed-now"></span></div>
+          <div class="mission-elapsed-days"></div>
+        </figure>
+      </section>
+      <div class="mission-aside">
+        <section class="mission-brief" aria-labelledby="mission-phase-title">
+          <div class="mission-stamp"><span class="mission-label mission-step"></span><time class="mission-date"></time></div>
+          <h2 id="mission-phase-title"></h2>
+          <div class="mission-portable"></div>
+          <div class="mission-reading">
+            <div class="mission-story">
+              <h3 class="mission-reading-title" hidden></h3>
+              <p class="mission-description"></p>
+            </div>
+            <section class="mission-explainer" hidden>
+              <p class="mission-label">How it worked</p>
+              <h3></h3><p class="mission-layer-text"></p>
+            </section>
+            <section class="mission-engineering" hidden>
+              <p class="mission-label">Engineering</p>
+              <h3></h3><p class="mission-layer-text"></p>
+            </section>
+            <dl class="mission-telemetry" aria-label="Recorded measurements" hidden></dl>
+            <p class="mission-measurement-gap mission-empty" hidden>No recorded measurement is linked to this checkpoint.</p>
+          </div>
+          <div class="mission-brief-links">
+            <button class="mission-citation" type="button">Checkpoint sources <span aria-hidden="true">↗</span></button>
+            <a href="#mission-record">Mission record <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section class="mission-archive" aria-labelledby="mission-archive-title">
+          <h2 id="mission-archive-title">Archive record</h2>
+          <div class="mission-archive-grid">
+            <div class="mission-photos"></div>
+            <div class="mission-radio"></div>
+            <p class="mission-empty mission-transcript-note" hidden>Increase detail to read the mission transcript.</p>
+          </div>
+        </section>
+      </div>
+      <section class="mission-instruments" aria-label="Flight readouts" hidden>
+        <dl>
+          <div class="mission-clock"><dt>Ground elapsed</dt><dd><strong></strong></dd></div>
+          <div class="mission-chart-measure" hidden><dt></dt><dd></dd></div>
+          <div class="mission-leg-time" hidden><dt></dt><dd></dd></div>
+        </dl>
+          <div class="mission-vehicle-key" hidden>
+            <div class="mission-key-heading">Vehicle configuration</div>
+            <ul></ul>
+          </div>
+          <details class="mission-insight" hidden>
+            <summary><span class="mission-label">Field note</span><strong></strong></summary>
+            <p></p>
+            <button type="button" class="mission-citation mission-insight-source">Field note source <span aria-hidden="true">↗</span></button>
+          </details>
+      </section>
+    </div>
+    <p class="mission-live" role="status" aria-atomic="true"></p>
+    <section class="mission-account" id="mission-record" aria-labelledby="mission-record-title" tabindex="-1">
+      <h2 id="mission-record-title">Mission record</h2>
+      <div class="mission-narrative"></div>
+      <details class="mission-source-index"><summary>All sources and credits</summary><ul></ul></details>
+    </section>
+  </div>
+</template>
+<div id="mission-experience" hidden></div>

@@ -1,0 +1,487 @@
+{
+  "id": "paris1910",
+  "uri": "knowledge://paris1910/core/v1",
+  "version": "v1",
+  "title": "The January 1910 Paris flood",
+  "summary": "The Seine flood interrupted navigation and rail service in Paris. Follow three dated events and inspect archival photographs from 28 and 29 January.",
+  "scope": {
+    "from": "1910-01-01",
+    "through": "1910-01-31"
+  },
+  "languages": [
+    "en"
+  ],
+  "aliases": [
+    "Paris flood",
+    "Seine flood",
+    "Paris 1910",
+    "great flood of Paris",
+    "crue de 1910",
+    "crue de la Seine"
+  ],
+  "identifiers": [
+    {
+      "id": "Q3005548",
+      "label": "1910 Great Flood of Paris",
+      "provider_id": "wikidata",
+      "revision": 2514384073,
+      "url": "https://www.wikidata.org/w/index.php?title=Q3005548&oldid=2514384073",
+      "use": "topic_identification",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "bounded_item_lookup",
+        "scope": "Item identity and label for topic discovery."
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    }
+  ],
+  "publication": {
+    "status": "curated",
+    "published_on": "2026-12-01",
+    "import_method": "bounded_manual_review"
+  },
+  "sources": [
+    {
+      "id": "archives",
+      "title": "Archives de Paris chronology",
+      "provider_id": "archives-paris",
+      "url": "https://archives.paris.fr/_depot_ad75/_depot_arko/articles/643/crue-1910_doc.pdf#page=1",
+      "upstream_id": "crue-1910_doc.pdf",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "indexed_publisher_pdf",
+        "scope": "Page 1 dated entries for 20, 26 and 28 January. The direct PDF fetch was unavailable during review."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": null,
+        "attribution": null,
+        "note": null
+      },
+      "credit": "Archives de Paris"
+    },
+    {
+      "id": "drieat",
+      "title": "Conditions de déclenchement de la crue de 1910",
+      "provider_id": "drieat",
+      "url": "https://www.drieat.ile-de-france.developpement-durable.gouv.fr/conditions-de-declenchement-de-la-crue-de-1910-a227.html",
+      "upstream_id": "a227",
+      "version": "updated-2026-05-04",
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "indexed_publisher_page",
+        "scope": "The peak paragraph gives the date, quantity and Austerlitz gauge. The direct page fetch was unavailable during review."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": null,
+        "attribution": null,
+        "note": null
+      },
+      "credit": "DRIEAT Île-de-France"
+    },
+    {
+      "id": "hydro-austerlitz",
+      "title": "HydroPortail station F700000109",
+      "provider_id": "hydroportail",
+      "url": "https://hydro.eaufrance.fr/stationhydro/F700000109/impression-fiche",
+      "upstream_id": "F700000109",
+      "version": "updated-2022-01-06T10:13Z",
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_station_record",
+        "scope": "Station identity, operation dates, Lambert-93 coordinate and its role."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": null,
+        "attribution": null,
+        "note": null
+      },
+      "credit": "HydroPortail / Vigicrues"
+    },
+    {
+      "id": "wikidata-saint-lazare",
+      "title": "Gare Saint-Lazare, Wikidata Q747506",
+      "provider_id": "wikidata",
+      "url": "https://www.wikidata.org/w/index.php?title=Q747506&oldid=2545243800",
+      "upstream_id": "Q747506",
+      "version": "2545243800",
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "bounded_item_lookup",
+        "scope": "Modern station reference point. The coordinate statement is unreferenced and is used only for coarse orientation."
+      },
+      "rights": {
+        "status": "structured_data_cc0",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Wikidata"
+      },
+      "credit": "Wikidata contributors"
+    },
+    {
+      "id": "bnf-rol-8160",
+      "title": "Agence Rol photograph, Rol 8160",
+      "provider_id": "bnf-gallica",
+      "url": "https://catalogue.bnf.fr/ark:/12148/cb40479361t",
+      "upstream_id": "ark:/12148/cb40479361t",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "indexed_publisher_catalogue_record",
+        "scope": "Catalogue title, date, place, creator and reference. The direct catalogue fetch was unavailable during review."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": "https://gallica.bnf.fr/accueil/fr/html/conditions-dutilisation-de-gallica",
+        "attribution": "Agence Rol / Bibliothèque nationale de France",
+        "note": "The catalogue record is available as a link. Gallica distinguishes noncommercial from commercial reproduction."
+      },
+      "credit": "Agence Rol / Bibliothèque nationale de France"
+    },
+    {
+      "id": "carnavalet-ph83254",
+      "title": "Crue de la Seine. Quai des Grands Augustins, 29 janvier 1910",
+      "provider_id": "paris-musees",
+      "url": "https://www.parismuseescollections.paris.fr/en/node/707916",
+      "upstream_id": "PH83254",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "indexed_publisher_catalogue_and_pinned_reproduction_record",
+        "scope": "Production date, inscribed date, depicted quay, creator, CC0 marking and museum inventory reference."
+      },
+      "rights": {
+        "status": "cc0",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "license": "CC0-1.0",
+        "terms_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "publisher_terms_url": "https://apicollections.parismusees.paris.fr/cgu",
+        "attribution": "Identité judiciaire / Paris Musées / Musée Carnavalet – Histoire de Paris",
+        "note": "The collection record explicitly marks the reproduction CC0. Paris Musées requests credit to the work, photographer and holding museum."
+      },
+      "credit": "Identité judiciaire / Paris Musées / Musée Carnavalet – Histoire de Paris",
+      "iiif_manifest": "https://apicollections.parismusees.paris.fr/iiif/320392141/manifest",
+      "reproduction_record": "https://commons.wikimedia.org/w/index.php?title=File:Affaire_crue_de_la_Seine_%28_29_janvier_1910%29_Quai_des_Grands_Augustins._PH83254.jpg&oldid=1018913005"
+    }
+  ],
+  "claims": [
+    {
+      "id": "navigation-stopped",
+      "title": "Navigation suspended",
+      "statement": "Navigation on the Seine stopped in Paris on 20 January 1910.",
+      "evidence": [
+        {
+          "source_id": "archives",
+          "locator": "Page 1, 20 January entry"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "station-flooded",
+      "title": "Saint-Lazare rail disruption",
+      "statement": "Saint-Lazare station flooded on 26 January 1910, interrupting suburban train services.",
+      "evidence": [
+        {
+          "source_id": "archives",
+          "locator": "Page 1, 26 January entry"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "gauge-peak",
+      "title": "Austerlitz gauge peak",
+      "statement": "The Seine reached a reading of 8.62 m at the Pont d’Austerlitz gauge on 28 January 1910.",
+      "evidence": [
+        {
+          "source_id": "archives",
+          "locator": "Page 1, 28 January entry"
+        },
+        {
+          "source_id": "drieat",
+          "locator": "Paragraph on the maximum at the Pont de Paris-Austerlitz gauge"
+        }
+      ],
+      "measurement": {
+        "quantity": "river_gauge_stage",
+        "value": 8.62,
+        "unit": "m"
+      },
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "navigation",
+      "title": "Navigation halted",
+      "date": {
+        "from": "1910-01-20",
+        "through": "1910-01-20",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "navigation-stopped"
+      ],
+      "place_ids": []
+    },
+    {
+      "id": "station",
+      "title": "Saint-Lazare station flooded",
+      "date": {
+        "from": "1910-01-26",
+        "through": "1910-01-26",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "station-flooded"
+      ],
+      "place_ids": [
+        "saint-lazare"
+      ]
+    },
+    {
+      "id": "peak",
+      "title": "Peak at the Austerlitz gauge",
+      "date": {
+        "from": "1910-01-28",
+        "through": "1910-01-28",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "gauge-peak"
+      ],
+      "place_ids": [
+        "austerlitz"
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": "saint-lazare",
+      "title": "Gare Saint-Lazare",
+      "role": "event_site",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.324,
+          48.877
+        ],
+        "role": "modern_station_reference",
+        "precision": "approximate",
+        "source_id": "wikidata-saint-lazare"
+      },
+      "geometry_note": "Approximate modern station reference for orientation. The 1910 inundated area within the station is undetermined.",
+      "evidence": [
+        {
+          "source_id": "archives",
+          "locator": "Page 1, 26 January entry"
+        },
+        {
+          "source_id": "wikidata-saint-lazare",
+          "locator": "P625 coordinate; 48°52′37″N, 2°19′28″E"
+        }
+      ]
+    },
+    {
+      "id": "austerlitz",
+      "title": "Pont d’Austerlitz gauge",
+      "role": "measurement_site",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.3655,
+          48.8454
+        ],
+        "role": "historical_hydrometric_station_reference",
+        "precision": "rounded",
+        "source_id": "hydro-austerlitz",
+        "original_coordinates": [
+          653436,
+          6860783
+        ],
+        "original_crs": "EPSG:2154"
+      },
+      "geometry_note": "Historical hydrometric station reference. Converted from Lambert-93 and rounded to four decimal places.",
+      "evidence": [
+        {
+          "source_id": "drieat",
+          "locator": "Peak paragraph"
+        },
+        {
+          "source_id": "hydro-austerlitz",
+          "locator": "Coordinates, Lambert-93 projection and station operating dates"
+        }
+      ]
+    },
+    {
+      "id": "grands-augustins",
+      "title": "Quai des Grands-Augustins",
+      "role": "depicted_place",
+      "geometry": null,
+      "geometry_note": "The catalogue identifies the quay. The camera position and precise viewpoint are undetermined.",
+      "evidence": [
+        {
+          "source_id": "bnf-rol-8160",
+          "locator": "Title and subject fields"
+        },
+        {
+          "source_id": "carnavalet-ph83254",
+          "locator": "Iconographical description and title"
+        }
+      ]
+    }
+  ],
+  "media": [
+    {
+      "id": "quai-photo",
+      "title": "Flooding on Quai des Grands-Augustins",
+      "date": {
+        "from": "1910-01-28",
+        "through": "1910-01-28",
+        "precision": "day"
+      },
+      "place_ids": [
+        "grands-augustins"
+      ],
+      "event_ids": [],
+      "source_id": "bnf-rol-8160",
+      "url": "https://catalogue.bnf.fr/ark:/12148/cb40479361t",
+      "attribution": "Agence Rol / Bibliothèque nationale de France",
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": "https://gallica.bnf.fr/accueil/fr/html/conditions-dutilisation-de-gallica",
+        "attribution": "Agence Rol / Bibliothèque nationale de France",
+        "note": "The catalogue record is available as a link. Gallica distinguishes noncommercial from commercial reproduction."
+      },
+      "evidence": [
+        {
+          "source_id": "bnf-rol-8160",
+          "locator": "Title, publication date, creator and Rol 8160 reference"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "catalogue_metadata_comparison",
+        "scope": "Depicted place and date. No event relationship asserted."
+      }
+    },
+    {
+      "id": "quai-photo-carnavalet",
+      "title": "Quai des Grands Augustins on 29 January",
+      "date": {
+        "from": "1910-01-29",
+        "through": "1910-01-29",
+        "precision": "day"
+      },
+      "date_basis": "Paris Musées gives 29 January 1910 as the production date. The inscribed title also names 29 January.",
+      "place_ids": [
+        "grands-augustins"
+      ],
+      "event_ids": [],
+      "source_id": "carnavalet-ph83254",
+      "url": "https://www.parismuseescollections.paris.fr/en/node/707916",
+      "attribution": "Identité judiciaire / Paris Musées / Musée Carnavalet – Histoire de Paris",
+      "rights": {
+        "status": "cc0",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "license": "CC0-1.0",
+        "terms_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "publisher_terms_url": "https://apicollections.parismusees.paris.fr/cgu",
+        "attribution": "Identité judiciaire / Paris Musées / Musée Carnavalet – Histoire de Paris",
+        "note": "The collection record explicitly marks the reproduction CC0. Paris Musées requests credit to the work, photographer and holding museum."
+      },
+      "evidence": [
+        {
+          "source_id": "carnavalet-ph83254",
+          "locator": "Creator, production date, inscribed title, iconographical description and CC0 image credit"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_catalogue_pinned_reproduction_record_and_visual_comparison",
+        "scope": "Production date, inscribed date, depicted quay, creator, CC0 marking, museum inventory reference and image bytes."
+      },
+      "alt": "Floodwater reaches the shopfronts along Quai des Grands Augustins. People gather by the water and an overturned boat lies in the foreground.",
+      "asset_path": "data/assets/paris-carnavalet-ph83254.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Affaire_crue_de_la_Seine_%28_29_janvier_1910%29_Quai_des_Grands_Augustins._PH83254.jpg",
+        "source_sha256": "cb037b0eb093389c5f1315babe2bd2a647e2a8960633b101e3ada546b078fc60",
+        "sha256": "78051ff9a006f10e4148b78e226e0af37e4a774c2a0bf2a4f74cf3b660675cb3",
+        "modification": "Resized to 1200 pixels on the longest side and re-encoded as JPEG."
+      }
+    }
+  ]
+}

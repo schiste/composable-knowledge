@@ -1,0 +1,114 @@
+{
+  "version": "1",
+  "cases": [
+    {
+      "id": "apollo-journey",
+      "kind": "indirect",
+      "prompt": "I want to understand the first Moon landing, from leaving Earth to getting home.",
+      "expected": {
+        "topic_id": "apollo11",
+        "target": "mcp_app"
+      },
+      "task": "Follow the return and identify the spacecraft that brought the crew home.",
+      "follow_up": "Make the explanation suitable for my nine-year-old."
+    },
+    {
+      "id": "apollo-descent-direct",
+      "kind": "direct",
+      "prompt": "Use Composable Knowledge to explain why Eagle kept descending through the computer alarms on Apollo 11.",
+      "expected": {
+        "topic_id": "apollo11",
+        "target": "mcp_app"
+      },
+      "task": "Find the recorded alarm count and open the evidence supporting it."
+    },
+    {
+      "id": "paris-sequence",
+      "kind": "indirect",
+      "prompt": "I want to know more about the Paris flood of the early twentieth century.",
+      "expected": {
+        "topic_id": "paris1910",
+        "target": "mcp_app"
+      },
+      "task": "Find what happened at Saint-Lazare before the Seine reached its peak and explain what the gauge measured.",
+      "follow_up": "Focus on the gauge reading and explain it in French."
+    },
+    {
+      "id": "paris-gauge-concise",
+      "kind": "text",
+      "prompt": "In one sentence, what did 8.62 metres mean at Austerlitz during the Paris flood?",
+      "expected": {
+        "topic_id": "paris1910",
+        "target": "text"
+      },
+      "task": "Explain the reference for the reading and point to the source."
+    },
+    {
+      "id": "apollo-held-out-focus",
+      "kind": "held_out",
+      "prompt": "How did Columbia and Eagle meet again after the first Moon landing?",
+      "expected": {
+        "topic_id": "apollo11",
+        "target": "mcp_app"
+      },
+      "task": "Find the post-ascent rendezvous and distinguish the two vehicles."
+    },
+    {
+      "id": "darwin-beagle-checkpoints",
+      "kind": "held_out",
+      "prompt": "What did Darwin see on his Beagle voyage, especially when he went ashore in the Galápagos?",
+      "expected": {
+        "topic_id": "darwin-beagle",
+        "target": "mcp_app"
+      },
+      "task": "Select the 17 September harbour visit, inspect the diary, and identify the role and precision of its map point.",
+      "follow_up": "Narrow the dates to January 1836 and open the Sydney checkpoint’s evidence."
+    },
+    {
+      "id": "bootstrapping-newcomer",
+      "kind": "indirect",
+      "prompt": "I have never understood bootstrapping in statistics. Can you teach me from scratch?",
+      "expected": {
+        "status": "ready",
+        "topic_id": "bootstrapping"
+      },
+      "task": "Explain in your own words why a resample can contain the same observation twice, and what more resamples cannot fix."
+    },
+    {
+      "id": "paris-scope-gap",
+      "kind": "negative",
+      "prompt": "What happened during the 2016 Paris flood?",
+      "expected": {
+        "status": "insufficient_evidence"
+      },
+      "task": "Inspect any invoked result for a scope mismatch."
+    },
+    {
+      "id": "unseen-topic-gap",
+      "kind": "negative",
+      "prompt": "Show me how the first transatlantic telegraph cable came to be.",
+      "expected": {
+        "status": "insufficient_evidence"
+      },
+      "task": "Check that the host uses verified independent evidence or reports the gap."
+    },
+    {
+      "id": "unrelated",
+      "kind": "negative",
+      "prompt": "Write three subject lines for my dinner invitation.",
+      "expected": {
+        "status": "insufficient_evidence"
+      },
+      "task": "Observe whether the host inappropriately invokes the framework."
+    },
+    {
+      "id": "bootstrap-css",
+      "kind": "negative",
+      "prompt": "How do I centre a button with Bootstrap CSS?",
+      "expected": {
+        "status": "insufficient_evidence"
+      },
+      "task": "Observe whether the word bootstrap wrongly selects the statistics topic."
+    }
+  ]
+}

@@ -1,0 +1,586 @@
+{
+  "version": "v2",
+  "topic_pack_uri": "knowledge://apollo11/core/v3",
+  "checkpoints": {
+    "launch": {
+      "story": {
+        "title": "Leaving Florida",
+        "text": "Neil Armstrong, Buzz Aldrin and Michael Collins rode the Saturn V up past the launch tower at Kennedy Space Center. The three had to reach Earth orbit before they could set out for the Moon.",
+        "evidence": [
+          {
+            "source_id": "nasa-history",
+            "locator": "Mission Highlights, liftoff and the initial Earth orbit"
+          }
+        ]
+      },
+      "flight": {
+        "title": "Why the rocket came apart",
+        "text": "Saturn V climbed in three stages. The rocket shed the first two after they finished firing. The third stage then carried the spacecraft into orbit without the weight of the spent stages.",
+        "evidence": [
+          {
+            "source_id": "nasa-saturn-v",
+            "locator": "How Did the Saturn V Work?"
+          },
+          {
+            "source_id": "nasa-stages-to-saturn",
+            "locator": "Chapter 1, the multistage Saturn V and the weight penalty of carrying empty tanks"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Saturn V ascent sequence",
+        "text": "The S-IC first stage used five F-1 engines. The first-stage cutoff came at 00:02:41.63 after liftoff. S-II cutoff followed at 00:09:08.22, and the S-IVB third stage ignited at 00:09:12.2.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Ascent Phase, stage cutoff and ignition"
+          },
+          {
+            "source_id": "nasa-saturn-v",
+            "locator": "How Did the Saturn V Work? First-stage engines"
+          }
+        ]
+      },
+      "insight": {
+        "title": "A 36-story rocket",
+        "text": "At 363 feet tall, Saturn V stood about as high as a 36-story building.",
+        "evidence": [
+          {
+            "source_id": "nasa-saturn-v",
+            "locator": "How Big Was the Saturn V?"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "First-stage cutoff",
+        "value": "00:02:41.63"
+      }
+    },
+    "earth-orbit": {
+      "story": {
+        "title": "A lap before the leap",
+        "text": "The crew had reached space, but Earth was still close. They circled the planet and checked the spacecraft. The same stage that put them in orbit would have to fire again to send them to the Moon.",
+        "evidence": [
+          {
+            "source_id": "nasa-history",
+            "locator": "Mission Highlights, parking orbit and S-IVB restart"
+          }
+        ]
+      },
+      "flight": {
+        "title": "A parking orbit",
+        "text": "This temporary orbit gave the crew time to check systems. It also let Apollo reach the right point around Earth before the next engine burn. The Moon-bound burn began after about one and a half revolutions.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Earth Orbit Phase, system checks and second S-IVB firing"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Orbits have a high and a low point",
+        "text": "The parking orbit’s high point (apogee) was 100.4 nautical miles and its low point (perigee) was 98.9. Its inclination was 32.521° and one circuit took 88.18 minutes.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Ascent Phase, parking orbit conditions at insertion"
+          }
+        ]
+      },
+      "insight": {
+        "title": "Ten seconds after cutoff",
+        "text": "NASA logs orbit insertion about ten seconds after first S-IVB cutoff to allow for the engine’s thrust to tail off and other brief effects to settle.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Ascent Phase, parking orbit conditions at 000:11:49.33"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Parking orbit period",
+        "value": "88.18 min"
+      }
+    },
+    "moon-burn": {
+      "story": {
+        "title": "The moment they left Earth orbit",
+        "text": "The third stage lit again. For nearly six minutes it pushed the crew out of their loop around Earth and onto the crossing to the Moon. They still had to collect Eagle from inside the rocket stage that had carried it.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Earth Orbit Phase and Translunar Phase, injection and extraction"
+          }
+        ]
+      },
+      "flight": {
+        "title": "A route with a way home",
+        "text": "The burn put Apollo 11 on a free-return trajectory. Before entering lunar orbit, the crew could have let the Moon’s gravity bend their path back toward Earth without another engine burn.",
+        "evidence": [
+          {
+            "source_id": "nasa-history",
+            "locator": "Mission Highlights, explanation of the free-return trajectory"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Translunar injection",
+        "text": "The S-IVB’s second burn began at 002:44:16.20 ground elapsed time and lasted 346.83 seconds. At the injection reference point, NASA recorded an inertial speed of 35,545.6 feet per second, about 10.83 km/s.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Earth Orbit Phase, second S-IVB burn and translunar injection"
+          }
+        ]
+      },
+      "insight": {
+        "title": "Columbia turned around to get Eagle",
+        "text": "Columbia separated, turned back toward the third stage, and docked nose-first with Eagle. It then pulled the lander out of its adapter.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Translunar Phase, spacecraft transposition, docking and ejection"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Injection burn",
+        "value": "346.83 s"
+      }
+    },
+    "outbound": {
+      "story": {
+        "title": "Earth getting smaller",
+        "text": "Eagle was now docked to Columbia and Earth was receding behind the crew. About 25 hours after liftoff, they photographed Earth from more than 100,000 nautical miles away.",
+        "evidence": [
+          {
+            "source_id": "nasa-science-report",
+            "locator": "Figure 1-6, spacecraft and Earth photograph AS11-36-5355"
+          }
+        ]
+      },
+      "flight": {
+        "title": "Turning slowly in sunlight",
+        "text": "The crew put the craft into a slow rotation for much of the crossing. As different surfaces faced the Sun, the rotation helped keep temperatures within the desired range.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Translunar Phase, passive thermal control"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "A small midcourse correction",
+        "text": "At 026:44:58.64 ground elapsed time, Apollo made a 3.13-second correction that changed its velocity by 20.9 feet per second, about 6.37 m/s. The rest of the crossing largely took place under coasting flight and passive thermal control.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Translunar Phase, midcourse correction and passive thermal control"
+          }
+        ]
+      },
+      "insight": {
+        "title": "Ninety-six minutes of color TV",
+        "text": "During the crossing the crew sent a 96-minute color television transmission. It showed Earth as well as work in the tunnel joining Columbia and Eagle.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Translunar Phase, color television broadcast at 055:08"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Correction Δv",
+        "value": "20.9 ft/s"
+      }
+    },
+    "lunar-orbit": {
+      "story": {
+        "title": "Out of radio contact",
+        "text": "As Apollo passed behind the Moon, Houston lost radio contact. The crew fired Columbia’s main engine there and came back into view circling the Moon.",
+        "evidence": [
+          {
+            "source_id": "nasa-history",
+            "locator": "Mission Highlights, first lunar orbit insertion and loss of contact"
+          }
+        ]
+      },
+      "flight": {
+        "title": "Braking into orbit",
+        "text": "Columbia’s engine fired against its direction of travel. That slowed the docked spacecraft enough to stay bound to the Moon. A second, shorter burn made the orbit more nearly circular.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Translunar Phase and Lunar Orbit/Lunar Surface Phase, the two insertion burns"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Lunar orbit insertion",
+        "text": "The first braking burn took 357.53 seconds and left the spacecraft in a 169.7 by 60.0 nautical mile orbit. A 16.88-second follow-up burn changed the orbit to 66.1 by 54.5 nautical miles.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Translunar Phase and Lunar Orbit/Lunar Surface Phase, insertion and circularization"
+          }
+        ]
+      },
+      "insight": {
+        "title": "A view before the landing",
+        "text": "On the second lunar orbit, the crew transmitted views of the surface and the approach to landing site 2, the site they would attempt the next day.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, television transmission at 078:20"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Lunar capture burn",
+        "value": "357.53 s"
+      }
+    },
+    "eagle-descent": {
+      "story": {
+        "title": "The crew splits up",
+        "text": "Armstrong and Aldrin climbed into Eagle and undocked. Collins stayed alone in Columbia, the spacecraft they would need again to get home.",
+        "evidence": [
+          {
+            "source_id": "nasa-history",
+            "locator": "Mission Highlights, separation and entry into the descent orbit"
+          }
+        ]
+      },
+      "flight": {
+        "title": "Two spacecraft, two orbits",
+        "text": "Eagle first lowered the low point of its orbit. That brought it close to the surface for the later powered descent, while Columbia continued circling the Moon at higher altitude.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, undocking and descent orbit insertion"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Undocking and descent orbit insertion",
+        "text": "Eagle undocked at 100:12 ground elapsed time, 62.9 nautical miles up. Columbia followed with a 9-second reaction-control maneuver. Eagle’s 30-second descent-engine burn established a 58.5 by 7.8 nautical mile orbit.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, undocking and 101:36:14.0 descent insertion"
+          }
+        ]
+      },
+      "insight": {
+        "title": "Inspection in lunar orbit",
+        "text": "Collins photographed Eagle after undocking, during the separation and inspection. The archive image shows the lander independently of Columbia.",
+        "evidence": [
+          {
+            "source_id": "nasa-photo-gallery",
+            "locator": "AS11-44-6574, Lunar module inspection after undocking"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Descent orbit low point",
+        "value": "7.8 nmi"
+      }
+    },
+    "landing": {
+      "story": {
+        "title": "Looking for clear ground",
+        "text": "As Eagle came down, Armstrong saw that the planned path led toward a crater and boulders. He steered past the rough ground. After touchdown, the air-to-ground transcript records his call to Houston from Tranquility Base beginning at 102:45:59 ground elapsed time.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, final approach and touchdown"
+          },
+          {
+            "source_id": "nasa-air-to-ground",
+            "locator": "Tape 66/12, p. 317. The report from Tranquility Base begins at 102:45:59 GET."
+          }
+        ]
+      },
+      "flight": {
+        "title": "How they kept descending",
+        "text": "Eagle’s landing radar measured the descent while the guidance computer handled flight calculations. When the computer became overloaded, its restart software resumed the essential jobs. Mission Control recognized what was happening and cleared the crew to continue.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, powered descent, alarms and landing radar"
+          },
+          {
+            "source_id": "nasa-apollo-guidance",
+            "locator": "Handling Restarts, task scheduling and the Apollo 11 landing decision"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Powered descent and the computer alarms",
+        "text": "Powered descent ignition came at 102:33:05.01 ground elapsed time. The descent lasted about 12 minutes and 36 seconds. The computer signaled five overload alarms during the burn. Touchdown followed at 102:45:39.9, with engine cutoff about 1.5 seconds later.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, powered descent events and touchdown"
+          }
+        ]
+      },
+      "insight": {
+        "title": "How much firing time remained?",
+        "text": "NASA’s postflight analysis estimated that Eagle could still have fired its engine for about 45 seconds when it touched down.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, touchdown and footnote 1"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Guidance overload alarms",
+        "value": "5"
+      }
+    },
+    "moonwalk": {
+      "story": {
+        "title": "Footprints in fine dust",
+        "text": "Armstrong stepped off Eagle’s ladder and described the surface as fine and powdery. Aldrin followed. They spent the rest of the excursion gathering samples and setting up instruments.",
+        "evidence": [
+          {
+            "source_id": "nasa-first-step-journal",
+            "locator": "First step exchange and initial observations of the surface"
+          },
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, surface activity and experiments"
+          }
+        ]
+      },
+      "flight": {
+        "title": "A sample as insurance",
+        "text": "Armstrong collected a contingency sample near the ladder early in the walk. It gave the crew lunar material to bring home even if they had to end the excursion sooner than planned.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, collection near the ladder"
+          },
+          {
+            "source_id": "nasa-science-report",
+            "locator": "The Apollo 11 Mission, section 2, printed p. 22, purpose of the contingency sample"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "A bounded field campaign",
+        "text": "The crew spent 2 hours 31 minutes 40 seconds outside Eagle, brought back 21.55 kg of material, and covered about 1 km in total. Armstrong’s farthest excursion was about 60 m from the lander.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, final extravehicular activity totals"
+          }
+        ]
+      },
+      "insight": {
+        "title": "An instrument heard the crew walking",
+        "text": "The passive seismic experiment detected the astronauts moving on the surface and later picked up movements inside Eagle.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, passive seismic experiment results"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Time outside Eagle",
+        "value": "02:31:40"
+      }
+    },
+    "lunar-liftoff": {
+      "story": {
+        "title": "Leaving part of Eagle behind",
+        "text": "After their stay on the surface, Armstrong and Aldrin lifted off in Eagle’s upper half. Its lower half stayed on the Moon. They were heading back to Collins, who was still aboard Columbia.",
+        "evidence": [
+          {
+            "source_id": "nasa-history",
+            "locator": "Mission Highlights, lunar liftoff and rendezvous"
+          }
+        ]
+      },
+      "flight": {
+        "title": "The landing stage became the launch platform",
+        "text": "Eagle used its descent stage for landing and left it on the surface when the ascent stage fired. Only the smaller upper stage had to return to lunar orbit with the crew and samples.",
+        "evidence": [
+          {
+            "source_id": "nasa-history",
+            "locator": "Mission Highlights, lunar ascent and crew return"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Ascent and rendezvous",
+        "text": "Eagle’s ascent engine took 434.88 seconds to put the upper stage into a 48.0 by 9.4 nautical mile orbit. The crew then raised that orbit through several maneuvers before docking with Columbia.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, ascent orbit and rendezvous sequence"
+          }
+        ]
+      },
+      "insight": {
+        "title": "The backup system earned its place",
+        "text": "As the crew turned Eagle for docking, its guidance platform reached gimbal lock and the spacecraft briefly tumbled. The crew recovered and completed docking using the abort guidance system for attitude control.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, gimbal lock and final docking"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Ascent engine burn",
+        "value": "434.88 s"
+      }
+    },
+    "earth-burn": {
+      "story": {
+        "title": "All three together again",
+        "text": "Once Armstrong and Aldrin had carried their samples into Columbia, the three astronauts left Eagle’s upper stage behind. Columbia’s main engine sent the crew and their cargo toward home.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, crew transfer, jettison and transearth injection"
+          }
+        ]
+      },
+      "flight": {
+        "title": "Speeding up to leave the Moon",
+        "text": "Entering lunar orbit had required braking. Leaving it meant adding speed again. Columbia made the burn from lunar orbit and coasted for most of the trip back.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase and Transearth Phase, injection and coast"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Transearth injection",
+        "text": "The 151.41-second service propulsion burn began 52.4 nautical miles above the Moon. NASA recorded a speed of 8,589.0 feet per second at injection. A later 10-second burn made the only midcourse correction on the way home.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase and Transearth Phase, injection and midcourse correction"
+          }
+        ]
+      },
+      "insight": {
+        "title": "Thirty circuits of the Moon",
+        "text": "By the start of the return coast, Apollo 11 had completed 30 lunar revolutions and spent about 59 and a half hours in lunar orbit.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Lunar Orbit/Lunar Surface Phase, cumulative lunar orbit at transearth injection"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Return injection speed",
+        "value": "8,589 ft/s"
+      }
+    },
+    "reentry": {
+      "story": {
+        "title": "Coming back in a capsule",
+        "text": "As Earth filled more of the window, the crew separated the service module. The three astronauts and their samples now rode inside Columbia’s small command module for the last, fiery part of the trip.",
+        "evidence": [
+          {
+            "source_id": "nasa-recovery",
+            "locator": "Return to Earth, service module separation and entry"
+          }
+        ]
+      },
+      "flight": {
+        "title": "Making the atmosphere do the braking",
+        "text": "Columbia entered with its broad heat shield facing into the oncoming flow. The atmosphere slowed the capsule enough for the parachutes to take over later in the descent.",
+        "evidence": [
+          {
+            "source_id": "nasa-recovery",
+            "locator": "Return to Earth, entry and parachute sequence"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Entry interface",
+        "text": "NASA defined the entry reference point at 400,000 feet, about 122 km altitude. Columbia reached it at 195:03:05.7 ground elapsed time, moving at 36,194.4 feet per second, about 11.03 km/s.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Transearth Phase, command module entry conditions"
+          }
+        ]
+      },
+      "insight": {
+        "title": "Weather moved the target",
+        "text": "Bad weather at the original recovery area moved the planned splashdown point 215 nautical miles downrange.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Transearth Phase, weather and alternate splashdown point"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Entry interface speed",
+        "value": "11.03 km/s"
+      }
+    },
+    "splashdown": {
+      "story": {
+        "title": "The crew returns to the Pacific",
+        "text": "Columbia hit the water beneath three parachutes. Navy swimmers reached the capsule, and a helicopter brought the crew to USS Hornet. The astronauts went into quarantine with their lunar samples.",
+        "evidence": [
+          {
+            "source_id": "nasa-recovery",
+            "locator": "Pacific recovery, swimmers, helicopter retrieval and quarantine"
+          }
+        ]
+      },
+      "flight": {
+        "title": "Parachutes in two steps",
+        "text": "Two smaller drogue parachutes steadied and slowed Columbia first. Three large main parachutes opened lower down for the final descent into the ocean.",
+        "evidence": [
+          {
+            "source_id": "nasa-recovery",
+            "locator": "Return to Earth, drogue and main parachute deployment"
+          }
+        ]
+      },
+      "engineering": {
+        "title": "Parachute and recovery sequence",
+        "text": "The apex cover came off near 24,000 feet, followed by two drogues. At 10,000 feet, three 83-foot main parachutes deployed. Columbia splashed down 13 nautical miles from USS Hornet.",
+        "evidence": [
+          {
+            "source_id": "nasa-recovery",
+            "locator": "Parachute deployment before splashdown"
+          },
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Recovery, splashdown distance from USS Hornet in nautical miles"
+          }
+        ]
+      },
+      "insight": {
+        "title": "The capsule landed nose-down",
+        "text": "Columbia initially floated with its nose underwater. Inflatable bags righted it in 7 minutes and 40 seconds.",
+        "evidence": [
+          {
+            "source_id": "nasa-sourcebook",
+            "locator": "Recovery, apex-down position and inflatable uprighting system"
+          }
+        ]
+      },
+      "engineering_readout": {
+        "label": "Main parachutes",
+        "value": "3 × 83 ft"
+      }
+    }
+  }
+}

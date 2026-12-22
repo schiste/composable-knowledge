@@ -1,0 +1,19 @@
+{
+  "topic_pack_uri": "knowledge://paris1910/core/v1",
+  "language": "en",
+  "scenes": [
+    {
+      "id": "peak",
+      "version": "0.1",
+      "event_id": "peak",
+      "title": "Reading the Seine at Austerlitz",
+      "question": "What did 8.62 m measure?",
+      "answer": {
+        "text": "On 28 January 1910 the Pont d’Austerlitz gauge read 8.62 metres. That was the Seine’s level relative to the zero mark of that gauge. To find the floodwater depth on a particular street, you’d need information about that street.",
+        "claim_ids": ["gauge-peak"]
+      },
+      "media": {"media_id": "quai-photo-carnavalet", "role": "archival_context"},
+      "readout": {"source": "claim_measurement", "claim_id": "gauge-peak"}
+    }
+  ]
+}

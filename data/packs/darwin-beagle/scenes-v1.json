@@ -1,0 +1,76 @@
+{
+  "topic_pack_uri": "knowledge://darwin-beagle/core/v1",
+  "language": "en",
+  "scenes": [
+    {
+      "id": "departure",
+      "version": "0.1",
+      "event_id": "departure",
+      "title": "Darwin boards as a companion",
+      "question": "Who commanded the Beagle, and why was Darwin aboard?",
+      "answer": {
+        "text": "Captain Robert FitzRoy commanded the ship. Darwin joined as FitzRoy’s companion and used the voyage to study natural history. The Beagle finally sailed from Plymouth on 27 December 1831.",
+        "claim_ids": [
+          "darwin-and-fitzroy",
+          "beagle-left-plymouth"
+        ]
+      }
+    },
+    {
+      "id": "praia",
+      "version": "0.1",
+      "event_id": "praia",
+      "title": "Darwin reads the landscape",
+      "question": "What did Darwin notice before landing in Cape Verde?",
+      "answer": {
+        "text": "As the Beagle approached Praia Bay, Darwin described dry land rising in steps. He attributed the shape of the landscape to earlier volcanic activity.",
+        "claim_ids": [
+          "beagle-anchored-praia",
+          "darwin-observed-praia"
+        ]
+      }
+    },
+    {
+      "id": "san-cristobal",
+      "version": "0.1",
+      "event_id": "san-cristobal",
+      "title": "Darwin explores a Galápagos shore",
+      "question": "What did Darwin record ashore on 17 September 1835?",
+      "answer": {
+        "text": "After the Beagle moved into St Stephens Harbour, now Puerto Grande, Darwin recorded dark lizards on the black lava at the shore and collected flowers.",
+        "claim_ids": [
+          "beagle-moved-st-stephens",
+          "darwin-observed-shore"
+        ]
+      }
+    },
+    {
+      "id": "sydney",
+      "version": "0.1",
+      "event_id": "sydney",
+      "title": "The Beagle enters Sydney Cove",
+      "question": "What did Darwin see when the Beagle anchored in Sydney Cove?",
+      "answer": {
+        "text": "Darwin described large ships inside the cove and warehouses around it. He walked through Sydney that evening.",
+        "claim_ids": [
+          "beagle-anchored-sydney",
+          "darwin-recorded-sydney-cove"
+        ]
+      }
+    },
+    {
+      "id": "falmouth",
+      "version": "0.1",
+      "event_id": "falmouth",
+      "title": "Darwin heads home overland",
+      "question": "Where did Darwin leave the Beagle?",
+      "answer": {
+        "text": "Darwin left the Beagle after it anchored at Falmouth on 2 October 1836. That night he took the mail coach toward Shrewsbury.",
+        "claim_ids": [
+          "beagle-anchored-falmouth",
+          "darwin-left-for-shrewsbury"
+        ]
+      }
+    }
+  ]
+}

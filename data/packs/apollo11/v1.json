@@ -1,0 +1,406 @@
+{
+  "id": "apollo11",
+  "uri": "knowledge://apollo11/core/v1",
+  "version": "v1",
+  "title": "Apollo 11",
+  "summary": "Follow the 1969 mission from launch to the first crewed Moon landing, the moonwalk and the Pacific splashdown. Mission dates use Universal Time.",
+  "scope": {
+    "from": "1969-07-16",
+    "through": "1969-07-24"
+  },
+  "languages": [
+    "en"
+  ],
+  "aliases": [
+    "Apollo 11",
+    "first Moon landing",
+    "Neil Armstrong",
+    "Buzz Aldrin",
+    "Tranquility Base"
+  ],
+  "identifiers": [
+    {
+      "id": "Q43653",
+      "label": "Apollo 11",
+      "provider_id": "wikidata",
+      "revision": 2570300573,
+      "url": "https://www.wikidata.org/w/index.php?title=Q43653&oldid=2570300573",
+      "use": "topic_identification",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "bounded_item_lookup",
+        "scope": "Item identity and label for topic discovery."
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    }
+  ],
+  "publication": {
+    "status": "curated",
+    "published_on": "2026-12-01",
+    "import_method": "bounded_manual_review"
+  },
+  "sources": [
+    {
+      "id": "nasa-nssdca",
+      "title": "Apollo 11 mission data",
+      "provider_id": "nasa",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo11info.html",
+      "upstream_id": "1969-059A",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_page",
+        "scope": "Mission date and time fields, Sea of Tranquility location and rounded lunar coordinates."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": null,
+        "attribution": null,
+        "note": null
+      },
+      "credit": "NASA / NSSDCA"
+    },
+    {
+      "id": "nasa-sourcebook",
+      "title": "Apollo by the Numbers: Apollo 11",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm",
+      "upstream_id": "NASA SP-2000-4029",
+      "version": "NASA SP-2000-4029",
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_page",
+        "scope": "Apollo 11 mission chronology with both GMT and Eastern daylight times."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": null,
+        "attribution": null,
+        "note": null
+      },
+      "credit": "NASA"
+    },
+    {
+      "id": "nasa-history",
+      "title": "Apollo 11 Mission Overview",
+      "provider_id": "nasa",
+      "url": "https://www.nasa.gov/history/apollo-11-mission-overview/",
+      "upstream_id": "apollo-11-mission-overview",
+      "version": null,
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_page",
+        "scope": "Mission Highlights section for launch, crew, landing and splashdown place."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": null,
+        "attribution": null,
+        "note": null
+      },
+      "credit": "NASA"
+    },
+    {
+      "id": "nasa-as11-40-5903",
+      "title": "Astronaut on the Moon",
+      "provider_id": "nasa",
+      "url": "https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_40_5903.html",
+      "upstream_id": "AS11-40-5903",
+      "version": "2015-09-24",
+      "retrieved_on": "2026-12-01",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_photo_record_and_asset",
+        "scope": "Photo ID, photographer, subject and Universal Time date. The caption and mission record support the landing area; photo coordinate metadata was excluded."
+      },
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "Neil Armstrong / NASA",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "credit": "Neil Armstrong / NASA"
+    }
+  ],
+  "claims": [
+    {
+      "id": "mission-launched",
+      "title": "Apollo 11 launched",
+      "statement": "Apollo 11 launched on 16 July 1969 with Neil Armstrong, Michael Collins and Buzz Aldrin aboard.",
+      "evidence": [
+        {
+          "source_id": "nasa-nssdca",
+          "locator": "Launched and crew fields"
+        },
+        {
+          "source_id": "nasa-history",
+          "locator": "Mission Highlights, first paragraph"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "lunar-landing",
+      "title": "Eagle landed",
+      "statement": "The lunar module Eagle landed in the Sea of Tranquility on 20 July 1969 (UT).",
+      "evidence": [
+        {
+          "source_id": "nasa-nssdca",
+          "locator": "Landed on Moon and Landing Site fields"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "first-step",
+      "title": "First steps on the Moon",
+      "statement": "Neil Armstrong first stepped onto the lunar surface on 21 July 1969 at 02:56 GMT, still 20 July in the eastern United States.",
+      "evidence": [
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Surface operations, first contact with lunar surface"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "pacific-splashdown",
+      "title": "Pacific splashdown",
+      "statement": "Apollo 11 returned to Earth and splashed down in the Pacific Ocean on 24 July 1969.",
+      "evidence": [
+        {
+          "source_id": "nasa-nssdca",
+          "locator": "Returned to Earth field"
+        },
+        {
+          "source_id": "nasa-history",
+          "locator": "Mission Highlights, re-entry and splashdown paragraph"
+        }
+      ],
+      "measurement": null,
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "launch",
+      "title": "Launch from Florida",
+      "date": {
+        "from": "1969-07-16",
+        "through": "1969-07-16",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "mission-launched"
+      ],
+      "place_ids": [
+        "kennedy"
+      ]
+    },
+    {
+      "id": "landing",
+      "title": "Eagle landed on the Moon",
+      "date": {
+        "from": "1969-07-20",
+        "through": "1969-07-20",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "lunar-landing"
+      ],
+      "place_ids": [
+        "tranquility"
+      ]
+    },
+    {
+      "id": "moonwalk",
+      "title": "First moonwalk",
+      "date": {
+        "from": "1969-07-21",
+        "through": "1969-07-21",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "first-step"
+      ],
+      "place_ids": [
+        "tranquility"
+      ]
+    },
+    {
+      "id": "splashdown",
+      "title": "Pacific splashdown",
+      "date": {
+        "from": "1969-07-24",
+        "through": "1969-07-24",
+        "precision": "day"
+      },
+      "claim_ids": [
+        "pacific-splashdown"
+      ],
+      "place_ids": [
+        "pacific"
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": "kennedy",
+      "title": "Kennedy Space Center",
+      "role": "launch_site",
+      "geometry": null,
+      "geometry_note": "The mission record names the launch site. This pack does not admit a launch pad coordinate.",
+      "evidence": [
+        {
+          "source_id": "nasa-history",
+          "locator": "Mission Highlights, launch paragraph"
+        },
+        {
+          "source_id": "nasa-sourcebook",
+          "locator": "Launch Pad 39A"
+        }
+      ]
+    },
+    {
+      "id": "tranquility",
+      "title": "Tranquility Base, Moon",
+      "role": "landing_site",
+      "geometry": null,
+      "geometry_note": "NASA lists the lunar landing site at about 0.67° N, 23.47° E. Lunar coordinates are given here in text.",
+      "evidence": [
+        {
+          "source_id": "nasa-nssdca",
+          "locator": "Landing Site field"
+        }
+      ]
+    },
+    {
+      "id": "pacific",
+      "title": "Pacific splashdown site",
+      "role": "recovery_site",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -169.15,
+          13.317
+        ],
+        "role": "spacecraft_splashdown",
+        "precision": "one_arc_minute",
+        "source_id": "nasa-history"
+      },
+      "geometry_note": "NASA reports 13°19′ N, 169°09′ W.",
+      "evidence": [
+        {
+          "source_id": "nasa-history",
+          "locator": "Mission Highlights, splashdown coordinates"
+        }
+      ]
+    }
+  ],
+  "media": [
+    {
+      "id": "aldrin-photo",
+      "title": "Buzz Aldrin during the Apollo 11 moonwalk",
+      "date": {
+        "from": "1969-07-21",
+        "through": "1969-07-21",
+        "precision": "day"
+      },
+      "place_ids": [
+        "tranquility"
+      ],
+      "event_ids": [
+        "moonwalk"
+      ],
+      "source_id": "nasa-as11-40-5903",
+      "url": "https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_40_5903.html",
+      "attribution": "Neil Armstrong / NASA",
+      "rights": {
+        "status": "educational_media",
+        "link": true,
+        "embed": true,
+        "copy": true,
+        "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "Neil Armstrong / NASA",
+        "note": "Checked for factual educational and informational display and offline copying with credit. Promotions and implied endorsement are outside the permitted use recorded here."
+      },
+      "alt": "Buzz Aldrin stands on the lunar surface, with Neil Armstrong and part of the lunar module reflected in his visor.",
+      "asset_path": "data/assets/as11-40-5903.jpg",
+      "asset": {
+        "mime_type": "image/jpeg",
+        "source_url": "https://nssdc.gsfc.nasa.gov/imgcat/higher_res/apollo/as11_40_5903.jpg",
+        "source_sha256": "5faf379bb46f48ef253ce0d8f2db0a4a716d833932b8c8d2362a4ab9631edcd3",
+        "sha256": "896abf6e5307fe00735cdff4d73f6912fdef8cdc9ab4dbeee819bd404d239dec",
+        "modification": "Resized to 1200 pixels on the longest side and re-encoded as JPEG."
+      },
+      "evidence": [
+        {
+          "source_id": "nasa-as11-40-5903",
+          "locator": "Photo caption, NASA Image ID and Date/Time (UT)"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-01",
+        "reviewer": "Composable Knowledge",
+        "method": "publisher_photo_metadata_and_mission_chronology",
+        "scope": "Depicted person, moonwalk, Universal Time date and asset credit."
+      }
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 """Build the GitHub Pages site from the landing page and a fresh Apollo 11 export."""
 
 import argparse
-from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from urllib.parse import urlsplit
@@ -11,20 +11,9 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = "https://schiste.github.io/composable-knowledge/"
+REFERENCE = re.compile(r'\b(?:href|src)="([^"]+)"')
 PREVIEW = "data/assets/as11-44-6550.jpg"
 PREVIEW_ALT = "Earth rising above the lunar horizon, photographed by the Apollo 11 crew"
-
-
-class References(HTMLParser):
-    """Collect the addresses a page links to or loads."""
-
-    def __init__(self, text):
-        super().__init__()
-        self.values = []
-        self.feed(text)
-
-    def handle_starttag(self, tag, attributes):
-        self.values += [value for name, value in attributes if name in ("href", "src") and value]
 
 
 def share_tags(path):
@@ -35,12 +24,6 @@ def share_tags(path):
         f'<meta property="og:image:alt" content="{PREVIEW_ALT}">',
         '<meta name="twitter:card" content="summary_large_image">',
     ])
-
-
-def insert(text, marker, addition):
-    if text.count(marker) != 1:
-        raise SystemExit(f"Expected one {marker!r}, found {text.count(marker)}")
-    return text.replace(marker, addition)
 
 
 def build(binary, output):
@@ -54,8 +37,11 @@ def build(binary, output):
     apollo.write_text(f"{head}  {share_tags('apollo-11/')}\n  <style>{body}", encoding="utf-8")
 
     landing = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    marker = "<!--__SITE_META__-->"
+    if landing.count(marker) != 1:
+        raise SystemExit(f"Expected one {marker} in site/index.html")
     social = '<meta property="og:title" content="Composable Knowledge">\n  ' + share_tags("")
-    (output / "index.html").write_text(insert(landing, "<!--__SITE_META__-->", social), encoding="utf-8")
+    (output / "index.html").write_text(landing.replace(marker, social), encoding="utf-8")
     shutil.copyfile(ROOT / PREVIEW, output / "earthrise.jpg")
     # Serve the files as they are, without the Jekyll build.
     (output / ".nojekyll").touch()
@@ -66,7 +52,7 @@ def check(output, apollo):
     """Every local link on the landing page must reach a file, and every fragment a checkpoint."""
     data = apollo.read_text(encoding="utf-8").split('id="view-data">', 1)[1].split("</script>", 1)[0]
     checkpoints = {event["id"] for event in json.loads(data)["events"]}
-    for value in References((output / "index.html").read_text(encoding="utf-8")).values:
+    for value in REFERENCE.findall((output / "index.html").read_text(encoding="utf-8")):
         link = urlsplit(value)
         if link.scheme:
             continue

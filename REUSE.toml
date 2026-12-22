@@ -25,7 +25,7 @@ SPDX-FileCopyrightText = ["2026 Christophe Henner and Composable Knowledge contr
 SPDX-License-Identifier = "MIT AND Apache-2.0"
 
 [[annotations]]
-path = ["LICENSE", "Cargo.toml", "build.rs", "Cargo.lock", "Procfile", "web/**", "REUSE.toml", ".gitattributes", ".aethyme/gates.toml", ".github/**", "scripts/**", "schemas/**", "src/**", "tests/**"]
+path = ["LICENSE", "Cargo.toml", "build.rs", "Cargo.lock", "Procfile", "web/**", "REUSE.toml", ".gitattributes", ".aethyme/gates.toml", ".github/**", "scripts/**", "site/**", "schemas/**", "src/**", "tests/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Christophe Henner and Composable Knowledge contributors"
 SPDX-License-Identifier = "MIT"

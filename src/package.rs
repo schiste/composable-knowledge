@@ -49,16 +49,56 @@ pub struct Pack {
     pub events: Vec<Event>,
     pub places: Vec<Place>,
     pub media: Vec<Media>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lab: Option<Lab>,
     #[serde(flatten)]
     pub metadata: BTreeMap<String, serde_json::Value>,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+/// Datasets and graded lessons for a pack whose subject is a method.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Lab {
+    pub datasets: Vec<LabDataset>,
+    pub lessons: Vec<LabLesson>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct LabDataset {
+    pub id: String,
+    pub label: String,
+    pub quantity: String,
+    pub unit: String,
+    pub note: String,
+    pub values: Vec<f64>,
+    /// Empty only for values invented for the lesson. The note must say so.
+    pub evidence: Vec<Citation>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct LabLesson {
+    pub scene_id: String,
+    pub level: String,
+    pub task: String,
+    pub check: LabCheck,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct LabCheck {
+    pub question: String,
+    pub options: Vec<String>,
+    pub answer: usize,
+    pub explanation: String,
+    pub claim_ids: Vec<String>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub enum Presentation {
     #[serde(rename = "apollo11-flight@0.1")]
     Apollo11Flight,
     #[serde(rename = "checkpoint-journey@0.1")]
     CheckpointJourney,
+    #[serde(rename = "resampling-lab@0.1")]
+    ResamplingLab,
 }
 
 /// A host may select a different registered layout while retaining the evidence.
@@ -1520,8 +1560,24 @@ pub struct View {
     pub components: Vec<Component>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub scenes: Vec<ViewScene>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lab: Option<ViewLab>,
     pub initial_state: SelectionState,
     pub fallback: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ViewLab {
+    pub datasets: Vec<LabDataset>,
+    pub lessons: Vec<ViewLesson>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ViewLesson {
+    #[serde(flatten)]
+    pub lesson: LabLesson,
+    #[serde(flatten)]
+    pub references: References,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -1828,6 +1884,29 @@ fn orientation_view(reference: &OrientationPlaceRef, french: bool) -> Option<Vie
 }
 
 /// Construct user-facing delivery data from a validated draft and its pinned pack.
+fn lab_view(draft: &Draft, pack: &Pack) -> Option<ViewLab> {
+    let lab = pack.lab.as_ref()?;
+    if draft.layout.is_some() || pack.presentation != Some(Presentation::ResamplingLab) {
+        return None;
+    }
+    let lessons: Vec<_> = lab
+        .lessons
+        .iter()
+        .filter(|lesson| draft.scenes.iter().any(|scene| scene.id == lesson.scene_id))
+        .map(|lesson| ViewLesson {
+            lesson: lesson.clone(),
+            references: References::new(
+                selected_claims(pack, &lesson.check.claim_ids)
+                    .flat_map(|claim| claim.evidence.iter().cloned()),
+            ),
+        })
+        .collect();
+    (!lessons.is_empty()).then(|| ViewLab {
+        datasets: lab.datasets.clone(),
+        lessons,
+    })
+}
+
 pub fn build_view(draft: &Draft, pack: &Pack) -> View {
     let french = draft.intent.language.split('-').next() == Some("fr");
     let references = |ids: &[String]| {
@@ -1971,6 +2050,7 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
             })
         })
         .collect();
+    let lab = lab_view(draft, pack);
     let used: BTreeSet<_> = narrative
         .iter()
         .map(|record| &record.references)
@@ -1981,7 +2061,16 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
             std::iter::once(&scene.answer.references)
                 .chain(scene.readout.iter().map(|readout| &readout.references))
         }))
+        .chain(
+            lab.iter()
+                .flat_map(|lab| lab.lessons.iter().map(|lesson| &lesson.references)),
+        )
         .flat_map(|references| references.source_ids.iter())
+        .chain(lab.iter().flat_map(|lab| {
+            lab.datasets
+                .iter()
+                .flat_map(|dataset| dataset.evidence.iter().map(|citation| &citation.source_id))
+        }))
         .chain(
             events
                 .iter()
@@ -2062,6 +2151,7 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
         sources,
         components: draft.components.clone(),
         scenes,
+        lab,
         initial_state: draft
             .interaction
             .as_ref()

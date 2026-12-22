@@ -11,11 +11,17 @@ const LICENSE: &str = include_str!("../LICENSE");
 const HTML: &str = include_str!("../web/view.html");
 const CSS: &str = include_str!("../web/view.css");
 const JS: &str = concat!(
+    include_str!("../web/mission-motion.js"),
+    "\n",
     include_str!("../web/mission.js"),
     "\n",
     include_str!("../web/journey-land.js"),
     "\n",
     include_str!("../web/journey.js"),
+    "\n",
+    include_str!("../web/lab-math.js"),
+    "\n",
+    include_str!("../web/lab.js"),
     "\n",
     include_str!("../web/view.js")
 );
@@ -25,6 +31,8 @@ const MISSION_HTML: &str = include_str!("../web/mission.html");
 const MISSION_CSS: &str = include_str!("../web/mission.css");
 const JOURNEY_HTML: &str = include_str!("../web/journey.html");
 const JOURNEY_CSS: &str = include_str!("../web/journey.css");
+const LAB_HTML: &str = include_str!("../web/lab.html");
+const LAB_CSS: &str = include_str!("../web/lab.css");
 
 fn asset_preview(media: &Media) -> Option<String> {
     let path = media.asset_path.as_deref()?;
@@ -120,12 +128,13 @@ fn document(head: &str, script: &str, data: &str, fallback: &str) -> String {
     );
     HTML.replacen(
         "/*__VIEW_CSS__*/",
-        &format!("{CSS}\n{MISSION_CSS}\n{JOURNEY_CSS}"),
+        &format!("{CSS}\n{MISSION_CSS}\n{JOURNEY_CSS}\n{LAB_CSS}"),
         1,
     )
     .replacen("<!--__PAGE_HEAD__-->", head, 1)
     .replacen("<!--__MISSION_HTML__-->", MISSION_HTML, 1)
     .replacen("<!--__JOURNEY_HTML__-->", JOURNEY_HTML, 1)
+    .replacen("<!--__LAB_HTML__-->", LAB_HTML, 1)
     .replacen("/*__VIEW_JS__*/", &script, 1)
     .replacen("__VIEW_DATA__", data, 1)
     .replacen("__TEXT_FALLBACK__", &escape_html(fallback), 1)

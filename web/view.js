@@ -97,6 +97,7 @@
   let sendLink;
   let unmountMission;
   let unmountJourney;
+  let unmountLab;
   const dialog = byId("source-dialog");
   const dateFilter = byId("date-filter");
   const from = dateFilter.elements.namedItem("from");
@@ -214,7 +215,7 @@
       return;
     }
     opener = trigger;
-    byId("source-title").textContent = "Checkpoint sources";
+    byId("source-title").textContent = "Sources";
     const details = byId("source-details");
     details.replaceChildren();
     const list = el("ul", "", "source-list");
@@ -627,11 +628,13 @@
     unmountMission = undefined;
     unmountJourney?.();
     unmountJourney = undefined;
+    unmountLab?.();
+    unmountLab = undefined;
     const records = byId("journey-records");
     if (records.contains(byId("experience"))) records.after(byId("experience"));
     records.hidden = true;
     records.open = false;
-    document.documentElement.classList.remove("ck-mission", "ck-journey");
+    document.documentElement.classList.remove("ck-mission", "ck-journey", "ck-lab");
   }
 
   function setView(data, linkable = false) {
@@ -658,6 +661,19 @@
     });
     if (unmountMission) {
       document.documentElement.classList.add("ck-mission");
+      byId("app-status").hidden = true;
+      byId("experience").hidden = true;
+      return;
+    }
+    unmountLab = globalThis.ckLab?.mount(byId("lab-experience"), view, {
+      inspect: inspectEvidence,
+      reading: buildSceneReading,
+      linkable,
+      labelsLanguage,
+      narrativeLanguage,
+    });
+    if (unmountLab) {
+      document.documentElement.classList.add("ck-lab");
       byId("app-status").hidden = true;
       byId("experience").hidden = true;
       return;

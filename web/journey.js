@@ -7,6 +7,7 @@
   const WIDTH = 1000;
   const HEIGHT = 450;
   const PLAYBACK_INTERVAL = 5600;
+  const TRAVEL_TIME = 1300;
   const mod = (value, divisor) => ((value % divisor) + divisor) % divisor;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -63,12 +64,26 @@
     });
   }
 
-  function mapLink(project, from, to) {
+  // Links take the short way around the globe. Each is drawn three times so it shows on either side of a wrapped map.
+  function mapLink(project, from, to, amount = 1) {
     const left = project.longitude(from.longitude);
-    const right = left + mod(to.longitude - left + 180, 360) - 180;
+    const [right, latitude] = alongLink(project, from, to, amount);
     return [-360, 0, 360].map((shift) =>
-      `M${project.x(left + shift)},${project.y(from.latitude)} L${project.x(right + shift)},${project.y(to.latitude)}`
+      `M${project.x(left + shift)},${project.y(from.latitude)} L${project.x(right + shift)},${project.y(latitude)}`
     ).join(" ");
+  }
+
+  function alongLink(project, from, to, amount) {
+    const left = project.longitude(from.longitude);
+    const span = mod(to.longitude - left + 180, 360) - 180;
+    return [left + span * amount, from.latitude + (to.latitude - from.latitude) * amount];
+  }
+
+  // Only a step to a neighbouring checkpoint is a journey. Any other change is a jump.
+  function legBetween(links, previous, index) {
+    const link = links.find((item) => item.index === Math.max(previous, index));
+    if (!link || Math.abs(index - previous) !== 1) return undefined;
+    return { link, forward: index > previous };
   }
 
   function markerPosition(anchor, previous) {
@@ -78,7 +93,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { checkpoints, checkpointLinks, projection, mapLink, markerPosition };
+    module.exports = { checkpoints, checkpointLinks, projection, mapLink, alongLink, legBetween, markerPosition };
   }
   if (typeof document === "undefined") return;
 
@@ -108,7 +123,7 @@
       groups.get(place.id).indices.push(index);
       return place;
     }));
-    if (!groups.size) return () => {};
+    if (!groups.size) return { show() {}, stop() {} };
 
     const project = projection([...groups.values()].map(({ place }) => place.coordinates));
     const chart = host.querySelector(".journey-map-chart");
@@ -132,8 +147,10 @@
     const links = checkpointLinks(pointsByEvent).map(({ from, to, index }) => {
       const path = svgEl("path", { d: mapLink(project, from, to) });
       lines.append(path);
-      return { path, index };
+      return { path, index, from, to };
     });
+    const trail = svgEl("path", { class: "journey-map-trail" });
+    lines.append(trail);
     drawing.append(lines);
     for (const place of orientation.filter(plotted)) {
       const [x, y] = project.point(place.coordinates);
@@ -161,7 +178,53 @@
       chart.append(marker);
       return { indices, marker, place };
     });
+    const traveller = svgEl("g", { class: "journey-map-traveller" });
+    for (const shift of [-360, 0, 360]) traveller.append(svgEl("circle", { cx: shift * project.scale, r: 8 }));
+    drawing.append(traveller);
+
     let selected;
+    let frame = 0;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function settle(index) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      traveller.classList.remove("is-moving");
+      trail.removeAttribute("d");
+      for (const link of links) link.path.classList.toggle("is-past", link.index <= index);
+    }
+
+    // The dotted trail grows with the traveller, so a reader sees which stop leads to which.
+    function travel({ link, forward }, index) {
+      for (const other of links) other.path.classList.toggle("is-past", other.index < link.index);
+      let started;
+      const step = (time) => {
+        started ??= time;
+        const share = Math.min(1, (time - started) / TRAVEL_TIME);
+        const eased = share < .5 ? 2 * share ** 2 : 1 - 2 * (1 - share) ** 2;
+        const amount = forward ? eased : 1 - eased;
+        const [longitude, latitude] = alongLink(project, link.from, link.to, amount);
+        trail.setAttribute("d", mapLink(project, link.from, link.to, amount));
+        traveller.setAttribute("transform", `translate(${project.x(longitude)} ${project.y(latitude)})`);
+        traveller.classList.add("is-moving");
+        if (share < 1) frame = requestAnimationFrame(step);
+        else {
+          settle(index);
+          arrive(index);
+        }
+      };
+      frame = requestAnimationFrame(step);
+    }
+
+    function arrive(index) {
+      if (still.matches) return;
+      for (const { indices, marker } of markers) {
+        if (!indices.includes(index)) continue;
+        marker.animate([{ boxShadow: "0 0 0 0 rgb(246 207 147 / .75)" }, { boxShadow: "0 0 0 22px rgb(246 207 147 / 0)" }],
+          { duration: 800, easing: "ease-out" });
+      }
+    }
+
     for (const { marker, indices } of markers) {
       marker.addEventListener("click", () => onSelect(indices[(indices.indexOf(selected) + 1) % indices.length]));
     }
@@ -172,9 +235,13 @@
     if (base) caption.append(base);
     host.hidden = false;
 
-    return (index) => {
+    const show = (index) => {
+      const leg = selected === undefined || still.matches ? undefined : legBetween(links, selected, index);
+      const moved = selected !== undefined && selected !== index;
       selected = index;
-      for (const link of links) link.path.classList.toggle("is-past", link.index <= index);
+      settle(index);
+      if (leg) travel(leg, index);
+      else if (moved) arrive(index);
       for (const { indices, marker, place } of markers) {
         const active = indices.includes(index);
         const next = indices[(indices.indexOf(index) + 1) % indices.length];
@@ -183,6 +250,7 @@
         markCurrent(marker, active);
       }
     };
+    return { show, stop: () => cancelAnimationFrame(frame) };
   }
 
   function mount(root, view, services) {
@@ -217,6 +285,8 @@
     let depth = 0;
     let playing = false;
     let timer;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    surface.style.setProperty("--interval", `${PLAYBACK_INTERVAL}ms`);
 
     function setDepth(value) {
       depth = value;
@@ -307,9 +377,9 @@
       pause();
       show(value);
     };
-    const updateMap = view.components.some((component) => component.type === "map@0.1")
+    const map = view.components.some((component) => component.type === "map@0.1")
       ? drawMap(find(".journey-map"), events, placesByEvent, view.orientation_places || [], select, services)
-      : () => {};
+      : { show() {}, stop() {} };
     const buttons = events.map((event, position) => {
       const item = el("li");
       const step = button("", "journey-step");
@@ -326,10 +396,12 @@
     });
 
     function syncTransport() {
+      surface.classList.toggle("is-playing", playing);
       playButton.textContent = playing ? "Pause" : index === last ? "Replay" : "Play";
     }
 
     function show(value) {
+      const moved = clamp(value, 0, last) !== index;
       index = clamp(value, 0, last);
       const event = events[index];
       status.textContent = `Checkpoint ${index + 1} of ${events.length}`;
@@ -346,8 +418,11 @@
       if (item.left < viewport.left) list.scrollLeft += item.left - viewport.left;
       if (item.bottom > viewport.bottom) list.scrollTop += item.bottom - viewport.bottom;
       if (item.top < viewport.top) list.scrollTop += item.top - viewport.top;
-      updateMap(index);
+      map.show(index);
       read(event, placesByEvent[index]);
+      if (moved && !still.matches) {
+        account.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
+      }
       syncTransport();
     }
 
@@ -392,6 +467,7 @@
     show(Math.max(0, events.findIndex((event) => event.id === view.initial_state?.event_id)));
     return () => {
       pause();
+      map.stop();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       root.replaceChildren();
       root.hidden = true;

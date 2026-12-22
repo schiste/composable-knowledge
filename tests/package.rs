@@ -1,5 +1,5 @@
 use composable_knowledge::package::{
-    Draft, Media, NarrativeLineage, OrientationPlaceRef, Pack, Source, Target, build_view,
+    Draft, Media, NarrativeLineage, OrientationPlaceRef, Pack, Scene, Source, Target, build_view,
     evidence_unchanged, readable_fallback, starter_draft, validate,
 };
 use composable_knowledge::server::export_draft;
@@ -609,4 +609,101 @@ fn same_evidence_can_be_presented_as_a_journey_or_linked_records() {
     );
     draft.layout = Some(Layout::LinkedRecords);
     assert!(build_view(&draft, &pack).presentation.is_none());
+}
+
+fn bootstrapping() -> Pack {
+    serde_json::from_str(include_str!("../data/packs/bootstrapping/v1.json")).unwrap()
+}
+
+fn bootstrapping_scenes() -> Vec<Scene> {
+    let presets: serde_json::Value =
+        serde_json::from_str(include_str!("../data/packs/bootstrapping/scenes-v1.json")).unwrap();
+    serde_json::from_value(presets["scenes"].clone()).unwrap()
+}
+
+#[test]
+fn every_lab_lesson_is_answerable_and_sourced() {
+    let pack = bootstrapping();
+    let scenes = bootstrapping_scenes();
+    let lab = pack.lab.as_ref().unwrap();
+    assert_eq!(
+        lab.lessons
+            .iter()
+            .map(|lesson| &lesson.scene_id)
+            .collect::<Vec<_>>(),
+        scenes.iter().map(|scene| &scene.id).collect::<Vec<_>>()
+    );
+    for lesson in &lab.lessons {
+        let check = &lesson.check;
+        assert!(check.answer < check.options.len(), "{}", lesson.scene_id);
+        assert!(!check.claim_ids.is_empty(), "{}", lesson.scene_id);
+        for id in &check.claim_ids {
+            assert!(pack.claims.iter().any(|claim| claim.id == *id), "{id}");
+        }
+    }
+    for dataset in &lab.datasets {
+        assert!(dataset.values.len() > 1, "{}", dataset.id);
+        assert!(
+            !dataset.evidence.is_empty() || dataset.note.starts_with("Invented"),
+            "{} needs a source or a note that it is invented",
+            dataset.id
+        );
+        for citation in &dataset.evidence {
+            assert!(
+                pack.sources
+                    .iter()
+                    .any(|source| source.id == citation.source_id)
+            );
+        }
+    }
+}
+
+#[test]
+fn the_lab_follows_the_selected_scenes() {
+    let pack = bootstrapping();
+    let mut draft = starter_draft(&pack, Target::McpApp, "Teach me bootstrapping", "en");
+    draft.scenes.clear();
+    assert!(build_view(&draft, &pack).lab.is_none());
+
+    draft.scenes = bootstrapping_scenes();
+    let report = validate(&draft, &pack, Target::McpApp);
+    assert!(report.valid, "{:?}", report.issues);
+    let view = build_view(&draft, &pack);
+    let lab = view.lab.as_ref().unwrap();
+    assert_eq!(lab.lessons.len(), 5);
+    assert!(lab.lessons.iter().all(|lesson| {
+        lesson
+            .references
+            .source_ids
+            .iter()
+            .all(|id| view.sources.iter().any(|source| source.id == *id))
+    }));
+    assert!(
+        view.sources
+            .iter()
+            .any(|source| source.id == "newcomb-data")
+    );
+
+    draft.scenes.truncate(2);
+    assert_eq!(build_view(&draft, &pack).lab.unwrap().lessons.len(), 2);
+}
+
+#[test]
+fn the_skill_names_only_repairs_the_service_can_ask_for() {
+    let skill = include_str!("../examples/skills/compose-sourced-experience/SKILL.md");
+    let service = [
+        include_str!("../src/package.rs"),
+        include_str!("../src/server.rs"),
+    ]
+    .concat();
+    let codes: Vec<_> = skill
+        .lines()
+        .filter_map(|line| line.strip_prefix("| `")?.split_once('`'))
+        .map(|(code, _)| code)
+        .filter(|code| code.chars().all(|c| c.is_ascii_uppercase() || c == '_'))
+        .collect();
+    assert!(codes.len() >= 5);
+    for code in codes {
+        assert!(service.contains(&format!("\"{code}\"")), "{code}");
+    }
 }

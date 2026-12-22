@@ -1,0 +1,761 @@
+{
+  "id": "bootstrapping",
+  "uri": "knowledge://bootstrapping/core/v1",
+  "version": "v1",
+  "presentation": "resampling-lab@0.1",
+  "title": "Bootstrapping in statistics",
+  "summary": "Learn how one sample can reveal its own uncertainty. Draw resamples by hand, build confidence intervals, compare methods and test where the bootstrap fails.",
+  "scope": {
+    "from": "1979-01-01",
+    "through": "1993-12-31"
+  },
+  "languages": [
+    "en"
+  ],
+  "aliases": [
+    "bootstrapping",
+    "statistical bootstrap",
+    "bootstrap resampling"
+  ],
+  "publication": {
+    "status": "curated",
+    "published_on": "2026-12-22",
+    "import_method": "bounded_source_review"
+  },
+  "sources": [
+    {
+      "id": "wikipedia-bootstrapping",
+      "title": "Bootstrapping (statistics), Wikipedia",
+      "provider_id": "wikipedia",
+      "url": "https://en.wikipedia.org/w/index.php?title=Bootstrapping_(statistics)&oldid=1387222408",
+      "upstream_id": "1387222408",
+      "version": "revision 1387222408, 2026-11-23",
+      "retrieved_on": "2026-12-22",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "article_revision",
+        "scope": "Approach, block bootstrap, interval methods and the Newcomb example."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false,
+        "terms_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "note": "The article is CC BY-SA 4.0. This pack states its facts in new wording."
+      },
+      "credit": "Wikipedia contributors"
+    },
+    {
+      "id": "hesterberg-2014",
+      "title": "What Teachers Should Know about the Bootstrap",
+      "provider_id": "arxiv",
+      "url": "https://arxiv.org/abs/1411.5279",
+      "upstream_id": "1411.5279",
+      "version": "arXiv 1411.5279v1, 2014-11-19",
+      "retrieved_on": "2026-12-22",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "full_text",
+        "scope": "Sections 2.3, 3.1, 3.2, 3.6, 5 and 5.2."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Tim C. Hesterberg"
+    },
+    {
+      "id": "efron-1979",
+      "title": "Bootstrap Methods: Another Look at the Jackknife",
+      "provider_id": "crossref",
+      "url": "https://doi.org/10.1214/aos/1176344552",
+      "upstream_id": "10.1214/aos/1176344552",
+      "version": "Annals of Statistics 7(1), 1–26, January 1979",
+      "retrieved_on": "2026-12-22",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "publisher_abstract",
+        "scope": "Abstract as deposited with Crossref."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Bradley Efron / Institute of Mathematical Statistics"
+    },
+    {
+      "id": "bickel-freedman-1981",
+      "title": "Some Asymptotic Theory for the Bootstrap",
+      "provider_id": "crossref",
+      "url": "https://doi.org/10.1214/aos/1176345637",
+      "upstream_id": "10.1214/aos/1176345637",
+      "version": "Annals of Statistics 9(6), 1196–1217, November 1981",
+      "retrieved_on": "2026-12-22",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "publisher_abstract",
+        "scope": "Abstract as deposited with Crossref."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Peter J. Bickel and David A. Freedman / Institute of Mathematical Statistics"
+    },
+    {
+      "id": "efron-1987",
+      "title": "Better Bootstrap Confidence Intervals",
+      "provider_id": "openalex",
+      "url": "https://doi.org/10.1080/01621459.1987.10478410",
+      "upstream_id": "10.1080/01621459.1987.10478410",
+      "version": "Journal of the American Statistical Association 82(397), 171–185, March 1987",
+      "retrieved_on": "2026-12-22",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "publisher_abstract",
+        "scope": "Abstract as indexed by OpenAlex."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "Bradley Efron / American Statistical Association"
+    },
+    {
+      "id": "athreya-1987",
+      "title": "Bootstrap of the Mean in the Infinite Variance Case",
+      "provider_id": "crossref",
+      "url": "https://doi.org/10.1214/aos/1176350371",
+      "upstream_id": "10.1214/aos/1176350371",
+      "version": "Annals of Statistics 15(2), 724–731, June 1987",
+      "retrieved_on": "2026-12-22",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "publisher_abstract",
+        "scope": "Abstract as deposited with Crossref."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "K. B. Athreya / Institute of Mathematical Statistics"
+    },
+    {
+      "id": "newcomb-data",
+      "title": "Newcomb’s Measurements of the Passage Time of Light",
+      "provider_id": "rdatasets",
+      "url": "https://vincentarelbundock.github.io/Rdatasets/doc/MASS/newcomb.html",
+      "upstream_id": "MASS/newcomb",
+      "version": "R package MASS, newcomb",
+      "retrieved_on": "2026-12-22",
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "dataset_documentation",
+        "scope": "The 66 values, their units and the 1882 date."
+      },
+      "rights": {
+        "status": "link_only",
+        "link": true,
+        "embed": false,
+        "copy": false
+      },
+      "credit": "W. N. Venables and B. D. Ripley, after S. M. Stigler"
+    }
+  ],
+  "claims": [
+    {
+      "id": "bootstrap-introduced",
+      "statement": "Bradley Efron introduced the bootstrap in 1979 as a general way to estimate the sampling distribution of a statistic from one random sample.",
+      "evidence": [
+        {
+          "source_id": "efron-1979",
+          "locator": "Abstract, first and third sentences"
+        },
+        {
+          "source_id": "wikipedia-bootstrapping",
+          "locator": "History, first sentence"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "resample-with-replacement",
+      "statement": "A bootstrap resample is drawn from the original sample at random, with replacement, until it holds as many observations as the original.",
+      "evidence": [
+        {
+          "source_id": "wikipedia-bootstrapping",
+          "locator": "Approach, paragraph on heights"
+        },
+        {
+          "source_id": "hesterberg-2014",
+          "locator": "Section 2.3, second paragraph, page 8"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "resamples-measure-spread",
+      "statement": "Resamples show the spread and shape of the sampling distribution. They do not improve the estimate itself, because they centre on the sample’s own value.",
+      "evidence": [
+        {
+          "source_id": "hesterberg-2014",
+          "locator": "Section 3.1, page 22"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "standard-error",
+      "statement": "The bootstrap standard error is the standard deviation of the bootstrap distribution.",
+      "evidence": [
+        {
+          "source_id": "hesterberg-2014",
+          "locator": "Section 2.3, spread, page 9"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "early-resample-counts",
+      "statement": "In 1993 Efron and Tibshirani suggested 200 resamples, or as few as 25, for a standard error and 1,000 for a confidence interval.",
+      "evidence": [
+        {
+          "source_id": "hesterberg-2014",
+          "locator": "Section 3.6, third paragraph, page 28"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "resample-count",
+      "statement": "More resamples reduce simulation noise without changing what the original sample can tell. Hesterberg suggests 10,000 for routine use.",
+      "evidence": [
+        {
+          "source_id": "hesterberg-2014",
+          "locator": "Section 3.1, page 22, and Section 3.6, page 31"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "percentile-interval",
+      "statement": "The 95% percentile interval is the range of the middle 95% of the bootstrap distribution.",
+      "evidence": [
+        {
+          "source_id": "hesterberg-2014",
+          "locator": "Section 2.3, page 9"
+        },
+        {
+          "source_id": "wikipedia-bootstrapping",
+          "locator": "Methods for bootstrap confidence intervals, percentile bootstrap"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "asymptotic-validity",
+      "statement": "In 1981 Peter Bickel and David Freedman showed that the bootstrap approximation holds in large samples for many statistics. They also gave counterexamples.",
+      "evidence": [
+        {
+          "source_id": "bickel-freedman-1981",
+          "locator": "Abstract"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "newcomb-median",
+      "statement": "For Simon Newcomb’s light timings, a published bootstrap gives a 95% percentile interval of 26 to 28.5 for the median.",
+      "evidence": [
+        {
+          "source_id": "wikipedia-bootstrapping",
+          "locator": "Example applications, smoothed bootstrap, final paragraph"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "narrow-small-samples",
+      "statement": "Percentile intervals tend to be too narrow in small samples.",
+      "evidence": [
+        {
+          "source_id": "hesterberg-2014",
+          "locator": "Section 5.2, page 49"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "skewed-data",
+      "statement": "For skewed data, a correct interval reaches further toward the long tail than the percentile interval does.",
+      "evidence": [
+        {
+          "source_id": "hesterberg-2014",
+          "locator": "Section 5.1, box on skewed data, page 48"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "better-intervals",
+      "statement": "In 1987 Efron published intervals with built-in corrections that are second-order correct in a wide variety of problems, at the price of more computation.",
+      "evidence": [
+        {
+          "source_id": "efron-1987",
+          "locator": "Abstract"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "bca-adjustments",
+      "statement": "The bias-corrected and accelerated (BCa) interval adjusts for both bias and skewness in the bootstrap distribution.",
+      "evidence": [
+        {
+          "source_id": "wikipedia-bootstrapping",
+          "locator": "Methods for bootstrap confidence intervals, accelerated bootstrap"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "second-order",
+      "statement": "A first-order accurate interval misses its nominal one-sided error rate by an amount of order 1/√n. For a second-order accurate interval the order is 1/n.",
+      "evidence": [
+        {
+          "source_id": "hesterberg-2014",
+          "locator": "Section 5, box on first and second-order accuracy, page 46"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      },
+      "supporting_detail": true
+    },
+    {
+      "id": "infinite-variance",
+      "statement": "In 1987 K. B. Athreya showed that the ordinary bootstrap of the mean can fail when the population has infinite variance.",
+      "evidence": [
+        {
+          "source_id": "athreya-1987",
+          "locator": "Abstract"
+        },
+        {
+          "source_id": "wikipedia-bootstrapping",
+          "locator": "Recommendations, final paragraph"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    },
+    {
+      "id": "dependent-data",
+      "statement": "Resampling single observations destroys the correlation in dependent data. A block bootstrap resamples runs of neighbouring observations instead.",
+      "evidence": [
+        {
+          "source_id": "wikipedia-bootstrapping",
+          "locator": "Block bootstrap, first paragraph"
+        }
+      ],
+      "review": {
+        "status": "reviewed",
+        "checked_on": "2026-12-22",
+        "reviewer": "Claude Opus 5.6 for Composable Knowledge",
+        "method": "compared_with_source_locator",
+        "scope": "The stated claim only."
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "bootstrap-paper",
+      "title": "Efron introduces the bootstrap",
+      "date": {
+        "from": "1979-01-01",
+        "through": "1979-01-31",
+        "precision": "interval"
+      },
+      "claim_ids": [
+        "bootstrap-introduced",
+        "resample-with-replacement"
+      ],
+      "place_ids": []
+    },
+    {
+      "id": "large-sample-theory",
+      "title": "Bickel and Freedman explain when it works",
+      "date": {
+        "from": "1981-11-01",
+        "through": "1981-11-30",
+        "precision": "interval"
+      },
+      "claim_ids": [
+        "asymptotic-validity",
+        "percentile-interval",
+        "newcomb-median"
+      ],
+      "place_ids": []
+    },
+    {
+      "id": "better-intervals",
+      "title": "Efron publishes corrected intervals",
+      "date": {
+        "from": "1987-03-01",
+        "through": "1987-03-31",
+        "precision": "interval"
+      },
+      "claim_ids": [
+        "better-intervals",
+        "bca-adjustments",
+        "second-order",
+        "skewed-data",
+        "narrow-small-samples"
+      ],
+      "place_ids": []
+    },
+    {
+      "id": "infinite-variance",
+      "title": "Athreya shows a failure",
+      "date": {
+        "from": "1987-06-01",
+        "through": "1987-06-30",
+        "precision": "interval"
+      },
+      "claim_ids": [
+        "infinite-variance",
+        "dependent-data"
+      ],
+      "place_ids": []
+    },
+    {
+      "id": "textbook-advice",
+      "title": "Efron and Tibshirani advise on resample counts",
+      "date": {
+        "from": "1993-01-01",
+        "through": "1993-12-31",
+        "precision": "interval"
+      },
+      "claim_ids": [
+        "early-resample-counts",
+        "resample-count",
+        "standard-error",
+        "resamples-measure-spread"
+      ],
+      "place_ids": []
+    }
+  ],
+  "places": [],
+  "media": [],
+  "lab": {
+    "datasets": [
+      {
+        "id": "waits",
+        "label": "Eight waits for a bus",
+        "unit": "minutes",
+        "quantity": "wait",
+        "note": "Invented for this lesson.",
+        "values": [
+          2,
+          4,
+          5,
+          7,
+          8,
+          11,
+          14,
+          21
+        ],
+        "evidence": []
+      },
+      {
+        "id": "newcomb",
+        "label": "Newcomb’s light timings",
+        "unit": "recorded units",
+        "quantity": "timing",
+        "note": "66 measurements from 1882. Divide by 1,000 and add 24.8 for millionths of a second.",
+        "values": [
+          28,
+          26,
+          33,
+          24,
+          34,
+          -44,
+          27,
+          16,
+          40,
+          -2,
+          29,
+          22,
+          24,
+          21,
+          25,
+          30,
+          23,
+          29,
+          31,
+          19,
+          24,
+          20,
+          36,
+          32,
+          36,
+          28,
+          25,
+          21,
+          28,
+          29,
+          37,
+          25,
+          28,
+          26,
+          30,
+          32,
+          36,
+          26,
+          30,
+          22,
+          36,
+          23,
+          27,
+          27,
+          28,
+          27,
+          31,
+          27,
+          26,
+          33,
+          26,
+          32,
+          32,
+          24,
+          39,
+          28,
+          24,
+          25,
+          32,
+          25,
+          29,
+          27,
+          28,
+          29,
+          16,
+          23
+        ],
+        "evidence": [
+          {
+            "source_id": "newcomb-data",
+            "locator": "Description and data listing after Stigler (1977, Table 5)"
+          }
+        ]
+      }
+    ],
+    "lessons": [
+      {
+        "scene_id": "idea",
+        "level": "New to this",
+        "task": "Draw a few resamples. Watch which counters come up twice, which never appear, and where each average lands.",
+        "check": {
+          "question": "You draw eight counters from a bag of eight, putting each one back before the next draw. What will you usually get?",
+          "options": [
+            "Every counter exactly once",
+            "Some counters more than once and others missing",
+            "Values that were never in the bag"
+          ],
+          "answer": 1,
+          "explanation": "Putting each counter back means it can come up again. A resample never contains a value that the sample lacks.",
+          "claim_ids": [
+            "resample-with-replacement"
+          ]
+        }
+      },
+      {
+        "scene_id": "repeat",
+        "level": "Learner",
+        "task": "Add 1,000 resamples, then 10,000 more. The outline settles, but the width stays about the same.",
+        "check": {
+          "question": "You go from 1,000 resamples to 100,000. What improves?",
+          "options": [
+            "The average gets closer to the true average",
+            "The standard error shrinks towards zero",
+            "The histogram gets smoother"
+          ],
+          "answer": 2,
+          "explanation": "Extra resamples only remove simulation noise. The uncertainty comes from having eight observations, and more drawing cannot change that.",
+          "claim_ids": [
+            "resample-count",
+            "resamples-measure-spread"
+          ]
+        }
+      },
+      {
+        "scene_id": "interval",
+        "level": "Practitioner",
+        "task": "Switch to Newcomb’s light timings and choose the median. The interval should land close to the published 26 to 28.5.",
+        "check": {
+          "question": "A 95% interval for the average wait runs from 5.4 to 13.4 minutes. What does the 95% describe?",
+          "options": [
+            "95% of waits last between 5.4 and 13.4 minutes",
+            "How often intervals built this way would contain the true average",
+            "The chance that the next wait falls inside"
+          ],
+          "answer": 1,
+          "explanation": "The figure describes the method across many samples. It says nothing about single waits, and it holds only as far as the method’s assumptions do.",
+          "claim_ids": [
+            "percentile-interval",
+            "asymptotic-validity"
+          ]
+        }
+      },
+      {
+        "scene_id": "compare",
+        "level": "Advanced",
+        "task": "Compare the intervals for the average wait. Then switch the statistic to the median and see which methods still apply.",
+        "check": {
+          "question": "The data have a long right tail. How should a corrected interval for the average differ from the percentile interval?",
+          "options": [
+            "It should reach further to the right",
+            "It should be centred on the average",
+            "It should be narrower on both sides"
+          ],
+          "answer": 0,
+          "explanation": "With skewed data the percentile interval is asymmetric in the right direction, but by too little.",
+          "claim_ids": [
+            "skewed-data"
+          ]
+        }
+      },
+      {
+        "scene_id": "limits",
+        "level": "Expert",
+        "task": "Run the experiments for the bell-shaped population, then for the heavy tail. Raise the sample size and see which one recovers.",
+        "check": {
+          "question": "You measured waits every minute, and neighbouring values are alike. What should you resample?",
+          "options": [
+            "Single observations, as before",
+            "More single observations than you collected",
+            "Runs of neighbouring observations"
+          ],
+          "answer": 2,
+          "explanation": "Drawing single values breaks the link between neighbours, so the spread comes out wrong. Blocks keep that link inside each run.",
+          "claim_ids": [
+            "dependent-data"
+          ]
+        }
+      }
+    ]
+  }
+}

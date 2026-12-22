@@ -1184,6 +1184,41 @@
       ]
     },
     {
+      "id": "bootstrapping",
+      "title": "Bootstrapping in statistics",
+      "version": "v1",
+      "kind": "topic_pack",
+      "uri": "knowledge://bootstrapping/core/v1",
+      "summary": "Learn how one sample can reveal its own uncertainty. Draw resamples by hand, build confidence intervals, compare methods and test where the bootstrap fails.",
+      "capabilities": [
+        "experience.historical_event",
+        "experience.concept_lab"
+      ],
+      "provider": "composable-knowledge",
+      "access": {
+        "mode": "local_resource",
+        "status": "available"
+      },
+      "review": {
+        "status": "selected_records_reviewed",
+        "owner": "Composable Knowledge maintainers",
+        "checked_on": "2026-12-22",
+        "refresh": "Recheck the pinned Wikipedia revision and the resample-count advice before publishing another version."
+      },
+      "coverage": {
+        "from": "1979-01-01",
+        "through": "1993-12-31",
+        "languages": [
+          "en"
+        ]
+      },
+      "evidence_role": "curated_resource",
+      "limitations": [
+        "Covers case resampling of independent observations. Regression, Bayesian and smoothed variants are outside this version.",
+        "Four research papers were checked against their published abstracts."
+      ]
+    },
+    {
       "id": "wm-fetch",
       "version": "2.1.0+a942d5b",
       "kind": "tool",

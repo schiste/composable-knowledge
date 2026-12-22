@@ -70,6 +70,15 @@
     return readout?.quantity ? measurements.filter((entry) => entry.quantity !== readout.quantity) : measurements;
   }
 
+  // Between checkpoints the clock is interpolated, so only an exact stop shows an unmarked time.
+  function clockBetween(current, following, amount) {
+    if (!following || amount <= 0) {
+      return { seconds: current.elapsed_seconds, approximate: current.approximate };
+    }
+    const span = following.elapsed_seconds - current.elapsed_seconds;
+    return { seconds: Math.round(current.elapsed_seconds + span * amount), approximate: true };
+  }
+
   function checkpoints(view) {
     if (view.presentation !== "apollo11-flight@0.1") return [];
     if (!view.components.some((component) => component.type === "timeline@0.1")) return [];
@@ -81,6 +90,7 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       checkpoints, clockString, replayPoint, detailLayers, actForPhase, linkedCheckpoint, unrepeatedMeasurements,
+      clockBetween,
     };
   }
   if (typeof document === "undefined") return;
@@ -105,6 +115,10 @@
       star.setAttribute("cy", (random() * 570 - 110).toFixed(1));
       star.setAttribute("r", index % 17 === 0 ? "1.35" : "0.6");
       star.setAttribute("opacity", (0.18 + random() * 0.62).toFixed(2));
+      if (index % 11 === 0) {
+        star.setAttribute("class", "mission-twinkle");
+        star.style.setProperty("--delay", `${-(index % 7) * .6}s`);
+      }
       container.append(star);
     }
   }
@@ -134,7 +148,10 @@
     const story = query(".mission-story");
     const mechanics = query(".mission-explainer");
     const engineering = query(".mission-engineering");
-    const pointer = query(".mission-pointer");
+    const flightClock = query(".mission-flight-clock");
+    const elapsedFill = query(".mission-elapsed-fill");
+    const elapsedNow = query(".mission-elapsed-now");
+    const follow = query(".mission-follow");
     const range = query("#mission-range");
     const milestoneList = query(".mission-milestones");
     const live = query(".mission-live");
@@ -149,6 +166,12 @@
     const flightTrace = query(".mission-flight-trace");
     const replaySpeed = query("#mission-speed");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = globalThis.ckMissionMotion.create(scene, {
+      still: reducedMotion,
+      narrow: window.matchMedia("(max-width: 690px)"),
+      onMove: placeCraftLabel,
+    });
+    const duration = events.at(-1).flight_checkpoint.elapsed_seconds;
     const lang = view.labels_language;
     const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
     const date = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -170,8 +193,9 @@
     let lastArt;
     let depth = 0;
     let readingEvidence = [];
-    let readingFade;
-    let imageFade;
+    let following = true;
+    let arrivalTimer;
+    let entrances = [];
 
     seedStars(query(".mission-stars"));
     const moonPhoto = view.media.find((item) => item.id === "moon-return-photo");
@@ -244,6 +268,20 @@
     });
     range.max = String(events.length - 1);
 
+    // The control above spaces stops evenly. This scale keeps their documented times.
+    const share = (seconds) => `${(100 * seconds / duration).toFixed(3)}%`;
+    const ticks = events.map((event) => {
+      const tick = textElement("span", "", "mission-elapsed-tick");
+      tick.style.left = share(event.flight_checkpoint.elapsed_seconds);
+      return tick;
+    });
+    query(".mission-elapsed-scale").append(...ticks);
+    for (let day = 0; day * 86400 < duration; day += 1) {
+      const label = textElement("span", String(day));
+      label.style.left = share(day * 86400);
+      query(".mission-elapsed-days").append(label);
+    }
+
     const narrative = query(".mission-narrative");
     for (const block of view.narrative) {
       const account = textElement("div", "", "mission-account-block");
@@ -275,13 +313,15 @@
         photos.hidden = false;
         photos.append(textElement("p", "No photograph or radio excerpt is linked to this checkpoint.", "mission-empty"));
       }
-      imageFade?.cancel();
-      if (!reducedMotion.matches && linked) {
-        imageFade = photos.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
-      }
       if (transmission) {
         const quote = textElement("blockquote");
-        quote.append(textElement("p", `“${transmission.text}”`));
+        const spoken = textElement("p");
+        `“${transmission.text}”`.split(" ").forEach((word, index) => {
+          const node = textElement("span", word, "mission-word");
+          node.style.setProperty("--word", index);
+          spoken.append(node, " ");
+        });
+        quote.append(spoken);
         const get = Number.isFinite(transmission.elapsed_seconds) ? ` · ${clockString(transmission.elapsed_seconds)} GET` : "";
         radio.append(
           textElement("p", "Air-to-ground excerpt", "mission-label"),
@@ -301,6 +341,44 @@
       hint.hidden = !available || depth >= 44 || !query(".mission-photos").hidden;
     }
 
+    function placeCraftLabel({ x, y, size }) {
+      const width = Number(craftLabel.firstElementChild.getAttribute("width"));
+      const left = x > 640 ? x - width - 42 * size : x + 42 * size;
+      const top = y < 60 ? y + 21 : y - 52;
+      craftLabel.setAttribute("transform", `translate(${Math.min(950 - width, Math.max(10, left)).toFixed(2)} ${top.toFixed(2)})`);
+    }
+
+    function paintActs() {
+      acts.forEach((act, index) => {
+        const stops = events.flatMap((event, stop) => actForPhase(event.flight_checkpoint.phase) === index ? [stop] : []);
+        if (!stops.length) return;
+        const complete = selected === events.length - 1;
+        const amount = complete ? 1 : (selected + progress - stops[0]) / stops.length;
+        actButtons[index].style.setProperty("--act-progress", Math.min(1, Math.max(0, amount)).toFixed(3));
+      });
+    }
+
+    // Effects play during replay and briefly after a direct jump, then rest.
+    function showArrival() {
+      clearTimeout(arrivalTimer);
+      scene.dataset.live = "true";
+      arrivalTimer = setTimeout(() => { scene.dataset.live = scene.dataset.playing; }, 2800);
+    }
+
+    function enter() {
+      for (const entrance of entrances) entrance.cancel();
+      const rise = [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }];
+      const image = query(".mission-photos img");
+      entrances = reducedMotion.matches ? [] : [
+        query("#mission-phase-title").animate(rise, { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" }),
+        ...[portable, reading].map((node) => node.animate(rise,
+          { duration: 420, delay: 90, fill: "backwards", easing: "cubic-bezier(.2,.7,.2,1)" })),
+        ...(image ? [image.animate(
+          [{ opacity: .2, transform: "scale(1.05)" }, { opacity: 1, transform: "none" }],
+          { duration: 900, easing: "cubic-bezier(.2,.7,.2,1)" })] : []),
+      ];
+    }
+
     function paintProgress() {
       const phase = events[selected].flight_checkpoint.phase;
       const upcoming = events[selected + 1]?.flight_checkpoint.phase;
@@ -312,11 +390,17 @@
       range.value = String(selected + progress);
       range.style.setProperty("--mission-progress", `${Number(range.value) * 100 / (events.length - 1)}%`);
       flightTrace.style.strokeDashoffset = String(1 - amount);
-      pointer.setAttribute("transform", `translate(${position.x.toFixed(2)} ${position.y.toFixed(2)})`);
-      const labelWidth = Number(craftLabel.firstElementChild.getAttribute("width"));
-      const labelX = position.x > 690 ? position.x - labelWidth - 24 : position.x + 25;
-      const labelY = position.y < 103 ? position.y + 21 : position.y - 52;
-      craftLabel.setAttribute("transform", `translate(${labelX.toFixed(2)} ${labelY.toFixed(2)})`);
+      const current = events[selected].flight_checkpoint;
+      const time = clockBetween(current, events[selected + 1]?.flight_checkpoint, amount);
+      flightClock.textContent = `${time.approximate ? "≈" : ""}${clockString(time.seconds)}`;
+      elapsedFill.style.width = elapsedNow.style.left = share(time.seconds);
+      ticks.forEach((tick, index) => tick.classList.toggle("mission-tick-reached", index <= selected));
+      paintActs();
+      motion.aim({
+        phase, upcoming, amount, craft: { x: position.x, y: position.y },
+        elapsed: time.seconds, duration, orbit: selected + amount, follow: following,
+        direct: playing || scrubbing,
+      });
       let art = phases[phase].art;
       const staging = phase === "launch" && upcoming === "earth_orbit" && amount > .16;
       if (staging && amount > .84) art = "upper";
@@ -406,7 +490,7 @@
       updateArchive(event);
     }
 
-    function renderReading(event, animate = true) {
+    function renderReading(event) {
       const adapted = adaptedStory(event);
       const authored = event.mission_reading?.story;
       const scene = scenes.get(event.id);
@@ -427,13 +511,6 @@
       description.textContent = adapted?.text || authored?.text || event.description || "";
       description.lang = adapted ? view.language : lang;
       renderDepth(event);
-      readingFade?.cancel();
-      if (animate && !reducedMotion.matches) {
-        readingFade = reading.animate(
-          [{ opacity: .7, transform: "translateY(3px)" }, { opacity: 1, transform: "translateY(0)" }],
-          { duration: 170, easing: "ease-out" },
-        );
-      }
     }
 
     function announceCheckpoint(event, timestamp) {
@@ -466,7 +543,8 @@
       setText(".mission-clock strong", timestamp);
       setText(".mission-vehicle strong", data.stage);
       renderArchive(current);
-      renderReading(current, announce);
+      renderReading(current);
+      if (announce) enter();
       const fieldNote = current.mission_reading?.insight;
       insight.hidden = !fieldNote;
       setText(".mission-insight summary strong", fieldNote?.title || "");
@@ -511,6 +589,8 @@
       const advancing = playing && !complete && !scrubbing && !document.hidden && !services.sourceDialog.open;
       const status = complete ? "Mission complete" : scrubbing ? "Seeking" : advancing ? "Playing" : "Paused";
       scene.dataset.playing = String(advancing);
+      clearTimeout(arrivalTimer);
+      scene.dataset.live = String(advancing);
       scene.dataset.complete = String(complete);
       setText(".mission-playback-status", status);
       setText(".mission-play-icon", complete ? "↻" : playing ? "Ⅱ" : "▶");
@@ -542,6 +622,7 @@
       playing = false;
       setPosition(index, true);
       syncPlayback();
+      if (!reducedMotion.matches) showArrival();
       shareCheckpoint();
     }
 
@@ -556,8 +637,10 @@
         setPosition(selected + progress + elapsed * Number(replaySpeed.value) / checkpointDuration, true);
       }
       lastFrame = now;
-      if (selected === events.length - 1) pause();
-      else frame = requestAnimationFrame(tick);
+      if (selected === events.length - 1) {
+        pause();
+        showArrival();
+      } else frame = requestAnimationFrame(tick);
     }
 
     play.addEventListener("click", () => {
@@ -573,6 +656,11 @@
     prev.addEventListener("click", () => seek(selected - 1));
     next.addEventListener("click", () => seek(selected + 1));
     reset.addEventListener("click", () => seek(initial));
+    follow.addEventListener("click", () => {
+      following = !following;
+      follow.setAttribute("aria-pressed", String(following));
+      paintProgress();
+    });
     range.addEventListener("input", () => {
       playing = false;
       scrubbing = true;
@@ -629,6 +717,8 @@
     syncPlayback();
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(arrivalTimer);
+      motion.stop();
       document.removeEventListener("visibilitychange", syncPlayback);
       services.sourceDialog.removeEventListener("close", syncPlayback);
       reducedMotion.removeEventListener("change", applyMotionPreference);

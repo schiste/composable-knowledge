@@ -11,7 +11,7 @@ jobs:
       - run: cargo +1.89 fmt --all --check
       - run: cargo +1.89 clippy --locked --all-targets -- -D warnings
       - run: cargo +1.89 test --locked
-      - run: node --test web/view.test.cjs
+      - run: node --test web/*.test.cjs
       - run: python3 scripts/check_repository.py
       - run: cargo +1.89 build --release --locked
       - run: python3 scripts/build_site.py --binary ./target/release/composable-knowledge "$RUNNER_TEMP/site"

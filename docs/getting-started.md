@@ -1,6 +1,6 @@
 # Run Composable Knowledge
 
-The Rust service provides a versioned historical-event recipe, a sourced-text path and one MCP Apps view for the Paris flood and Apollo 11. The shared runtime also runs in a standalone HTML export.
+The Rust service provides a versioned historical-event recipe, a sourced-text path and one MCP Apps view for the Paris flood, Apollo 11, Darwin’s Beagle voyage and bootstrapping in statistics. The shared runtime also runs in a standalone HTML export.
 
 ## Run locally
 

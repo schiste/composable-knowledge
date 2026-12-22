@@ -44,6 +44,9 @@
 .journey-map-grid { stroke: #6b8d95; stroke-opacity: .3; stroke-width: 1; }
 .journey-map-links { fill: none; stroke: #a7cac2; stroke-width: 2; stroke-dasharray: 4 5; stroke-linecap: round; }
 .journey-map-links .is-past { stroke: #e5bf87; stroke-width: 2.6; }
+.journey-map-links .journey-map-trail { stroke: #e5bf87; stroke-width: 2.6; }
+.journey-map-traveller { fill: #fff2d6; stroke: #19333e; stroke-width: 2; visibility: hidden; }
+.journey-map-traveller.is-moving { visibility: visible; }
 .journey-map-anchor { fill: #e4efe8; stroke: #19333e; stroke-width: 1.4; }
 .journey-map-leader { stroke: #c0d0cc; stroke-width: 1; }
 .journey-map-orientation { fill: #b8d8e1; stroke: #19333e; stroke-width: 1.4; }
@@ -136,6 +139,18 @@
 .journey-step:hover:not(.pin), .journey-step[aria-current] { border-color: var(--line); background: var(--wash); }
 .journey-step[aria-current] { border-inline-start: 3px solid var(--accent); padding-inline-start: calc(.48rem - 2px); }
 .journey-step:focus-visible { outline-offset: -3px; }
+/* While playing, the bar shows how long until the next checkpoint. */
+.journey-step { position: relative; }
+.is-playing .journey-step[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: journey-wait var(--interval) linear;
+}
+@keyframes journey-wait { from { transform: scaleX(0); } }
 .journey-step-number { grid-row: span 2; color: var(--accent); font-variant-numeric: tabular-nums; }
 .journey-step-label { font-size: .9rem; }
 .journey-step-date { color: var(--muted); font-size: .76rem; font-weight: 500; }
@@ -185,4 +200,8 @@
   .ck-journey main { width: calc(100% - 1.2rem); }
   .journey-map-marker { width: 24px; height: 24px; }
   .journey-level { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .journey-step[aria-current]::after { animation: none; content: none; }
 }

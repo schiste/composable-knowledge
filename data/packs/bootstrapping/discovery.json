@@ -1,0 +1,35 @@
+{
+  "topic_id": "bootstrapping",
+  "term_groups": [
+    [
+      "bootstrap",
+      "bootstrapping",
+      "bootstrapped",
+      "resampling"
+    ],
+    [
+      "statistics",
+      "statistical",
+      "statistic",
+      "confidence interval",
+      "confidence intervals",
+      "standard error",
+      "sample",
+      "samples",
+      "sampling",
+      "resampling",
+      "resample",
+      "resamples",
+      "efron",
+      "data"
+    ]
+  ],
+  "exclusions": [
+    "css",
+    "startup",
+    "start-up",
+    "compiler",
+    "webpack",
+    "website"
+  ]
+}

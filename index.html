@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Composable Knowledge</title>
+  <meta name="description" content="An open framework that helps assistants turn questions into explorable pages with inspectable sources. Try the Apollo 11 example.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101821'/%3E%3Cpath d='M7 22Q16 2 25 14' fill='none' stroke='%23aaffdf' stroke-width='2.5'/%3E%3Ccircle cx='7' cy='22' r='3.5' fill='%23aaffdf'/%3E%3Ccircle cx='25' cy='14' r='3.5' fill='%23aaffdf'/%3E%3C/svg%3E">
+  <meta property="og:title" content="Composable Knowledge">
+  <link rel="canonical" href="https://schiste.github.io/composable-knowledge/">
+  <meta property="og:url" content="https://schiste.github.io/composable-knowledge/">
+  <meta property="og:image" content="https://schiste.github.io/composable-knowledge/earthrise.jpg">
+  <meta property="og:image:alt" content="Earth rising above the lunar horizon, photographed by the Apollo 11 crew">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root { color-scheme: dark; --ink: #edf3f2; --muted: #a4b5b8; --line: #2a383e; --accent: #aaffdf; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #101821; color: var(--ink); font: 1.05rem/1.6 system-ui, sans-serif; }
+    main, footer { width: min(100% - 2.4rem, 68rem); margin-inline: auto; }
+    main { padding-block: clamp(2rem, 6vw, 4.5rem); }
+    h1 { font: 690 clamp(2.4rem, 6.4vw, 4.6rem)/1 system-ui, sans-serif; letter-spacing: -.045em; margin: 0; }
+    h2 { font: 620 clamp(1.6rem, 3.2vw, 2.3rem)/1.12 Georgia, serif; letter-spacing: -.02em; margin: 0 0 .7rem; }
+    p { margin: 0 0 1rem; max-width: 38rem; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:hover { color: var(--ink); }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .lede { margin-top: 1.3rem; font-size: 1.2rem; color: #d3dedd; }
+    .example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 3.2rem); align-items: center; margin-block: clamp(2rem, 5vw, 3.6rem); padding-block: clamp(1.6rem, 4vw, 2.8rem); border-block: 1px solid var(--line); }
+    figure { margin: 0; }
+    figure img { display: block; width: 100%; height: auto; border-radius: .3rem; }
+    figcaption { margin-top: .5rem; color: var(--muted); font-size: .82rem; }
+    .open { display: inline-block; padding: .7rem 1.1rem; border-radius: .3rem; background: var(--accent); color: #142623; font-weight: 650; text-decoration: none; }
+    .open:hover { background: var(--ink); color: #142623; }
+    .questions { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+    .questions a { display: block; padding: .6rem 0; border-top: 1px solid var(--line); }
+    footer { padding-block: 1.4rem 2.6rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
+    footer p { max-width: 46rem; }
+    @media (max-width: 720px) { .example { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Composable Knowledge</h1>
+    <p class="lede">Ask an assistant a question and get a page you can explore, where each answer links to the record it came from.</p>
+
+    <section class="example" aria-labelledby="apollo">
+      <div>
+        <h2 id="apollo">Follow Apollo 11</h2>
+        <p>Replay the flight across twelve checkpoints, from liftoff to splashdown. Move from the story to the engineering, look through the mission photographs and open the NASA source behind each answer.</p>
+        <a class="open" href="apollo-11/">Open Apollo 11</a>
+        <ul class="questions">
+          <li><a href="apollo-11/#launch">Why did Saturn V shed parts of the rocket on the way up?</a></li>
+          <li><a href="apollo-11/#landing">Why did they continue through the guidance alarms?</a></li>
+          <li><a href="apollo-11/#splashdown">Which spacecraft brought the crew home?</a></li>
+        </ul>
+      </div>
+      <figure>
+        <a href="apollo-11/#lunar-orbit"><img src="earthrise.jpg" alt="Half of Earth, blue and white, rising above the cratered lunar horizon" width="840" height="829"></a>
+        <figcaption>Earth seen from lunar orbit, July 1969. NASA / Apollo 11 crew, <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">media terms</a>.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <p>The service gives an assistant curated records, recipes and display components through the Model Context Protocol. The assistant chooses the angle and writes the draft. The service checks the draft against its sources, then returns text, an interactive view or a single HTML file that works offline.</p>
+      <p>The Apollo 11 page is one of those files. Development happens on <a href="https://github.com/schiste/composable-knowledge">GitHub</a>, and the hosted service is still in preparation.</p>
+    </section>
+  </main>
+  <footer>
+    <p>Software is MIT licensed and original text is CC BY 4.0. Historical photographs keep their own terms and credits. NASA does not sponsor or endorse this project.</p>
+  </footer>
+</body>
+</html>

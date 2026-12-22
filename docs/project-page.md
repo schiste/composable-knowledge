@@ -1,6 +1,6 @@
 # Project page
 
-The [project page](https://schiste.github.io/composable-knowledge/) hosts the [Apollo 11 example](https://schiste.github.io/composable-knowledge/apollo-11/). GitHub Pages serves it from the root of the `gh-pages` branch, which holds built files only.
+The [project page](https://schiste.github.io/composable-knowledge/) hosts the [Apollo 11 example](https://schiste.github.io/composable-knowledge/apollo-11/) and the [bootstrapping lab](https://schiste.github.io/composable-knowledge/bootstrapping/). GitHub Pages serves it from the root of the `gh-pages` branch, which holds built files only.
 
 ## Build and preview
 
@@ -10,7 +10,7 @@ python3 scripts/build_site.py ./target/site
 python3 -m http.server --directory ./target/site 8000
 ```
 
-The output directory must be new or empty. The build exports Apollo 11 from the reviewed pack, adds the sharing metadata for its public address and checks that each link on the landing page reaches a file or checkpoint. Edit the landing page in `site/index.html`.
+The output directory must be new or empty. The build exports both pages from their reviewed packs, adds the sharing metadata for each public address and checks that each link on the landing page reaches a file, checkpoint or lab level. To add a page, extend `PAGES` in `scripts/build_site.py`. Edit the landing page in `site/index.html`.
 
 ## Link to a checkpoint
 

@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Composable Knowledge</title>
-  <meta name="description" content="An open framework that helps assistants turn questions into explorable pages with inspectable sources. Try the Apollo 11 example.">
+  <meta name="description" content="An open framework that helps assistants turn questions into explorable pages with inspectable sources. Follow Apollo 11 or learn bootstrapping in statistics.">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101821'/%3E%3Cpath d='M7 22Q16 2 25 14' fill='none' stroke='%23aaffdf' stroke-width='2.5'/%3E%3Ccircle cx='7' cy='22' r='3.5' fill='%23aaffdf'/%3E%3Ccircle cx='25' cy='14' r='3.5' fill='%23aaffdf'/%3E%3C/svg%3E">
   <!--__SITE_META__-->
@@ -33,6 +33,7 @@
     @keyframes trace { from { transform: scaleY(0); } }
     @keyframes land { from { transform: scale(0); } }
     @media (prefers-reduced-motion: reduce) { .specimen::before, .specimen::after { animation: none; } }
+    .example + .example { margin-top: calc(-1 * clamp(2rem, 5vw, 3.6rem)); border-top: 0; }
     .example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 3.2rem); align-items: center; margin-block: clamp(2rem, 5vw, 3.6rem); padding-block: clamp(1.6rem, 4vw, 2.8rem); border-block: 1px solid var(--line); }
     figure { margin: 0; }
     figure img { display: block; width: 100%; height: auto; border-radius: .3rem; }
@@ -41,6 +42,10 @@
     .open:hover { background: var(--ink); color: #142623; }
     .questions { list-style: none; margin: 1.5rem 0 0; padding: 0; }
     .questions a { display: block; padding: .6rem 0; border-top: 1px solid var(--line); }
+    .counters { display: grid; grid-template-columns: repeat(8, 1fr); gap: .45rem; list-style: none; margin: .4rem 0 1.4rem; padding: 0; }
+    .counters li { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: #1b2350; font-weight: 750; font-size: clamp(.85rem, 1.6vw, 1.1rem); }
+    .counters .unused { opacity: .3; }
+    .bag p { margin: 0; font-size: .95rem; }
     footer { padding-block: 1.4rem 2.6rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
     footer p { max-width: 46rem; }
     @media (max-width: 720px) { .example { grid-template-columns: minmax(0, 1fr); } }
@@ -76,10 +81,30 @@
       </figure>
     </section>
 
+    <section class="example" aria-labelledby="bootstrapping">
+      <div>
+        <h2 id="bootstrapping">Learn bootstrapping by doing it</h2>
+        <p>Measure how uncertain a small sample is by drawing from it again and again. Start with eight counters and no statistics, then work up to testing where the method fails.</p>
+        <a class="open" href="bootstrapping/">Open the bootstrapping lab</a>
+        <ul class="questions">
+          <li><a href="bootstrapping/#repeat">How much could the average have moved?</a></li>
+          <li><a href="bootstrapping/#compare">Why do the interval methods disagree?</a></li>
+          <li><a href="bootstrapping/#limits">When does the bootstrap mislead you?</a></li>
+        </ul>
+      </div>
+      <figure class="bag">
+        <p>Eight bus waits in minutes, average 9</p>
+        <ol class="counters"><li style="--c:#ffb1a3">2</li><li style="--c:#ffd25e">4</li><li class="unused" style="--c:#b5de83">5</li><li style="--c:#74dabd">7</li><li style="--c:#86ccff">8</li><li class="unused" style="--c:#b1b7ff">11</li><li style="--c:#dfaeff">14</li><li class="unused" style="--c:#ffa8d3">21</li></ol>
+        <p>Eight draws from them, average 7.13</p>
+        <ol class="counters"><li style="--c:#86ccff">8</li><li style="--c:#ffd25e">4</li><li style="--c:#dfaeff">14</li><li style="--c:#ffd25e">4</li><li style="--c:#ffb1a3">2</li><li style="--c:#74dabd">7</li><li style="--c:#dfaeff">14</li><li style="--c:#ffd25e">4</li></ol>
+        <figcaption>Each counter goes back in the bag after it is drawn, so some repeat and others never appear. The waits are invented.</figcaption>
+      </figure>
+    </section>
+
     <section aria-labelledby="how">
       <h2 id="how">How it works</h2>
       <p>The service gives an assistant curated records, recipes and display components through the Model Context Protocol. The assistant chooses the angle and writes the draft. The service checks the draft against its sources, then returns text, an interactive view or a single HTML file that works offline.</p>
-      <p>The Apollo 11 page is one of those files. Development happens on <a href="https://github.com/schiste/composable-knowledge">GitHub</a>, and the hosted service is still in preparation.</p>
+      <p>The Apollo 11 and bootstrapping pages are two of those files. Development happens on <a href="https://github.com/schiste/composable-knowledge">GitHub</a>, and the hosted service is still in preparation.</p>
     </section>
   </main>
   <footer>

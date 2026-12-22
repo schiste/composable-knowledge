@@ -23,6 +23,16 @@
     a:hover { color: var(--ink); }
     a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     .lede { margin-top: 1.3rem; font-size: 1.2rem; color: #d3dedd; }
+    .specimen { position: relative; margin: clamp(2rem, 5vw, 3.4rem) 0 0; padding-left: clamp(1.4rem, 3vw, 2.2rem); }
+    .specimen::before { content: ""; position: absolute; inset: .6rem auto .75rem 4px; width: 2px; background: var(--accent); transform-origin: top; animation: trace 1.1s .25s ease-in-out backwards; }
+    .specimen::after { content: ""; position: absolute; left: 0; bottom: .45rem; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: land .3s 1.25s ease-out backwards; }
+    blockquote { margin: 0; }
+    .asked { font: 620 clamp(1.7rem, 4vw, 2.9rem)/1.1 Georgia, serif; letter-spacing: -.02em; max-width: 24ch; }
+    .answer { font-size: 1.15rem; }
+    .specimen figcaption { font-size: .95rem; margin: 0; }
+    @keyframes trace { from { transform: scaleY(0); } }
+    @keyframes land { from { transform: scale(0); } }
+    @media (prefers-reduced-motion: reduce) { .specimen::before, .specimen::after { animation: none; } }
     .example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 3.2rem); align-items: center; margin-block: clamp(2rem, 5vw, 3.6rem); padding-block: clamp(1.6rem, 4vw, 2.8rem); border-block: 1px solid var(--line); }
     figure { margin: 0; }
     figure img { display: block; width: 100%; height: auto; border-radius: .3rem; }
@@ -41,14 +51,22 @@
     <h1>Composable Knowledge</h1>
     <p class="lede">Ask an assistant a question and get a page you can explore, where each answer links to the record it came from.</p>
 
+    <figure class="specimen">
+      <blockquote>
+        <p class="asked">Why did Saturn V shed parts of the rocket on the way up?</p>
+        <p class="answer"><!--__APOLLO_ANSWER__--></p>
+      </blockquote>
+      <figcaption>Sources: <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4206/ch1.htm">Stages to Saturn</a>, <a href="https://www.nasa.gov/learning-resources/for-kids-and-students/what-was-the-saturn-v/">What Was the Saturn V?</a> and <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm">Apollo by the Numbers</a>, NASA</figcaption>
+    </figure>
+
     <section class="example" aria-labelledby="apollo">
       <div>
         <h2 id="apollo">Follow Apollo 11</h2>
         <p>Replay the flight across twelve checkpoints, from liftoff to splashdown. Move from the story to the engineering, look through the mission photographs and open the NASA source behind each answer.</p>
         <a class="open" href="apollo-11/">Open Apollo 11</a>
         <ul class="questions">
-          <li><a href="apollo-11/#launch">Why did Saturn V shed parts of the rocket on the way up?</a></li>
           <li><a href="apollo-11/#landing">Why did they continue through the guidance alarms?</a></li>
+          <li><a href="apollo-11/#moonwalk">What did Armstrong and Aldrin do on the Moon, and what stayed behind?</a></li>
           <li><a href="apollo-11/#splashdown">Which spacecraft brought the crew home?</a></li>
         </ul>
       </div>

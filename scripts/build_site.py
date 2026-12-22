@@ -1,6 +1,7 @@
 """Build the GitHub Pages site from the landing page and a fresh Apollo 11 export."""
 
 import argparse
+import html
 import json
 from pathlib import Path
 import re
@@ -26,6 +27,11 @@ def share_tags(path):
     ])
 
 
+def view_data(page):
+    data = page.read_text(encoding="utf-8").split('id="view-data">', 1)[1].split("</script>", 1)[0]
+    return json.loads(data)
+
+
 def build(binary, output):
     if output.exists() and any(output.iterdir()):
         raise SystemExit(f"{output} is not empty")
@@ -40,6 +46,9 @@ def build(binary, output):
     marker = "<!--__SITE_META__-->"
     if landing.count(marker) != 1:
         raise SystemExit(f"Expected one {marker} in site/index.html")
+    # The opening answer comes from the export, so the two pages cannot disagree.
+    answer = next(scene["answer"]["text"] for scene in view_data(apollo)["scenes"] if scene["event_id"] == "launch")
+    landing = landing.replace("<!--__APOLLO_ANSWER__-->", html.escape(answer))
     social = '<meta property="og:title" content="Composable Knowledge">\n  ' + share_tags("")
     (output / "index.html").write_text(landing.replace(marker, social), encoding="utf-8")
     shutil.copyfile(ROOT / PREVIEW, output / "earthrise.jpg")
@@ -50,8 +59,7 @@ def build(binary, output):
 
 def check(output, apollo):
     """Every local link on the landing page must reach a file, and every fragment a checkpoint."""
-    data = apollo.read_text(encoding="utf-8").split('id="view-data">', 1)[1].split("</script>", 1)[0]
-    checkpoints = {event["id"] for event in json.loads(data)["events"]}
+    checkpoints = {event["id"] for event in view_data(apollo)["events"]}
     for value in REFERENCE.findall((output / "index.html").read_text(encoding="utf-8")):
         link = urlsplit(value)
         if link.scheme:
@@ -65,7 +73,7 @@ def check(output, apollo):
             raise SystemExit(f"The landing page links to unknown checkpoint {value}")
 
 
-def main():
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new or empty directory for the site")
     parser.add_argument("--binary", type=Path, default=ROOT / "target/release/composable-knowledge")
@@ -73,6 +81,3 @@ def main():
     check(arguments.output, build(arguments.binary.resolve(), arguments.output))
     print(f"Site built in {arguments.output}")
 
-
-if __name__ == "__main__":
-    main()

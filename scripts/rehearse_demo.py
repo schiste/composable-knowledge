@@ -1,49 +1,24 @@
 """Rehearse the public MCP workflow and save a standalone, cited journey."""
 import argparse
 import copy
-import json
-import subprocess
 from pathlib import Path
 
-from smoke_mcp import Mcp, start, structured
-
-
-class StdioMcp(Mcp):
-    def __init__(self, process):
-        super().__init__(None)
-        self.process = process
-
-    def exchange(self, method, params=None, *, notification=False):
-        self.request_id += 1
-        request = {"jsonrpc": "2.0", "method": method, "params": params or {}}
-        if not notification:
-            request["id"] = self.request_id
-        self.process.stdin.write(json.dumps(request) + "\n")
-        self.process.stdin.flush()
-        if notification:
-            return None
-        for line in self.process.stdout:
-            response = json.loads(line)
-            if response.get("id") == self.request_id:
-                if "error" in response:
-                    raise RuntimeError(response["error"])
-                return response["result"]
-        raise RuntimeError(f"MCP server closed before replying to {method}")
+from mcp_session import open_session
 
 
 def rehearse(client, output, revision_output=None):
     goal = "What did Darwin see on his Beagle voyage, especially in the Galápagos?"
-    plan = structured(client, "prepare_creation", {"goal": goal, "output_preference": "site_export"})
+    plan = client.structured("prepare_creation", {"goal": goal, "output_preference": "site_export"})
     assert plan["status"] == "ready" and plan["topic"]["id"] == "darwin-beagle", plan
-    pack = structured(client, "get_resource", {"id": plan["topic"]["uri"]})["pack"]
-    lookup = structured(client, "search_catalogue", {
+    pack = client.structured("get_resource", {"id": plan["topic"]["uri"]})["pack"]
+    lookup = client.structured("search_catalogue", {
         "capabilities": ["city.search"], "access_status": "available", "access_mode": "registered_tool"
     })["entries"][0]["invocation"]["tool"]
-    city = structured(client, lookup, {"query": "Sydney", "country_code": "AU"})
+    city = client.structured(lookup, {"query": "Sydney", "country_code": "AU"})
     draft = plan["draft"]
     draft["orientation_places"] = [city["features"][0]["properties"]["orientation_ref"]]
     args = {"draft": draft, "target": "site_export"}
-    checked = structured(client, "validate_creation", args)
+    checked = client.structured("validate_creation", args)
     delivery = client.tool("render_creation", args)
     result = delivery["structuredContent"]
     assert checked["validation"]["digest"] == result["validation"]["digest"]
@@ -80,16 +55,5 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--revision-output", type=Path, help="Save the Sydney-focused audience revision separately")
     options = parser.parse_args()
-    if options.endpoint:
-        rehearse(start(options.endpoint), options.output, options.revision_output)
-    else:
-        with subprocess.Popen([str(options.stdio.resolve()), "stdio"], stdin=subprocess.PIPE,
-                              stdout=subprocess.PIPE, text=True, encoding="utf-8") as process:
-            try:
-                local = StdioMcp(process)
-                local.exchange("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
-                                               "clientInfo": {"name": "ck-rehearsal", "version": "1"}})
-                local.exchange("notifications/initialized", notification=True)
-                rehearse(local, options.output, options.revision_output)
-            finally:
-                process.stdin.close()
+    with open_session(options.endpoint, options.stdio) as session:
+        rehearse(session, options.output, options.revision_output)

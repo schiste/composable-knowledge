@@ -7,6 +7,7 @@ const { join } = require("node:path");
 const test = require("node:test");
 const math = require("./lab-math.js");
 const lab = require("./lab.js");
+const learn = require("./learn.js");
 
 const read = (name) => JSON.parse(readFileSync(join(__dirname, "../data/packs/bootstrapping", name), "utf8"));
 const pack = read("v1.json");
@@ -88,4 +89,50 @@ test("the lab opens only when all five levels are present", () => {
     ["New to this", "Learner", "Practitioner", "Advanced", "Expert"]);
   assert.deepEqual(lab.lessons({ ...view, scenes: view.scenes.slice(1) }), []);
   assert.deepEqual(lab.lessons({ ...view, presentation: undefined }), []);
+});
+
+test("each guess can be settled and lands inside its slider", () => {
+  const random = math.randomFrom(3);
+  const data = values.waits;
+  const replicates = resample(data, "mean", 3000);
+  const settings = { population: "heavy", size: 20, method: "percentile", resamples: 200, confidence: .95 };
+  const trials = Array.from({ length: 100 }, () => math.experiment(settings, random));
+  const expected = { idea: [2.75, .1], repeat: [2.03, .1], interval: [3, 0], compare: [17, 1], limits: [35, 15] };
+  for (const { scene_id: id, guess } of pack.lab.lessons) {
+    const result = math.measure(guess.target, { values: data, statistic: "mean", replicates, trials });
+    near(result, ...expected[id]);
+    assert.ok(guess.low <= result && result <= guess.high, id);
+    assert.ok(guess.low <= guess.start && guess.start <= guess.high, id);
+  }
+});
+
+test("goals treat numbers as minimums and words as exact", () => {
+  assert.ok(learn.met({ resamples: 1000, statistic: "mean" }, { resamples: 1500, statistic: "mean" }));
+  assert.ok(!learn.met({ resamples: 1000 }, { resamples: 999 }));
+  assert.ok(!learn.met({ opened: "miss" }, { opened: undefined }));
+  assert.ok(!learn.met({ draws: 1 }, {}));
+});
+
+test("terms split an answer without losing text", () => {
+  const terms = [{ term: "last" }, { term: "first" }, { term: "absent" }];
+  const parts = learn.splitTerms("the first and the last, then first again", terms);
+  assert.deepEqual(parts, ["the ", terms[1], " and the ", terms[0], ", then first again"]);
+  assert.deepEqual(learn.splitTerms("plain", []), ["plain"]);
+});
+
+test("pasted numbers are read or explained", () => {
+  assert.deepEqual(math.parseNumbers("12, 15\n9.5;-2").values, [12, 15, 9.5, -2]);
+  assert.match(math.parseNumbers("12 fish 4").error, /fish/);
+  assert.match(math.parseNumbers("1 2").error, /three/);
+  assert.match(math.parseNumbers("4 4 4").error, /different/);
+  assert.match(math.parseNumbers("1 ".repeat(501)).error, /500/);
+});
+
+test("an opened resample rebuilds its own result", () => {
+  const replicates = resample(values.waits, "mean", 200);
+  const at = (kind) => replicates[math.pick(replicates, kind)];
+  assert.ok(at("lowest").value <= at("typical").value && at("typical").value <= at("highest").value);
+  for (const kind of ["lowest", "typical", "highest"]) {
+    near(math.mean(at(kind).indices.map((index) => values.waits[index])), at(kind).value, 1e-9);
+  }
 });

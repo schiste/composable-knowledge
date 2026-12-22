@@ -257,7 +257,7 @@
     return node;
   }
 
-  function buildSceneReading(scene, includeQuestion = true) {
+  function buildSceneReading(scene, includeQuestion = true, includeCheck = true) {
     const node = el("div", "", "scene-reading");
     if (includeQuestion) {
       const title = el("p", scene.title, "scene-kicker");
@@ -266,12 +266,18 @@
       question.lang = narrativeLanguage;
       node.append(title, question);
     }
-    const answer = el("p", scene.answer.text, "scene-answer");
-    answer.lang = narrativeLanguage;
-    node.append(answer);
+    const answer = el("p", "", "scene-answer");
+    const meaning = globalThis.ckLearn.explain(answer, scene.answer.text, scene.terms || [], sceneEvidence);
+    for (const part of [answer, meaning]) part.lang = narrativeLanguage;
+    node.append(answer, meaning);
     const evidence = sceneEvidence("Sources for this answer", scene.answer);
     if (evidence) node.append(evidence);
+    if (includeCheck && scene.check) node.append(buildSceneCheck(scene.check));
     return node;
+  }
+
+  function buildSceneCheck(check, onAnswer) {
+    return globalThis.ckLearn.check(check, { evidence: sceneEvidence, language: narrativeLanguage, onAnswer });
   }
 
   function buildSceneReadout(readout) {
@@ -668,6 +674,7 @@
     unmountLab = globalThis.ckLab?.mount(byId("lab-experience"), view, {
       inspect: inspectEvidence,
       reading: buildSceneReading,
+      check: buildSceneCheck,
       linkable,
       labelsLanguage,
       narrativeLanguage,

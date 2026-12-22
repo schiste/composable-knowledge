@@ -1,6 +1,7 @@
 use composable_knowledge::package::{
-    Draft, Media, NarrativeLineage, OrientationPlaceRef, Pack, Scene, Source, Target, build_view,
-    evidence_unchanged, readable_fallback, starter_draft, validate,
+    BenchState, CheckOption, Draft, Media, NarrativeLineage, OrientationPlaceRef, Pack, Scene,
+    SceneCheck, SceneTerm, Source, Target, build_view, evidence_unchanged, readable_fallback,
+    starter_draft, validate,
 };
 use composable_knowledge::server::export_draft;
 use serde::Deserialize;
@@ -633,12 +634,21 @@ fn every_lab_lesson_is_answerable_and_sourced() {
             .collect::<Vec<_>>(),
         scenes.iter().map(|scene| &scene.id).collect::<Vec<_>>()
     );
+    assert!(scenes.iter().all(|scene| scene.check.is_some()));
     for lesson in &lab.lessons {
-        let check = &lesson.check;
-        assert!(check.answer < check.options.len(), "{}", lesson.scene_id);
-        assert!(!check.claim_ids.is_empty(), "{}", lesson.scene_id);
-        for id in &check.claim_ids {
-            assert!(pack.claims.iter().any(|claim| claim.id == *id), "{id}");
+        let guess = &lesson.guess;
+        assert!(guess.low < guess.high && guess.step > 0.0);
+        assert!(!lesson.steps.is_empty(), "{}", lesson.scene_id);
+        for goal in lesson
+            .steps
+            .iter()
+            .map(|step| &step.goal)
+            .chain([&guess.settled_by])
+        {
+            assert_ne!(*goal, BenchState::default(), "{}", lesson.scene_id);
+            if let Some(id) = goal.dataset.as_deref().filter(|id| *id != "own") {
+                assert!(lab.datasets.iter().any(|dataset| dataset.id == id), "{id}");
+            }
         }
     }
     for dataset in &lab.datasets {
@@ -671,13 +681,6 @@ fn the_lab_follows_the_selected_scenes() {
     let view = build_view(&draft, &pack);
     let lab = view.lab.as_ref().unwrap();
     assert_eq!(lab.lessons.len(), 5);
-    assert!(lab.lessons.iter().all(|lesson| {
-        lesson
-            .references
-            .source_ids
-            .iter()
-            .all(|id| view.sources.iter().any(|source| source.id == *id))
-    }));
     assert!(
         view.sources
             .iter()
@@ -692,6 +695,7 @@ fn the_lab_follows_the_selected_scenes() {
 fn the_skill_names_only_repairs_the_service_can_ask_for() {
     let skill = include_str!("../examples/skills/compose-sourced-experience/SKILL.md");
     let service = [
+        include_str!("../src/learning.rs"),
         include_str!("../src/package.rs"),
         include_str!("../src/server.rs"),
     ]
@@ -705,5 +709,83 @@ fn the_skill_names_only_repairs_the_service_can_ask_for() {
     assert!(codes.len() >= 5);
     for code in codes {
         assert!(service.contains(&format!("\"{code}\"")), "{code}");
+    }
+}
+
+#[test]
+fn any_scene_can_ask_a_question_and_define_a_term() {
+    let pack = paris();
+    let mut draft = paris_draft(&pack);
+    let original = draft.clone();
+    let claim_ids = draft.scenes[0].answer.claim_ids[..1].to_vec();
+    let word = draft.scenes[0].answer.text.split(' ').next().unwrap();
+    draft.scenes[0].terms = vec![SceneTerm {
+        term: word.to_owned(),
+        meaning: "A meaning for a newcomer.".into(),
+        claim_ids: claim_ids.clone(),
+    }];
+    let option = |text: &str| CheckOption {
+        text: text.into(),
+        feedback: format!("Why {text}."),
+    };
+    draft.scenes[0].check = Some(SceneCheck {
+        question: "Which day was the peak?".into(),
+        options: vec![option("the first"), option("the last")],
+        answer: 1,
+        claim_ids,
+    });
+    let report = validate(&draft, &pack, Target::SiteExport);
+    assert!(report.valid, "{:?}", report.issues);
+    // Questions reuse evidence the answer already cites.
+    assert!(evidence_unchanged(&original, &draft));
+
+    let view = build_view(&draft, &pack);
+    let check = view.scenes[0].check.as_ref().unwrap();
+    assert!(!check.references.source_ids.is_empty());
+    assert!(!view.scenes[0].terms[0].references.source_ids.is_empty());
+    assert!(view.fallback.contains("Which day was the peak?"));
+    assert!(view.fallback.contains("the last. Why the last."));
+}
+
+#[test]
+fn unusable_questions_and_terms_name_their_repair() {
+    let pack = bootstrapping();
+    let draft = starter_draft(&pack, Target::McpApp, "Teach me bootstrapping", "en");
+    type Change = fn(&mut Scene);
+    let codes = |change: Change| {
+        let mut draft = draft.clone();
+        change(&mut draft.scenes[0]);
+        validate(&draft, &pack, Target::McpApp)
+            .issues
+            .into_iter()
+            .map(|issue| issue.code)
+            .collect::<Vec<_>>()
+    };
+    let cases: [(&str, Change); 7] = [
+        ("INVALID_CHECK_QUESTION", |scene| {
+            scene.check.as_mut().unwrap().question.clear()
+        }),
+        ("INVALID_CHECK_OPTIONS", |scene| {
+            scene.check.as_mut().unwrap().options.truncate(1)
+        }),
+        ("MISSING_CHECK_FEEDBACK", |scene| {
+            scene.check.as_mut().unwrap().options[0].feedback.clear()
+        }),
+        ("INVALID_CHECK_ANSWER", |scene| {
+            scene.check.as_mut().unwrap().answer = 9
+        }),
+        ("CHECK_NOT_SUPPORTED_BY_ANSWER", |scene| {
+            scene.check.as_mut().unwrap().claim_ids = vec!["infinite-variance".into()]
+        }),
+        ("TERM_NOT_IN_ANSWER", |scene| {
+            scene.terms[0].term = "jackknife".into()
+        }),
+        ("TERM_NOT_SUPPORTED_BY_ANSWER", |scene| {
+            scene.terms[0].claim_ids.clear()
+        }),
+    ];
+    assert!(codes(|_| {}).is_empty());
+    for (code, change) in cases {
+        assert!(codes(change).iter().any(|found| found == code), "{code}");
     }
 }

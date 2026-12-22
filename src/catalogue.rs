@@ -155,6 +155,17 @@ impl Catalogue {
                 "examples": CREATION_EXAMPLES.iter().map(|example| example.uri).collect::<Vec<_>>()
             }),
             json!({
+                "id": "scene-check", "title": "Check question and terms", "version": "0.1",
+                "kind": "component", "capabilities": ["experience.check_understanding"],
+                "summary": "Ask a question with feedback on every option, and define words in a scene's answer.",
+                "uri": DESIGN_GUIDE_URI, "access": {"mode": "registered_component", "status": "available"},
+                "input": {"formats": ["creation_package"], "fields": ["scenes.check", "scenes.terms"],
+                    "requires": ["claims cited by the scene's answer"]},
+                "output": {"formats": ["interactive_view"], "interactive": true, "offline": true,
+                    "delivery_targets": [Target::McpApp,Target::SiteExport]},
+                "fallback": "The question with its explained answer in the readable text."
+            }),
+            json!({
                 "id": MAP_GUIDE_ID, "title": "Interactive map design guide", "version": "1",
                 "kind": "guide", "capabilities": ["map.design"],
                 "summary": "Plan a sourced, animated or interactive map with accessible controls and an offline fallback.",

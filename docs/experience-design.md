@@ -25,6 +25,17 @@ Write one sentence that answers the reader’s question. Pick a second question 
 
 Bind a scene to a selected event, one question and a readable answer with claim IDs. Take optional media and readouts from eligible records in the pinned pack. Use the matched creation example to see how to distinguish an event photograph from separately dated context and how to bind a measurement to its source. The draft schema describes `scenes`. An event list or a sourced answer works when a scene adds little.
 
+## Let the reader work it out
+
+Any scene can carry two optional parts, in every layout:
+
+- `check` asks one question with two to five options. Give every option its own `feedback`. For a wrong option, name the idea that makes it tempting. A [meta-analysis of 40 studies](https://doi.org/10.3102/0034654314564881) of computer-based learning found larger gains from feedback that explains than from feedback that only marks an answer right or wrong.
+- `terms` defines up to four words, written exactly as they appear in the answer. The reader opens a meaning in place.
+
+Both cite claims that the scene's answer already cites, so the reader has met the evidence before being asked about it. Write the question to test the main idea, not a detail of the wording. The text version includes the question with its answer.
+
+A lab adds four more. The reader commits to a guess before the result appears, follows steps that tick themselves off, opens any single result to see what produced it, and compares guesses with results at the end. Choose a guess where most people will be surprised, and let the reader skip it.
+
 ## Check the result before delivery
 
 Name the learning task each major interaction serves. Check that the selected record, narrative, visual and evidence still agree after using it, changing detail and resetting. Open evidence at the point of use. Try the readable path with no media and at a narrow viewport. Run package validation and review factual support separately. Use the supported simpler path when the data or renderer cannot deliver the desired effect.

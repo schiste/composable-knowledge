@@ -41,8 +41,10 @@
 
   // One bootstrap replicate. A standard error is known by formula only for the mean.
   function replicate(values, statistic, random) {
-    const resample = drawIndices(values.length, random).map((index) => values[index]);
+    const indices = drawIndices(values.length, random);
+    const resample = indices.map((index) => values[index]);
     return {
+      indices,
       value: statistics[statistic](resample),
       error: statistic === "mean" ? deviation(resample) / Math.sqrt(values.length) : null,
     };
@@ -123,12 +125,43 @@
     const values = Array.from({ length: size }, () => draw(random));
     const replicates = Array.from({ length: resamples }, () => replicate(values, "mean", random));
     const [low, high] = interval(method, { values, statistic: "mean", replicates, confidence });
-    return { low, high, center: mean(values), covered: low <= truth && truth <= high };
+    return { values, low, high, center: mean(values), covered: low <= truth && truth <= high };
   }
+
+  // Read a pasted list. Commas separate values, so decimals need a point.
+  function parseNumbers(text) {
+    const parts = text.split(/[\s,;]+/).filter(Boolean);
+    const values = parts.map(Number);
+    const wrong = parts.find((_, index) => !Number.isFinite(values[index]));
+    if (wrong) return { error: `“${wrong}” is not a number.` };
+    if (values.length < 3) return { error: "Add at least three numbers." };
+    if (values.length > 500) return { error: "Use at most 500 numbers." };
+    if (new Set(values).size < 2) return { error: "Add at least two different numbers, or every resample will look the same." };
+    return { values };
+  }
+
+  // The position of the replicate that shows how an extreme or ordinary result comes about.
+  function pick(replicates, kind) {
+    const order = replicates.map((_, index) => index).sort((left, right) => replicates[left].value - replicates[right].value);
+    return order[{ lowest: 0, typical: Math.floor(order.length / 2), highest: order.length - 1 }[kind]];
+  }
+
+  // The results a reader can guess before the bench shows them.
+  const measures = {
+    "missing-counters": ({ values, replicates }) => mean(replicates.map(({ indices }) => values.length - new Set(indices).size)),
+    "standard-error": ({ replicates }) => deviation(replicates.map((item) => item.value)),
+    "observations-inside": (bench) => {
+      const [low, high] = interval("percentile", bench);
+      return bench.values.filter((value) => low <= value && value <= high).length;
+    },
+    "studentized-upper": (bench) => interval("studentized", bench)[1],
+    misses: ({ trials }) => trials.filter((trial) => !trial.covered).length,
+  };
+  const measure = (target, bench) => measures[target]({ ...bench, confidence: .95 });
 
   const api = {
     randomFrom, ascending, mean, deviation, quantile, statistics, drawIndices, replicate,
-    normalShare, normalQuantile, interval, populations, experiment,
+    normalShare, normalQuantile, interval, populations, experiment, parseNumbers, pick, measure,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   globalThis.ckLabMath = api;

@@ -13,9 +13,9 @@
   <meta property="og:description" content="Follow Apollo 11 from the Saturn V launch through lunar landing, the first moonwalk and return to Earth. Twelve sourced checkpoints link documented measurements and archival records to a schematic flight replay.">
   <link rel="canonical" href="https://schiste.github.io/composable-knowledge/apollo-11/">
   <meta property="og:url" content="https://schiste.github.io/composable-knowledge/apollo-11/">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:image" content="https://schiste.github.io/composable-knowledge/earthrise.jpg">
   <meta property="og:image:alt" content="Earth rising above the lunar horizon, photographed by the Apollo 11 crew">
-  <meta name="twitter:card" content="summary_large_image">
   <style>/* SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors */
 /* SPDX-License-Identifier: MIT */
 
@@ -356,7 +356,9 @@ button.scene-source {
 }
 .mission-acts ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; list-style: none; margin: 0; padding: 0; }
 .mission-acts button { display: block; width: 100%; color: var(--muted); background: transparent; padding: .5rem .3rem; text-align: start; border: 0; border-top: 2px solid transparent; border-radius: 0; font-size: clamp(.75rem, 1.15vw, .88rem); }
-.mission-acts button[aria-current="step"] { color: var(--ink); border-top-color: var(--accent); }
+.mission-acts button { position: relative; }
+.mission-acts button::before { content: ""; position: absolute; inset: -2px 0 auto; height: 2px; background: var(--accent); transform: scaleX(var(--act-progress, 0)); transform-origin: left; }
+.mission-acts button[aria-current="step"] { color: var(--ink); border-top-color: #4a6a62; }
 
 .mission-workspace {
   display: grid;
@@ -395,22 +397,25 @@ button.scene-source {
 .mission-craft-label rect { fill: #0c1522; stroke: #607989; stroke-width: .8; opacity: .94; }
 .mission-craft-act { fill: #b6d6c9; font: 660 12px var(--mono); letter-spacing: .045em; }
 .mission-craft-step { fill: #f0f3f5; font: 625 14px system-ui, sans-serif; }
-.mission-chart-labels { fill: #b6c4d2; font: 650 12px var(--mono); letter-spacing: .24em; }
+.mission-flight-clock { color: var(--accent); font: 560 clamp(.95rem, 1.7vw, 1.4rem)/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+.mission-earth-land { fill: #87ad97; stroke: #cfe5d3; stroke-width: .35; stroke-opacity: .5; }
+.mission-chart-labels { fill: #b6c4d2; font: 650 calc(12px / var(--zoom, 1)) var(--mono); letter-spacing: .24em; opacity: clamp(0, calc((1.95 - var(--zoom, 1)) * 5), 1); }
 .mission-stars { fill: #d3edef; opacity: calc(1 - .86 * var(--depth)); }
 .mission-grid { opacity: calc(.08 + .92 * var(--depth)); }
 .mission-reticle { stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: max(0, calc((var(--depth) - .32) * 1.44)); }
 .mission-moon-texture { opacity: .8; }
 .mission-routes path { stroke: #8094af; stroke-width: 1.35; opacity: .58; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
 .mission-routes path.mission-reached { stroke: #78baaa; stroke-dasharray: none; stroke-width: 1.65; opacity: .9; }
-.mission-routes path.mission-flight-trace { stroke: #b7ffe8; stroke-width: 2.65; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 1; }
+.mission-routes path.mission-flight-trace { stroke: #b7ffe8; stroke-width: calc(2.65px / var(--zoom, 1)); vector-effect: none; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 1; }
 .mission-orbiting-module { opacity: 0; pointer-events: none; transition: opacity .24s ease; }
-.mission-orbiting-module text { fill: #c7d7e1; font: 645 13px var(--mono); opacity: max(.45, var(--depth)); }
+.mission-orbiting-module.mission-behind-moon { opacity: 0 !important; }
+.mission-orbiting-module text { fill: #c7d7e1; font: 645 10px var(--mono); }
 .mission-scene:is([data-phase="lunar_descent"], [data-phase="landing"], [data-phase="moonwalk"], [data-phase="lunar_ascent"]) .mission-orbiting-module { opacity: 1; }
 .mission-pointer, .mission-flight-trace { pointer-events: none; }
-.mission-nodes circle { fill: #1b2b3c; stroke: #a9bad0; stroke-width: 1.5; }
+.mission-nodes circle { r: calc(3.6px / var(--zoom, 1)); vector-effect: non-scaling-stroke; fill: #1b2b3c; stroke: #a9bad0; stroke-width: 1.5; }
 .mission-nodes g { cursor: pointer; }
 .mission-nodes g:hover circle:first-of-type { stroke: var(--accent); fill: #568c81; }
-.mission-nodes circle.mission-hit-area { fill: transparent; stroke: none; }
+.mission-nodes circle.mission-hit-area { r: calc(11px / var(--zoom, 1)); fill: transparent; stroke: none; }
 .mission-nodes circle.mission-point-active, .mission-position-dot { fill: #d5fff2; stroke: #aaffdf; }
 .mission-halo { stroke: var(--accent); stroke-width: 2; stroke-opacity: .58; vector-effect: non-scaling-stroke; }
 .mission-drawing { pointer-events: none; }
@@ -425,17 +430,43 @@ button.scene-source {
 .mission-scene[data-art="parachute"] [data-art="parachute"] { opacity: 1; }
 .mission-flame { opacity: 0; transform-box: fill-box; transform-origin: center top; }
 .mission-scene[data-burn="true"] .mission-flame { opacity: .9; }
-.mission-scene[data-playing="true"][data-burn="true"] .mission-flame { animation: mission-thrust .26s ease-in-out infinite alternate; }
-.mission-scene[data-playing="true"] .mission-halo { animation: mission-pulse 1.3s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.mission-scene[data-live="true"][data-burn="true"] .mission-flame { animation: mission-thrust .26s ease-in-out infinite alternate; }
+.mission-scene[data-live="true"] .mission-halo { animation: mission-pulse 1.3s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 .mission-saturn-base, .mission-saturn-middle, .mission-launch-flame { transition: transform .53s ease-in, opacity .53s ease-in; }
 .mission-staging-one .mission-saturn-base, .mission-staging-one .mission-launch-flame { transform: translate(-18px, 42px) rotate(9deg); opacity: 0; animation: none !important; }
 .mission-staging-two .mission-saturn-middle { transform: translate(-25px, 35px) rotate(8deg); opacity: 0; }
+.mission-glow, .mission-plume, .mission-dust, .mission-crew { opacity: 0; transition: opacity .35s ease-out; }
+.mission-scene[data-burn="true"] .mission-glow { opacity: .8; }
+.mission-scene[data-live="true"][data-burn="true"] .mission-glow { animation: mission-flicker .42s ease-in-out infinite alternate; }
+.mission-staging-one .mission-plume, .mission-staging-one [data-art="saturn"] .mission-glow { opacity: 0 !important; animation: none !important; }
+.mission-scene[data-phase="launch"] .mission-plume { opacity: .5; }
+.mission-plume circle, .mission-dust ellipse, .mission-ripples ellipse { transform-box: fill-box; transform-origin: center; }
+.mission-scene[data-live="true"][data-phase="launch"] .mission-plume circle { animation: mission-billow 1.9s ease-out infinite; }
+.mission-scene[data-phase="landing"][data-live="true"] .mission-dust { opacity: 1; }
+.mission-scene[data-phase="landing"][data-live="true"] .mission-dust ellipse { animation: mission-ring 1.8s ease-out infinite; }
+.mission-ripples ellipse { opacity: .4; }
+.mission-scene[data-live="true"] .mission-ripples ellipse { animation: mission-ring 3.2s ease-out infinite; }
+.mission-plume circle:nth-child(2n), .mission-dust ellipse:nth-child(2), .mission-ripples ellipse:nth-child(2) { animation-delay: -.6s !important; }
+.mission-plume circle:nth-child(3n), .mission-dust ellipse:nth-child(3), .mission-ripples ellipse:nth-child(3) { animation-delay: -1.2s !important; }
+.mission-canopy { transform-origin: 0 0; }
+.mission-scene[data-live="true"] .mission-canopy { animation: mission-sway 2.4s ease-in-out infinite alternate; }
+.mission-scene[data-phase="moonwalk"] .mission-crew { opacity: 1; }
+.mission-scene[data-live="true"][data-phase="moonwalk"] .mission-crew use { animation: mission-hop 1.1s cubic-bezier(.3,0,.5,1) infinite alternate; }
+.mission-crew use:nth-child(2) { animation-delay: -.6s !important; }
+.mission-scene[data-live="true"] .mission-twinkle { animation: mission-twinkle 3.4s ease-in-out var(--delay) infinite alternate; }
 .mission-scene-footer { display: contents; }
 .mission-vehicle { position: absolute; right: 1rem; bottom: .7rem; display: flex; align-items: baseline; gap: .65rem; max-width: calc(100% - 2rem); padding: .1rem .24rem .12rem .5rem; background: #0b111cbd; }
 .mission button.mission-texture-credit { position: absolute; left: .95rem; bottom: .45rem; color: var(--muted); background: transparent; border: 0; padding: 0 .1rem; text-decoration: underline; text-underline-offset: .2em; font-size: .68rem; min-height: 1.75rem; }
 .mission button.mission-texture-credit:hover { color: var(--ink); }
 .mission-vehicle strong { font: 630 .78rem/1.35 var(--mono); }
 @keyframes mission-thrust { from { transform: scaleY(.66); opacity: .66; } to { transform: scaleY(1.1); opacity: 1; } }
+@keyframes mission-flicker { from { opacity: .5; } to { opacity: 1; } }
+@keyframes mission-billow { from { transform: scale(.4); opacity: .8; } to { transform: translateY(9px) scale(1.8); opacity: 0; } }
+@keyframes mission-ring { from { transform: scale(.35); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes mission-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes mission-hop { from { transform: none; } to { transform: translateY(-5px); } }
+@keyframes mission-twinkle { from { opacity: .15; } to { opacity: 1; } }
+@keyframes mission-word { from { opacity: .12; } }
 @keyframes mission-pulse { from { transform: scale(.8); opacity: .95; } to { transform: scale(1.55); opacity: .18; } }
 
 main .mission section { margin: 0; border-top: 0; padding: 0; }
@@ -498,6 +529,9 @@ main .mission .mission-controls { grid-area: controls; display: grid; grid-templ
 .mission button.mission-arrow { padding: 0; width: 2rem; font-size: 1.15rem; }
 .mission #mission-speed { font: 560 .76rem/1.2 system-ui, sans-serif; padding-inline: .33rem; border-radius: .24rem; }
 .mission select:focus-visible, .mission summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.mission button.mission-follow { color: var(--muted); background: transparent; border: 1px solid transparent; min-height: 2.5rem; padding-inline: .45rem; font: 610 .75rem/1.1 system-ui, sans-serif; }
+.mission button.mission-follow:hover { color: var(--ink); background: var(--panel); border-color: var(--line); }
+.mission button.mission-follow[aria-pressed="true"] { color: var(--accent); }
 .mission button.mission-reset { padding-inline: .45rem; font: 610 .75rem/1.1 system-ui, sans-serif; }
 .mission button.mission-play { display: inline-flex; gap: .32rem; align-items: center; justify-content: center; padding-inline: .3rem; min-width: 4.25rem; white-space: nowrap; font-size: .76rem; }
 .mission-play-icon { font: 760 .78rem/1 var(--mono); }
@@ -522,6 +556,15 @@ main .mission .mission-controls { grid-area: controls; display: grid; grid-templ
 .mission button.mission-milestone[aria-current="step"] { color: var(--ink); }
 .mission-milestone[aria-current="step"] .mission-milestone-number { color: var(--accent); }
 .mission button.mission-milestone:focus-visible { outline-offset: -2px; }
+.mission-elapsed { grid-column: 1 / -1; margin: .5rem 0 .3rem; padding: 0 .43rem; border: 0; background: none; color: var(--muted); font-size: .73rem; }
+.mission-elapsed-scale { position: relative; height: 1.35rem; margin-top: .3rem; border-bottom: 1px solid #455166; }
+.mission-elapsed-scale span { position: absolute; bottom: 0; }
+.mission-elapsed-fill { left: 0; height: 2px; background: var(--accent); }
+.mission-elapsed-tick { width: 1px; height: .7rem; background: #7d8ea6; }
+.mission-elapsed-tick.mission-tick-reached { background: var(--accent); }
+.mission-elapsed-now { width: 2px; height: 1.35rem; margin-left: -1px; background: var(--ink); }
+.mission-elapsed-days { position: relative; height: 1.2rem; font-variant-numeric: tabular-nums; }
+.mission-elapsed-days span { position: absolute; top: .2rem; transform: translateX(-50%); }
 .mission-live { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 
 main .mission .mission-account { margin-top: clamp(1.6rem, 3.6vw, 3rem); }
@@ -547,6 +590,7 @@ main .mission .mission-archive {
 .mission-credit { color: var(--muted); font-size: .77rem; }
 .mission-empty { color: var(--muted); font-size: .86rem; }
 .mission-radio { min-width: 0; padding: .42rem 0 .12rem .65rem; border-inline-start: 2px solid var(--accent); }
+.mission-word { animation: mission-word .4s ease-out calc(var(--word) * 70ms + 250ms) backwards; }
 .mission-radio blockquote { margin: .36rem 0; font: 580 clamp(1rem, 1.55vw, 1.45rem)/1.3 Georgia, serif; }
 .mission-narrative { columns: 2 17rem; column-gap: clamp(1.15rem, 5vw, 4.5rem); margin: .9rem 0; }
 .mission-account-block { break-inside: avoid; margin-bottom: .6rem; color: #d6dde4; font-size: .9rem; }
@@ -578,7 +622,7 @@ main .mission .mission-archive {
   .mission-header { grid-template-columns: 1fr; align-items: start; gap: .8rem; margin-bottom: 1rem; }
   .mission-header h1 { font-size: clamp(2.85rem, 12vw, 5rem); }
   .mission-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "scene" "controls" "aside" "instruments"; grid-template-rows: auto; }
-  .mission-scene { min-height: 0; padding-block: 3rem .35rem; border-radius: .25rem; }
+  .mission-scene { min-height: 19rem; padding-block: 4.4rem .35rem; align-content: space-between; border-radius: .25rem; }
   .mission-scene-label { top: .65rem; left: .65rem; }
   .mission-flight-status { top: .65rem; right: .65rem; }
   .mission-craft-label { display: none; }
@@ -587,6 +631,10 @@ main .mission .mission-archive {
   .mission button.mission-texture-credit { position: static; min-height: 2.75rem; padding: 0 .2rem; }
   main .mission .mission-brief { padding: .9rem .15rem .2rem; border-left: 0; margin-top: .45rem; }
   .mission-instruments dl > div { padding-inline: .5rem; }
+  main .mission .mission-controls { grid-template-columns: auto 1fr; }
+  .mission-scrub { grid-column: 1 / -1; grid-row: 1; }
+  .mission-play-options { justify-content: end; }
+  .mission button:is(.mission-follow, .mission-reset) { white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -639,6 +687,9 @@ main .mission .mission-archive {
 .journey-map-grid { stroke: #6b8d95; stroke-opacity: .3; stroke-width: 1; }
 .journey-map-links { fill: none; stroke: #a7cac2; stroke-width: 2; stroke-dasharray: 4 5; stroke-linecap: round; }
 .journey-map-links .is-past { stroke: #e5bf87; stroke-width: 2.6; }
+.journey-map-links .journey-map-trail { stroke: #e5bf87; stroke-width: 2.6; }
+.journey-map-traveller { fill: #fff2d6; stroke: #19333e; stroke-width: 2; visibility: hidden; }
+.journey-map-traveller.is-moving { visibility: visible; }
 .journey-map-anchor { fill: #e4efe8; stroke: #19333e; stroke-width: 1.4; }
 .journey-map-leader { stroke: #c0d0cc; stroke-width: 1; }
 .journey-map-orientation { fill: #b8d8e1; stroke: #19333e; stroke-width: 1.4; }
@@ -731,6 +782,18 @@ main .mission .mission-archive {
 .journey-step:hover:not(.pin), .journey-step[aria-current] { border-color: var(--line); background: var(--wash); }
 .journey-step[aria-current] { border-inline-start: 3px solid var(--accent); padding-inline-start: calc(.48rem - 2px); }
 .journey-step:focus-visible { outline-offset: -3px; }
+/* While playing, the bar shows how long until the next checkpoint. */
+.journey-step { position: relative; }
+.is-playing .journey-step[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: journey-wait var(--interval) linear;
+}
+@keyframes journey-wait { from { transform: scaleX(0); } }
 .journey-step-number { grid-row: span 2; color: var(--accent); font-variant-numeric: tabular-nums; }
 .journey-step-label { font-size: .9rem; }
 .journey-step-date { color: var(--muted); font-size: .76rem; font-weight: 500; }
@@ -781,6 +844,160 @@ main .mission .mission-archive {
   .journey-map-marker { width: 24px; height: 24px; }
   .journey-level { max-width: 100%; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .journey-step[aria-current]::after { animation: none; content: none; }
+}
+
+/* SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors */
+/* SPDX-License-Identifier: MIT */
+
+/* Each observation keeps its own counter colour, so a copy can be traced back to the sample. */
+:root.ck-lab {
+  color-scheme: light;
+  --canvas: #e4ebf5;
+  --ink: #1b2350;
+  --muted: #4b5580;
+  --line: #b9c5dd;
+  --panel: #ffffff;
+  --wash: #d3def0;
+  --accent: #2b46c8;
+  --on-accent: #ffffff;
+  --focus: #b3400a;
+  --mark: #c2410c;
+  --counter-0: #ffb1a3;
+  --counter-1: #ffd25e;
+  --counter-2: #b5de83;
+  --counter-3: #74dabd;
+  --counter-4: #86ccff;
+  --counter-5: #b1b7ff;
+  --counter-6: #dfaeff;
+  --counter-7: #ffa8d3;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+}
+
+.ck-lab main { width: min(100% - clamp(1.2rem, 5vw, 5rem), 82rem); padding-top: clamp(1.2rem, 3vw, 2.4rem); }
+.lab h1, .lab h2, .lab h3, .ck-lab dialog h2 { font-family: inherit; }
+.lab :is(select, input[type="range"]) { font: inherit; min-height: 2.45rem; }
+.lab select { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: .6rem; padding: .3rem .5rem; }
+.lab select:focus-visible, .lab summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.lab input[type="range"] { padding: 0; background: transparent; border: 0; accent-color: var(--accent); width: 100%; margin: 0; }
+.lab button { border-radius: 2rem; padding-inline: 1.05rem; }
+
+.lab-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1rem clamp(1.5rem, 5vw, 5rem); align-items: end; }
+.lab-title { font-size: clamp(2.1rem, 4.6vw, 3.7rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; max-width: 12ch; }
+.lab-depth label { font-size: 1rem; }
+.lab-levels { display: grid; grid-template-columns: 12.5% 25% 25% 25% 12.5%; list-style: none; margin: 0; padding: 0; }
+.lab-levels li { text-align: center; }
+.lab-levels li:first-child { text-align: start; }
+.lab-levels li:last-child { text-align: end; }
+.lab-levels li:first-child button { text-align: start; }
+.lab .lab-levels button { padding: .2rem 0; min-height: 2.2rem; background: none; border: 0; color: var(--muted); font-size: .88rem; line-height: 1.15; }
+.lab .lab-levels button[aria-current] { color: var(--accent); font-weight: 800; }
+.lab .lab-levels button.lab-passed::after { content: " ✓"; }
+
+.lab-workspace { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 2.8rem); align-items: start; margin-top: 1.4rem; }
+main .lab section { margin: 0; border-top: 0; padding: 0; }
+main .lab .lab-bench { background: var(--panel); border-radius: 1.4rem; padding: clamp(.9rem, 2.2vw, 1.7rem); min-width: 0; }
+.lab-options, .lab-trial-options { display: flex; flex-wrap: wrap; gap: .7rem 1.1rem; margin-bottom: .7rem; }
+.lab-option-confidence { flex: 1 1 9rem; max-width: 16rem; }
+.lab-options label, .lab-trial-options label { color: var(--muted); }
+.lab-confidence-value { color: var(--ink); }
+.lab-option-confidence { grid-template-columns: auto 1fr; }
+.lab-option-confidence input { grid-column: 1 / -1; }
+.lab-data-note { color: var(--muted); font-size: .88rem; margin-bottom: .8rem; }
+
+.lab-row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 7.2rem; gap: .8rem; align-items: center; }
+.lab-row p { margin: 0; font-size: .9rem; font-weight: 650; color: var(--muted); }
+.lab .lab-row-result { color: var(--ink); text-align: end; font-variant-numeric: tabular-nums; }
+.lab-counters { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.2rem, .8vw, .55rem); list-style: none; margin: 0; padding: .35rem 0; }
+.lab-counter, .lab-slot { aspect-ratio: 1; border-radius: 50%; max-width: 3.6rem; width: 100%; }
+.lab-counter { display: grid; place-items: center; background: var(--hue); color: var(--ink); font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.2rem); box-shadow: inset 0 0 0 3px rgb(255 255 255 / .55), inset 0 0 0 4px rgb(27 35 80 / .16); font-variant-numeric: tabular-nums; }
+.lab-slot { border: 2px dashed var(--line); }
+.lab-resample .lab-counter { position: relative; z-index: 1; }
+.lab-sample:has(.lab-drawn) .lab-counter:not(.lab-drawn) { opacity: .38; }
+.lab-sample .lab-counter { transition: opacity .25s ease-out; }
+
+.lab-pile { margin-top: .9rem; }
+.lab-chart-title { color: var(--muted); font-size: .9rem; margin-bottom: .35rem; }
+.lab-chart, .lab-trials { display: block; width: 100%; height: auto; }
+.lab-bar, .lab-dot { fill: var(--accent); }
+.lab-bar-tail { fill: #9aa8d8; }
+.lab-dot-new { fill: var(--mark); }
+.lab-band { fill: #ffe9a8; opacity: .65; }
+.lab-axis { stroke: var(--muted); stroke-width: 1; }
+.lab-tick { fill: var(--muted); font-size: 13px; }
+.lab-estimate { stroke: var(--mark); stroke-width: 2; }
+.lab-estimate-label { fill: var(--mark); font-size: 13px; font-weight: 700; }
+.lab-spread { stroke: var(--mark); stroke-width: 2.5; fill: none; }
+.lab-draws { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.lab-readouts, .lab-trial-readouts { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: .95rem 0 0; }
+.lab dt { color: var(--muted); font-size: .84rem; }
+.lab dd { margin: 0; font-size: 1.28rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.lab-status { min-height: 1.5rem; margin: .7rem 0 0; }
+.lab-status.lab-quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+main .lab .lab-compare { margin-top: 1.4rem; }
+.lab-methods { margin-top: .5rem; }
+.lab-method-row { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 7.6rem; gap: .9rem; align-items: center; padding: .5rem 0; }
+.lab-method-row p { margin: 0; }
+.lab-method-row p span { display: block; color: var(--muted); font-size: .82rem; line-height: 1.3; }
+.lab-track { position: relative; height: 1.5rem; }
+.lab-track::before { content: ""; position: absolute; left: var(--estimate); inset-block: -.5rem; width: 2px; background: var(--mark); }
+.lab-range { position: absolute; inset-block: .5rem; border-radius: 1rem; background: var(--accent); transition: left .35s ease-out, right .35s ease-out; }
+.lab-range-text { font-variant-numeric: tabular-nums; font-size: .9rem; }
+
+.lab-trial-line { stroke: #8d9edc; stroke-linecap: round; }
+.lab-trial-miss { stroke: var(--mark); }
+.lab-truth { stroke: var(--ink); stroke-width: 1.5; }
+
+.lab-lesson { min-width: 0; }
+.lab-lesson-title { color: var(--accent); font-weight: 750; }
+.lab-lesson h2 { font-size: clamp(1.5rem, 2.7vw, 2.15rem); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; margin: .2rem 0 .7rem; }
+.lab-answer { font-size: 1.05rem; line-height: 1.6; }
+.lab .lab-answer button { padding-inline: 0; }
+.lab-task { margin-top: .9rem; padding: .75rem 1rem; background: var(--wash); border-radius: .9rem; }
+.lab-task strong { display: block; }
+main .lab .lab-check { margin-top: 1.3rem; }
+.lab-check h3 { line-height: 1.35; font-size: 1.05rem; }
+.lab-choices { display: grid; gap: .4rem; margin-top: .55rem; }
+.lab .lab-choice { background: var(--panel); color: var(--ink); border: 1.5px solid var(--line); border-radius: .8rem; text-align: start; padding: .55rem .85rem; line-height: 1.35; }
+.lab .lab-choice.lab-right { border-color: #18794e; background: #dcf5e6; }
+.lab .lab-choice.lab-wrong { border-color: var(--mark); background: #fdeadf; }
+.lab-feedback { margin-top: .55rem; }
+.lab .lab-source { background: none; border: 0; border-radius: .2rem; color: var(--accent); padding: .2rem 0; min-height: 2rem; text-decoration: underline; text-underline-offset: .2em; font-size: .9rem; text-align: start; }
+.lab .lab-next { margin-top: 1.1rem; }
+
+main .lab .lab-history { margin-top: clamp(2rem, 5vw, 3.6rem); }
+.lab-history h2 { font-weight: 800; letter-spacing: -.02em; }
+.lab-history ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2rem; list-style: none; margin: .9rem 0; padding: 0; }
+.lab-history li p { margin: 0; line-height: 1.35; }
+.lab-year { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lab-history summary { cursor: pointer; }
+.lab-history ul { list-style: none; padding: 0; }
+
+@media (min-width: 60.01rem) {
+  .lab .lab-levels button { white-space: nowrap; }
+  main .lab .lab-bench { position: sticky; top: 1rem; }
+}
+
+@media (max-width: 60rem) {
+  .lab-workspace, .lab-header { grid-template-columns: minmax(0, 1fr); }
+  .lab-title { max-width: none; }
+  .lab-history ol { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+}
+
+@media (max-width: 36rem) {
+  .lab-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0 .5rem; margin-bottom: .35rem; }
+  .lab-row .lab-counters { grid-column: 1 / -1; grid-row: 2; }
+  .lab .lab-levels button { font-size: .76rem; padding-inline: 0; }
+  .lab-method-row { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+  .lab-track::before { inset-block: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab *, .lab *::before { transition: none !important; }
+}
 </style>
   <noscript><style>#app-status { display: none; }</style></noscript>
 </head>
@@ -814,7 +1031,7 @@ main .mission .mission-archive {
     <div class="mission-workspace">
       <div class="mission-scene">
         <div class="mission-scene-label"><span class="mission-label">Flight path</span><span>Schematic · illustrative scale</span></div>
-        <p class="mission-flight-status"><span class="mission-label mission-playback-status"></span><strong class="mission-flight-checkpoint"></strong></p>
+        <p class="mission-flight-status"><span class="mission-label mission-playback-status"></span><strong class="mission-flight-checkpoint"></strong><span class="mission-flight-clock" aria-hidden="true"></span></p>
         <svg viewBox="0 0 960 350" aria-hidden="true" focusable="false" class="mission-chart">
           <defs>
             <radialGradient id="ck-earth-sphere" cx="27%" cy="24%" r="78%">
@@ -822,6 +1039,12 @@ main .mission .mission-archive {
             </radialGradient>
             <radialGradient id="ck-earth-light" cx="20%" cy="25%" r="87%">
               <stop offset=".31" stop-color="#a2dfef" stop-opacity=".14"/><stop offset=".72" stop-color="#091324" stop-opacity=".15"/><stop offset="1" stop-color="#060a12" stop-opacity=".82"/>
+            </radialGradient>
+            <radialGradient id="ck-earth-air">
+              <stop offset=".74" stop-color="#7fd4f0" stop-opacity=".42"/><stop offset=".84" stop-color="#5fb4dc" stop-opacity=".13"/><stop offset="1" stop-color="#5fb4dc" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="ck-glow">
+              <stop stop-color="#ffe3ae" stop-opacity=".75"/><stop offset=".4" stop-color="#ee8a4c" stop-opacity=".3"/><stop offset="1" stop-color="#d56a37" stop-opacity="0"/>
             </radialGradient>
             <radialGradient id="ck-moon-sphere" cx="26%" cy="29%" r="82%">
               <stop stop-color="#e4ddd0"/><stop offset=".46" stop-color="#aaa698"/><stop offset=".77" stop-color="#5e605c"/><stop offset="1" stop-color="#232933"/>
@@ -861,6 +1084,10 @@ main .mission .mission-archive {
               <path d="m-15 12-15 17m15-10-10 2m39-9 15 17m-14-10 10 2m-56 8h9m44 0h9" fill="none" stroke="#d7b186" stroke-width="2"/>
               <path d="M-4 10v16M2 10v16M-4 14h6m-6 4h6m-6 4h6" stroke="#e1d8bd"/>
             </g>
+            <g id="ck-art-astronaut">
+              <path d="M-3-9h6v7l1 4H1L0-1l-1 3h-3l1-4zM-5-8h3v5h-2zM3-8l3 4-1 1-3-3z" fill="#e9ecec" stroke="#28323c" stroke-width=".6"/>
+              <circle cy="-12" r="3" fill="#f2f3f0" stroke="#28323c" stroke-width=".6"/><path d="M-1.6-13h3.6v2.4h-3.6z" fill="#b98a35"/>
+            </g>
             <g id="ck-art-eagle"><use href="#ck-art-eagle-base"/><use href="#ck-art-eagle-top"/></g>
             <g id="ck-art-upper-stage">
               <path d="M0-51 8-38v10l10 14v42h-36v-42l10-14v-10Z" fill="#e5e9e9" stroke="#101725" stroke-width="1.2"/>
@@ -884,19 +1111,18 @@ main .mission .mission-archive {
               <path d="M-16 143h8l4 8h-16zm21 0h8l4 8H1z" fill="#3e4d59"/>
             </g>
           </defs>
-          <g class="mission-stars"></g>
+          <g class="mission-starfield"><g class="mission-stars"></g></g>
+          <g class="mission-camera">
           <g class="mission-grid" fill="none">
             <path d="M12 75h907M12 145h907M12 215h907M12 285h907M70 45v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280m92-280v280" stroke="#8a9db7" stroke-opacity=".1" stroke-dasharray="2 7"/>
             <path d="M111 103v235m-96-87h214M783 74v165m-89-82h189" stroke="#8a9db7" stroke-opacity=".25" stroke-dasharray="2 5"/>
           </g>
           <g>
-            <circle cx="111" cy="251" r="99" fill="none" stroke="#5d9bb8" stroke-opacity=".14"/>
+            <circle cx="111" cy="251" r="112" fill="url(#ck-earth-air)"/>
             <circle cx="111" cy="251" r="89" fill="#2a617f" opacity=".55"/>
             <circle cx="111" cy="251" r="87" fill="url(#ck-earth-sphere)" stroke="#8ae3f2" stroke-opacity=".44"/>
-            <g clip-path="url(#ck-earth-disc)" opacity=".72">
-              <path d="m35 206 13-23 34-15 22 4 6 10 15 4 1 11-16 3-10 15-8 2-8 19-16-4-7-10-17-1-3-7zm72 26 15 4 14 15 7 1 2 14-8 10-6 23-8 12-7-1 1-13-5-11-3-17-12-11 4-13zm41-38 17-11 17 2 10 17-13 10-8-4-12 10-15-6zm14 28 18 2 13 14-9 12-3 14-9-2-9-15-8-9z" fill="#82a69b"/>
-              <path d="M13 236q60-18 106 5t90 6M16 215q48 17 80 7t100 17M42 266q54-16 78-8t74 17M51 193q29 1 43-12m9 128q31 10 67-14m-133-16q45 21 78 8" fill="none" stroke="#d0e7eb" stroke-opacity=".46" stroke-width="3"/>
-              <path d="M28 247c36-46 90-52 162-37M32 278c36-45 107-44 164-19M57 190c-26 65-19 108 34 146m25-174c-35 47-31 139 1 176m42-162c25 53 24 113-7 153" fill="none" stroke="#a0d4e5" stroke-opacity=".25"/>
+            <g clip-path="url(#ck-earth-disc)">
+              <path class="mission-earth-land"/>
               <circle cx="111" cy="251" r="87" fill="url(#ck-earth-light)"/>
             </g>
             <circle cx="783" cy="157" r="69" fill="none" stroke="#8a9db7" stroke-opacity=".16"/>
@@ -927,9 +1153,9 @@ main .mission .mission-archive {
             <text x="33" y="333">EARTH</text><text x="763" y="249">MOON</text>
           </g>
           <g class="mission-nodes"></g>
-          <g class="mission-orbiting-module" transform="translate(704 145)">
+          <g class="mission-orbiting-module">
             <use href="#ck-art-csm" transform="rotate(-27) scale(.43)"/>
-            <text x="-8" y="12" text-anchor="end">Columbia</text>
+            <text x="15" y="4">Columbia</text>
           </g>
           <g class="mission-pointer">
             <path class="mission-reticle" d="M-24-14v-10h10m28 0h10v10m0 28v10H14m-28 0h-10V14" fill="none"/>
@@ -937,7 +1163,11 @@ main .mission .mission-archive {
             <circle r="5" class="mission-position-dot"/>
             <g class="mission-drawing">
               <g data-art="saturn">
+                <g class="mission-plume" fill="#e9e4dc">
+                  <circle cx="-9" cy="14" r="9"/><circle cx="8" cy="13" r="10"/><circle cx="-20" cy="17" r="8"/><circle cx="20" cy="17" r="8"/><circle cx="0" cy="18" r="11"/>
+                </g>
                 <g transform="translate(0 -93) scale(.70)">
+                  <circle class="mission-glow" cy="160" r="52" fill="url(#ck-glow)"/>
                   <path class="mission-flame mission-launch-flame" d="M-18 147 Q-18 178 0 207 18 174 18 147Z" fill="url(#ck-flame)"/>
                   <g class="mission-saturn-base"><use href="#ck-art-saturn-base"/></g>
                   <g class="mission-saturn-middle"><use href="#ck-art-saturn-middle"/></g>
@@ -946,6 +1176,7 @@ main .mission .mission-archive {
                 </g>
               </g>
               <g data-art="upper" transform="translate(2 -12) rotate(65)">
+                <circle class="mission-glow" cy="46" r="26" fill="url(#ck-glow)"/>
                 <path class="mission-flame" d="M-6 37Q-8 51 0 68 8 50 6 37Z" fill="url(#ck-flame)"/>
                 <use href="#ck-art-upper-stage"/>
               </g>
@@ -955,8 +1186,14 @@ main .mission .mission-archive {
                 <use href="#ck-art-csm"/>
               </g>
               <g data-art="eagle" transform="translate(0 -31) scale(.88)">
+                <g class="mission-dust" fill="none" stroke="#e0d6bf">
+                  <ellipse cy="31" rx="34" ry="6"/><ellipse cy="31" rx="34" ry="6"/><ellipse cy="31" rx="34" ry="6"/>
+                </g>
                 <path class="mission-flame" d="M-5 19Q-7 40 0 51 7 39 5 19Z" fill="url(#ck-flame)"/>
                 <use href="#ck-art-eagle"/>
+                <g class="mission-crew">
+                  <use href="#ck-art-astronaut" x="-42" y="31"/><use href="#ck-art-astronaut" x="-56" y="36"/>
+                </g>
               </g>
               <g data-art="ascent" transform="translate(0 -25)">
                 <path class="mission-flame" d="M-5 7Q-7 30 0 46 7 30 5 7Z" fill="url(#ck-flame)"/>
@@ -967,16 +1204,23 @@ main .mission .mission-archive {
                 <use href="#ck-art-csm"/>
               </g>
               <g data-art="capsule" transform="translate(2 -15) rotate(67) scale(1.35)">
+                <circle class="mission-glow" cy="10" r="38" fill="url(#ck-glow)"/>
                 <path class="mission-flame" d="M-13 5Q-24 19 0 35 24 18 13 5Z" fill="url(#ck-flame)"/>
                 <use href="#ck-art-capsule"/>
               </g>
               <g data-art="parachute" transform="translate(0 -13)">
+                <g class="mission-ripples" fill="none" stroke="#bfe9f5">
+                  <ellipse cy="7" rx="26" ry="5"/><ellipse cy="7" rx="26" ry="5"/><ellipse cy="7" rx="26" ry="5"/>
+                </g>
+                <g class="mission-canopy">
                 <path d="m-34-37 34 21-17-31m51 10-34 21 17-31m-17 31v-29" stroke="#e2d7c3" stroke-width=".8" fill="none"/>
                 <path d="M-45-39a14 16 0 0 1 28-1q-15-6-28 1m21-6a24 19 0 0 1 48 0q-24-10-48 0m41 5a14 16 0 0 1 28 1q-13-7-28-1" fill="#db8763" stroke="#ffe0bc" stroke-width="1.4"/>
                 <path d="M-8-47q8-11 16 0m-44 6q3-9 8-1m57 0q5-8 8 1" fill="#fff1cd"/>
+                </g>
                 <use href="#ck-art-capsule" transform="scale(.7)"/>
               </g>
             </g>
+          </g>
           </g>
           <g class="mission-craft-label">
             <rect rx="4" height="46"/>
@@ -1001,9 +1245,15 @@ main .mission .mission-archive {
           <select id="mission-speed" aria-label="Replay speed">
             <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
           </select>
+          <button type="button" class="mission-follow" aria-pressed="true">Follow craft</button>
           <button type="button" class="mission-reset">Reset</button>
         </div>
         <ol class="mission-milestones" aria-label="Flight checkpoints"></ol>
+        <figure class="mission-elapsed" aria-hidden="true">
+          <figcaption>Days since liftoff, to scale</figcaption>
+          <div class="mission-elapsed-scale"><span class="mission-elapsed-fill"></span><span class="mission-elapsed-now"></span></div>
+          <div class="mission-elapsed-days"></div>
+        </figure>
       </section>
       <div class="mission-aside">
         <section class="mission-brief" aria-labelledby="mission-phase-title">
@@ -1116,6 +1366,94 @@ main .mission .mission-archive {
 <details id="journey-records" hidden>
   <summary>Filter dates and browse records</summary>
 </details>
+
+    <!-- SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+<template id="lab-template">
+  <div class="lab">
+    <header class="lab-header">
+      <h1 class="lab-title"></h1>
+      <div class="lab-depth">
+        <label for="lab-level">How far do you want to go?</label>
+        <input id="lab-level" type="range" min="0" value="0" step="1">
+        <ol class="lab-levels"></ol>
+      </div>
+    </header>
+    <div class="lab-workspace">
+      <section class="lab-bench" aria-label="Resampling bench">
+        <div class="lab-options">
+          <label class="lab-option-data">Data <select class="lab-dataset"></select></label>
+          <label class="lab-option-statistic">Statistic
+            <select class="lab-statistic">
+              <option value="mean">Average</option><option value="median">Median</option><option value="deviation">Standard deviation</option>
+            </select>
+          </label>
+          <label class="lab-option-confidence">Confidence <output class="lab-confidence-value"></output>
+            <input class="lab-confidence" type="range" min="80" max="99" value="95">
+          </label>
+        </div>
+        <p class="lab-data-note"></p>
+        <div class="lab-bag">
+          <div class="lab-row"><p>Your sample</p><ol class="lab-counters lab-sample"></ol><p class="lab-row-result lab-sample-result"></p></div>
+          <div class="lab-row"><p>Latest resample</p><ol class="lab-counters lab-resample"></ol><p class="lab-row-result lab-resample-result"></p></div>
+        </div>
+        <div class="lab-pile">
+          <p class="lab-chart-title"></p>
+          <svg class="lab-chart" aria-hidden="true" focusable="false"></svg>
+          <div class="lab-draws">
+            <button type="button" data-draw="1">Draw a resample</button>
+            <button type="button" class="secondary" data-draw="1000">Add 1,000</button>
+            <button type="button" class="secondary" data-draw="10000">Add 10,000</button>
+            <button type="button" class="secondary lab-clear">Start again</button>
+          </div>
+          <dl class="lab-readouts"></dl>
+        </div>
+        <div class="lab-compare">
+          <h3>Four intervals from the same resamples</h3>
+          <div class="lab-methods"></div>
+        </div>
+        <div class="lab-trial">
+          <div class="lab-trial-options">
+            <label>Population
+              <select class="lab-population">
+                <option value="normal">Bell-shaped</option><option value="skewed">Skewed (exponential)</option><option value="heavy">Heavy tail (infinite variance)</option>
+              </select>
+            </label>
+            <label>Sample size
+              <select class="lab-size"><option>10</option><option selected>20</option><option>50</option><option>100</option></select>
+            </label>
+            <label>Interval
+              <select class="lab-method"><option value="percentile">Percentile</option><option value="studentized">Bootstrap-t</option><option value="corrected">BCa</option></select>
+            </label>
+          </div>
+          <p class="lab-chart-title">Each line is a 95% interval from a fresh sample. The horizontal line is the true mean, <span class="lab-truth-value"></span>.<span class="lab-clipped" hidden> Lines that touch the top edge reach further.</span></p>
+          <svg class="lab-trials" aria-hidden="true" focusable="false"></svg>
+          <div class="lab-draws"><button type="button" class="lab-run">Run 100 experiments</button></div>
+          <dl class="lab-trial-readouts"></dl>
+        </div>
+        <p class="lab-status" role="status"></p>
+      </section>
+      <article class="lab-lesson" aria-labelledby="lab-question">
+        <p class="lab-lesson-title"></p>
+        <h2 id="lab-question"></h2>
+        <div class="lab-answer"></div>
+        <p class="lab-task"><strong>Try it</strong> <span></span></p>
+        <section class="lab-check" aria-labelledby="lab-check-question">
+          <h3 id="lab-check-question"></h3>
+          <div class="lab-choices"></div>
+          <div class="lab-feedback" role="status"></div>
+        </section>
+        <button type="button" class="lab-next"></button>
+      </article>
+    </div>
+    <section class="lab-history" aria-labelledby="lab-history-title">
+      <h2 id="lab-history-title">Where these ideas come from</h2>
+      <ol></ol>
+      <details><summary>All sources</summary><ul></ul></details>
+    </section>
+  </div>
+</template>
+<div id="lab-experience" hidden></div>
 
     <div id="experience" hidden>
       <header class="intro">
@@ -1300,6 +1638,215 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
+// SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors
+// SPDX-License-Identifier: MIT
+
+(() => {
+  "use strict";
+
+  const CENTER = { x: 480, y: 175 };
+  const EARTH = { x: 111, y: 251, radius: 87 };
+  const MOON = { x: 783, y: 157, radius: 55 };
+  const OVERVIEW = { x: CENTER.x, y: CENTER.y, zoom: 1 };
+  // Framing in chart units. Close views separate the stops that crowd together near each body.
+  const FRAMES = {
+    launch: { x: 235, y: 168, zoom: 1.5 },
+    earth_orbit: { x: 270, y: 165, zoom: 1.45 },
+    moon_burn: { x: 310, y: 155, zoom: 1.35 },
+    outbound: OVERVIEW,
+    lunar_orbit: { x: 745, y: 135, zoom: 1.6 },
+    lunar_descent: { x: 790, y: 130, zoom: 2 },
+    landing: { x: 795, y: 125, zoom: 2.3 },
+    moonwalk: { x: 795, y: 125, zoom: 2.3 },
+    lunar_ascent: { x: 805, y: 130, zoom: 1.9 },
+    earth_burn: { x: 790, y: 165, zoom: 1.35 },
+    reentry: { x: 270, y: 235, zoom: 1.35 },
+    splashdown: { x: 205, y: 245, zoom: 1.7 },
+  };
+  // Earth turns once per sidereal day, so its rotation shows how much time a leg took.
+  const SIDEREAL_DAY = 86164;
+  const RADIANS = Math.PI / 180;
+
+  const mix = (from, to, amount) => from + (to - from) * amount;
+  const turnBetween = (from, to) => ((to - from) % 360 + 540) % 360 - 180;
+
+  function frameAt(phase, upcoming, amount, narrow = false) {
+    const from = FRAMES[phase] || OVERVIEW;
+    const to = FRAMES[upcoming] || from;
+    const zoom = mix(from.zoom, to.zoom, amount);
+    return {
+      x: mix(from.x, to.x, amount),
+      y: mix(from.y, to.y, amount),
+      zoom: narrow ? 1 + (zoom - 1) * 1.9 : zoom,
+    };
+  }
+
+  // The view starts over the Americas for liftoff and tilts north for the Pacific recovery.
+  function earthView(elapsed, duration) {
+    return { longitude: -98 - 360 * elapsed / SIDEREAL_DAY, latitude: mix(-28, 24, elapsed / duration) };
+  }
+
+  // The shared outline is stored for SVG, where y grows southward.
+  function parseLand(data) {
+    return data.split("Z").filter(Boolean).map((ring) => ring.replace("M", "").trim().split(" ").map((pair) => {
+      const [longitude, south] = pair.split(",").map((value) => Number(value) * RADIANS);
+      return { longitude, sin: Math.sin(-south), cos: Math.cos(south) };
+    }));
+  }
+
+  // Orthographic projection. Where a coast passes behind the limb, the outline follows the limb.
+  function globePath(rings, view, { x, y, radius }) {
+    const sinView = Math.sin(view.latitude * RADIANS);
+    const cosView = Math.cos(view.latitude * RADIANS);
+    const center = view.longitude * RADIANS;
+    const place = (east, north) => `${(x + east * radius).toFixed(1)} ${(y - north * radius).toFixed(1)}`;
+    const limb = ({ east, north }) => {
+      const length = Math.hypot(east, north) || 1;
+      return { east: east / length, north: north / length };
+    };
+    let path = "";
+    for (const ring of rings) {
+      const points = ring.map((point) => {
+        const angle = point.longitude - center;
+        return {
+          east: point.cos * Math.sin(angle),
+          north: cosView * point.sin - sinView * point.cos * Math.cos(angle),
+          visible: sinView * point.sin + cosView * point.cos * Math.cos(angle) > 0,
+        };
+      });
+      const start = points.findIndex((point) => point.visible);
+      if (start < 0) continue;
+      path += `M${place(points[start].east, points[start].north)}`;
+      let last = points[start];
+      let hidden = false;
+      for (let offset = 1; offset <= points.length; offset += 1) {
+        const point = points[(start + offset) % points.length];
+        if (!point.visible) {
+          hidden = true;
+          continue;
+        }
+        if (hidden) {
+          const exit = limb(last);
+          const entry = limb(point);
+          const clockwise = exit.east * entry.north - exit.north * entry.east < 0 ? 1 : 0;
+          path += `L${place(exit.east, exit.north)}A${radius} ${radius} 0 0 ${clockwise} ${place(entry.east, entry.north)}`;
+          hidden = false;
+        }
+        path += `L${place(point.east, point.north)}`;
+        last = point;
+      }
+      path += "Z";
+    }
+    return path;
+  }
+
+  function orbitAt(turns) {
+    const angle = turns * 2 * Math.PI;
+    const along = 82 * Math.cos(angle);
+    const across = 27 * Math.sin(angle);
+    const x = MOON.x + along * .94 + across * .34;
+    const y = MOON.y - along * .34 + across * .94;
+    const hidden = Math.sin(angle) < 0 && Math.hypot(x - MOON.x, y - MOON.y) < MOON.radius;
+    return { x, y, hidden };
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { FRAMES, frameAt, earthView, parseLand, globePath, orbitAt, turnBetween };
+  }
+  if (typeof document === "undefined") return;
+
+  function create(scene, { still, narrow, onMove }) {
+    const query = (selector) => scene.querySelector(selector);
+    const camera = query(".mission-camera");
+    const starfield = query(".mission-starfield");
+    const pointer = query(".mission-pointer");
+    const land = query(".mission-earth-land");
+    const module = query(".mission-orbiting-module");
+    const rings = parseLand(globalThis.ckJourneyLand);
+    const current = { ...OVERVIEW, longitude: -98, latitude: -28 };
+    let target;
+    let drawnView;
+    let frame = 0;
+    let last;
+
+    function draw() {
+      const { x, y, zoom, craft } = current;
+      camera.setAttribute("transform", `translate(${(CENTER.x - x * zoom).toFixed(2)} ${(CENTER.y - y * zoom).toFixed(2)}) scale(${zoom.toFixed(4)})`);
+      // Distant stars shift less than the scene.
+      const depth = 1.12 + .06 * (zoom - 1);
+      starfield.setAttribute("transform", `translate(${(CENTER.x - (CENTER.x + (x - CENTER.x) * .1) * depth).toFixed(2)} ${(CENTER.y - (CENTER.y + (y - CENTER.y) * .1) * depth).toFixed(2)}) scale(${depth.toFixed(4)})`);
+      scene.style.setProperty("--zoom", zoom.toFixed(3));
+      const size = zoom ** -.45;
+      pointer.setAttribute("transform", `translate(${craft.x.toFixed(2)} ${craft.y.toFixed(2)}) scale(${size.toFixed(3)})`);
+      const orbit = orbitAt(current.orbit);
+      module.setAttribute("transform", `translate(${orbit.x.toFixed(2)} ${orbit.y.toFixed(2)}) scale(${size.toFixed(3)})`);
+      module.classList.toggle("mission-behind-moon", orbit.hidden);
+      const view = `${current.longitude.toFixed(1)} ${current.latitude.toFixed(1)}`;
+      if (view !== drawnView) {
+        land.setAttribute("d", globePath(rings, current, EARTH));
+        drawnView = view;
+      }
+      onMove({
+        x: CENTER.x + (craft.x - x) * zoom,
+        y: CENTER.y + (craft.y - y) * zoom,
+        size: size * zoom,
+      });
+    }
+
+    function approach(seconds) {
+      const gentle = 1 - Math.exp(-seconds * 4.2);
+      const close = 1 - Math.exp(-seconds * (target.direct ? 40 : 7));
+      let remaining = 0;
+      for (const [key, precision] of [["x", 1], ["y", 1], ["zoom", 100], ["latitude", 1], ["orbit", 100]]) {
+        const distance = target[key] - current[key];
+        current[key] += distance * (key === "orbit" ? close : gentle);
+        remaining = Math.max(remaining, Math.abs(distance) * precision);
+      }
+      const turn = turnBetween(current.longitude, target.longitude);
+      current.longitude += turn * gentle;
+      for (const axis of ["x", "y"]) {
+        const distance = target.craft[axis] - current.craft[axis];
+        current.craft[axis] += distance * close;
+        remaining = Math.max(remaining, Math.abs(distance));
+      }
+      return Math.max(remaining, Math.abs(turn));
+    }
+
+    function step(now) {
+      const remaining = approach(last === undefined ? 1 / 60 : Math.min(now - last, 100) / 1000);
+      last = now;
+      if (remaining < .05) {
+        settle();
+        return;
+      }
+      draw();
+      frame = requestAnimationFrame(step);
+    }
+
+    function settle() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = undefined;
+      Object.assign(current, target, { craft: { ...target.craft } });
+      draw();
+    }
+
+    return {
+      aim({ phase, upcoming, amount, craft, elapsed, duration, orbit, follow, direct }) {
+        const view = follow ? frameAt(phase, upcoming, amount, narrow.matches) : OVERVIEW;
+        target = { ...view, ...earthView(elapsed, duration), craft, orbit, direct };
+        current.craft ||= { ...craft };
+        current.orbit ??= orbit;
+        if (still.matches) settle();
+        else if (!frame) frame = requestAnimationFrame(step);
+      },
+      stop: () => cancelAnimationFrame(frame),
+    };
+  }
+
+  globalThis.ckMissionMotion = { create };
+})();
+
 /* SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors */
 /* SPDX-License-Identifier: MIT */
 
@@ -1372,6 +1919,15 @@ SOFTWARE.
     return readout?.quantity ? measurements.filter((entry) => entry.quantity !== readout.quantity) : measurements;
   }
 
+  // Between checkpoints the clock is interpolated, so only an exact stop shows an unmarked time.
+  function clockBetween(current, following, amount) {
+    if (!following || amount <= 0) {
+      return { seconds: current.elapsed_seconds, approximate: current.approximate };
+    }
+    const span = following.elapsed_seconds - current.elapsed_seconds;
+    return { seconds: Math.round(current.elapsed_seconds + span * amount), approximate: true };
+  }
+
   function checkpoints(view) {
     if (view.presentation !== "apollo11-flight@0.1") return [];
     if (!view.components.some((component) => component.type === "timeline@0.1")) return [];
@@ -1383,6 +1939,7 @@ SOFTWARE.
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       checkpoints, clockString, replayPoint, detailLayers, actForPhase, linkedCheckpoint, unrepeatedMeasurements,
+      clockBetween,
     };
   }
   if (typeof document === "undefined") return;
@@ -1407,6 +1964,10 @@ SOFTWARE.
       star.setAttribute("cy", (random() * 570 - 110).toFixed(1));
       star.setAttribute("r", index % 17 === 0 ? "1.35" : "0.6");
       star.setAttribute("opacity", (0.18 + random() * 0.62).toFixed(2));
+      if (index % 11 === 0) {
+        star.setAttribute("class", "mission-twinkle");
+        star.style.setProperty("--delay", `${-(index % 7) * .6}s`);
+      }
       container.append(star);
     }
   }
@@ -1436,7 +1997,10 @@ SOFTWARE.
     const story = query(".mission-story");
     const mechanics = query(".mission-explainer");
     const engineering = query(".mission-engineering");
-    const pointer = query(".mission-pointer");
+    const flightClock = query(".mission-flight-clock");
+    const elapsedFill = query(".mission-elapsed-fill");
+    const elapsedNow = query(".mission-elapsed-now");
+    const follow = query(".mission-follow");
     const range = query("#mission-range");
     const milestoneList = query(".mission-milestones");
     const live = query(".mission-live");
@@ -1451,6 +2015,12 @@ SOFTWARE.
     const flightTrace = query(".mission-flight-trace");
     const replaySpeed = query("#mission-speed");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = globalThis.ckMissionMotion.create(scene, {
+      still: reducedMotion,
+      narrow: window.matchMedia("(max-width: 690px)"),
+      onMove: placeCraftLabel,
+    });
+    const duration = events.at(-1).flight_checkpoint.elapsed_seconds;
     const lang = view.labels_language;
     const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
     const date = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -1472,8 +2042,9 @@ SOFTWARE.
     let lastArt;
     let depth = 0;
     let readingEvidence = [];
-    let readingFade;
-    let imageFade;
+    let following = true;
+    let arrivalTimer;
+    let entrances = [];
 
     seedStars(query(".mission-stars"));
     const moonPhoto = view.media.find((item) => item.id === "moon-return-photo");
@@ -1546,6 +2117,20 @@ SOFTWARE.
     });
     range.max = String(events.length - 1);
 
+    // The control above spaces stops evenly. This scale keeps their documented times.
+    const share = (seconds) => `${(100 * seconds / duration).toFixed(3)}%`;
+    const ticks = events.map((event) => {
+      const tick = textElement("span", "", "mission-elapsed-tick");
+      tick.style.left = share(event.flight_checkpoint.elapsed_seconds);
+      return tick;
+    });
+    query(".mission-elapsed-scale").append(...ticks);
+    for (let day = 0; day * 86400 < duration; day += 1) {
+      const label = textElement("span", String(day));
+      label.style.left = share(day * 86400);
+      query(".mission-elapsed-days").append(label);
+    }
+
     const narrative = query(".mission-narrative");
     for (const block of view.narrative) {
       const account = textElement("div", "", "mission-account-block");
@@ -1577,13 +2162,15 @@ SOFTWARE.
         photos.hidden = false;
         photos.append(textElement("p", "No photograph or radio excerpt is linked to this checkpoint.", "mission-empty"));
       }
-      imageFade?.cancel();
-      if (!reducedMotion.matches && linked) {
-        imageFade = photos.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
-      }
       if (transmission) {
         const quote = textElement("blockquote");
-        quote.append(textElement("p", `“${transmission.text}”`));
+        const spoken = textElement("p");
+        `“${transmission.text}”`.split(" ").forEach((word, index) => {
+          const node = textElement("span", word, "mission-word");
+          node.style.setProperty("--word", index);
+          spoken.append(node, " ");
+        });
+        quote.append(spoken);
         const get = Number.isFinite(transmission.elapsed_seconds) ? ` · ${clockString(transmission.elapsed_seconds)} GET` : "";
         radio.append(
           textElement("p", "Air-to-ground excerpt", "mission-label"),
@@ -1603,6 +2190,44 @@ SOFTWARE.
       hint.hidden = !available || depth >= 44 || !query(".mission-photos").hidden;
     }
 
+    function placeCraftLabel({ x, y, size }) {
+      const width = Number(craftLabel.firstElementChild.getAttribute("width"));
+      const left = x > 640 ? x - width - 42 * size : x + 42 * size;
+      const top = y < 60 ? y + 21 : y - 52;
+      craftLabel.setAttribute("transform", `translate(${Math.min(950 - width, Math.max(10, left)).toFixed(2)} ${top.toFixed(2)})`);
+    }
+
+    function paintActs() {
+      acts.forEach((act, index) => {
+        const stops = events.flatMap((event, stop) => actForPhase(event.flight_checkpoint.phase) === index ? [stop] : []);
+        if (!stops.length) return;
+        const complete = selected === events.length - 1;
+        const amount = complete ? 1 : (selected + progress - stops[0]) / stops.length;
+        actButtons[index].style.setProperty("--act-progress", Math.min(1, Math.max(0, amount)).toFixed(3));
+      });
+    }
+
+    // Effects play during replay and briefly after a direct jump, then rest.
+    function showArrival() {
+      clearTimeout(arrivalTimer);
+      scene.dataset.live = "true";
+      arrivalTimer = setTimeout(() => { scene.dataset.live = scene.dataset.playing; }, 2800);
+    }
+
+    function enter() {
+      for (const entrance of entrances) entrance.cancel();
+      const rise = [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }];
+      const image = query(".mission-photos img");
+      entrances = reducedMotion.matches ? [] : [
+        query("#mission-phase-title").animate(rise, { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" }),
+        ...[portable, reading].map((node) => node.animate(rise,
+          { duration: 420, delay: 90, fill: "backwards", easing: "cubic-bezier(.2,.7,.2,1)" })),
+        ...(image ? [image.animate(
+          [{ opacity: .2, transform: "scale(1.05)" }, { opacity: 1, transform: "none" }],
+          { duration: 900, easing: "cubic-bezier(.2,.7,.2,1)" })] : []),
+      ];
+    }
+
     function paintProgress() {
       const phase = events[selected].flight_checkpoint.phase;
       const upcoming = events[selected + 1]?.flight_checkpoint.phase;
@@ -1614,11 +2239,17 @@ SOFTWARE.
       range.value = String(selected + progress);
       range.style.setProperty("--mission-progress", `${Number(range.value) * 100 / (events.length - 1)}%`);
       flightTrace.style.strokeDashoffset = String(1 - amount);
-      pointer.setAttribute("transform", `translate(${position.x.toFixed(2)} ${position.y.toFixed(2)})`);
-      const labelWidth = Number(craftLabel.firstElementChild.getAttribute("width"));
-      const labelX = position.x > 690 ? position.x - labelWidth - 24 : position.x + 25;
-      const labelY = position.y < 103 ? position.y + 21 : position.y - 52;
-      craftLabel.setAttribute("transform", `translate(${labelX.toFixed(2)} ${labelY.toFixed(2)})`);
+      const current = events[selected].flight_checkpoint;
+      const time = clockBetween(current, events[selected + 1]?.flight_checkpoint, amount);
+      flightClock.textContent = `${time.approximate ? "≈" : ""}${clockString(time.seconds)}`;
+      elapsedFill.style.width = elapsedNow.style.left = share(time.seconds);
+      ticks.forEach((tick, index) => tick.classList.toggle("mission-tick-reached", index <= selected));
+      paintActs();
+      motion.aim({
+        phase, upcoming, amount, craft: { x: position.x, y: position.y },
+        elapsed: time.seconds, duration, orbit: selected + amount, follow: following,
+        direct: playing || scrubbing,
+      });
       let art = phases[phase].art;
       const staging = phase === "launch" && upcoming === "earth_orbit" && amount > .16;
       if (staging && amount > .84) art = "upper";
@@ -1708,7 +2339,7 @@ SOFTWARE.
       updateArchive(event);
     }
 
-    function renderReading(event, animate = true) {
+    function renderReading(event) {
       const adapted = adaptedStory(event);
       const authored = event.mission_reading?.story;
       const scene = scenes.get(event.id);
@@ -1729,13 +2360,6 @@ SOFTWARE.
       description.textContent = adapted?.text || authored?.text || event.description || "";
       description.lang = adapted ? view.language : lang;
       renderDepth(event);
-      readingFade?.cancel();
-      if (animate && !reducedMotion.matches) {
-        readingFade = reading.animate(
-          [{ opacity: .7, transform: "translateY(3px)" }, { opacity: 1, transform: "translateY(0)" }],
-          { duration: 170, easing: "ease-out" },
-        );
-      }
     }
 
     function announceCheckpoint(event, timestamp) {
@@ -1768,7 +2392,8 @@ SOFTWARE.
       setText(".mission-clock strong", timestamp);
       setText(".mission-vehicle strong", data.stage);
       renderArchive(current);
-      renderReading(current, announce);
+      renderReading(current);
+      if (announce) enter();
       const fieldNote = current.mission_reading?.insight;
       insight.hidden = !fieldNote;
       setText(".mission-insight summary strong", fieldNote?.title || "");
@@ -1813,6 +2438,8 @@ SOFTWARE.
       const advancing = playing && !complete && !scrubbing && !document.hidden && !services.sourceDialog.open;
       const status = complete ? "Mission complete" : scrubbing ? "Seeking" : advancing ? "Playing" : "Paused";
       scene.dataset.playing = String(advancing);
+      clearTimeout(arrivalTimer);
+      scene.dataset.live = String(advancing);
       scene.dataset.complete = String(complete);
       setText(".mission-playback-status", status);
       setText(".mission-play-icon", complete ? "↻" : playing ? "Ⅱ" : "▶");
@@ -1844,6 +2471,7 @@ SOFTWARE.
       playing = false;
       setPosition(index, true);
       syncPlayback();
+      if (!reducedMotion.matches) showArrival();
       shareCheckpoint();
     }
 
@@ -1858,8 +2486,10 @@ SOFTWARE.
         setPosition(selected + progress + elapsed * Number(replaySpeed.value) / checkpointDuration, true);
       }
       lastFrame = now;
-      if (selected === events.length - 1) pause();
-      else frame = requestAnimationFrame(tick);
+      if (selected === events.length - 1) {
+        pause();
+        showArrival();
+      } else frame = requestAnimationFrame(tick);
     }
 
     play.addEventListener("click", () => {
@@ -1875,6 +2505,11 @@ SOFTWARE.
     prev.addEventListener("click", () => seek(selected - 1));
     next.addEventListener("click", () => seek(selected + 1));
     reset.addEventListener("click", () => seek(initial));
+    follow.addEventListener("click", () => {
+      following = !following;
+      follow.setAttribute("aria-pressed", String(following));
+      paintProgress();
+    });
     range.addEventListener("input", () => {
       playing = false;
       scrubbing = true;
@@ -1931,6 +2566,8 @@ SOFTWARE.
     syncPlayback();
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(arrivalTimer);
+      motion.stop();
       document.removeEventListener("visibilitychange", syncPlayback);
       services.sourceDialog.removeEventListener("close", syncPlayback);
       reducedMotion.removeEventListener("change", applyMotionPreference);
@@ -2087,6 +2724,7 @@ globalThis.ckJourneyLand = [
   const WIDTH = 1000;
   const HEIGHT = 450;
   const PLAYBACK_INTERVAL = 5600;
+  const TRAVEL_TIME = 1300;
   const mod = (value, divisor) => ((value % divisor) + divisor) % divisor;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -2143,12 +2781,26 @@ globalThis.ckJourneyLand = [
     });
   }
 
-  function mapLink(project, from, to) {
+  // Links take the short way around the globe. Each is drawn three times so it shows on either side of a wrapped map.
+  function mapLink(project, from, to, amount = 1) {
     const left = project.longitude(from.longitude);
-    const right = left + mod(to.longitude - left + 180, 360) - 180;
+    const [right, latitude] = alongLink(project, from, to, amount);
     return [-360, 0, 360].map((shift) =>
-      `M${project.x(left + shift)},${project.y(from.latitude)} L${project.x(right + shift)},${project.y(to.latitude)}`
+      `M${project.x(left + shift)},${project.y(from.latitude)} L${project.x(right + shift)},${project.y(latitude)}`
     ).join(" ");
+  }
+
+  function alongLink(project, from, to, amount) {
+    const left = project.longitude(from.longitude);
+    const span = mod(to.longitude - left + 180, 360) - 180;
+    return [left + span * amount, from.latitude + (to.latitude - from.latitude) * amount];
+  }
+
+  // Only a step to a neighbouring checkpoint is a journey. Any other change is a jump.
+  function legBetween(links, previous, index) {
+    const link = links.find((item) => item.index === Math.max(previous, index));
+    if (!link || Math.abs(index - previous) !== 1) return undefined;
+    return { link, forward: index > previous };
   }
 
   function markerPosition(anchor, previous) {
@@ -2158,7 +2810,7 @@ globalThis.ckJourneyLand = [
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { checkpoints, checkpointLinks, projection, mapLink, markerPosition };
+    module.exports = { checkpoints, checkpointLinks, projection, mapLink, alongLink, legBetween, markerPosition };
   }
   if (typeof document === "undefined") return;
 
@@ -2188,7 +2840,7 @@ globalThis.ckJourneyLand = [
       groups.get(place.id).indices.push(index);
       return place;
     }));
-    if (!groups.size) return () => {};
+    if (!groups.size) return { show() {}, stop() {} };
 
     const project = projection([...groups.values()].map(({ place }) => place.coordinates));
     const chart = host.querySelector(".journey-map-chart");
@@ -2212,8 +2864,10 @@ globalThis.ckJourneyLand = [
     const links = checkpointLinks(pointsByEvent).map(({ from, to, index }) => {
       const path = svgEl("path", { d: mapLink(project, from, to) });
       lines.append(path);
-      return { path, index };
+      return { path, index, from, to };
     });
+    const trail = svgEl("path", { class: "journey-map-trail" });
+    lines.append(trail);
     drawing.append(lines);
     for (const place of orientation.filter(plotted)) {
       const [x, y] = project.point(place.coordinates);
@@ -2241,7 +2895,53 @@ globalThis.ckJourneyLand = [
       chart.append(marker);
       return { indices, marker, place };
     });
+    const traveller = svgEl("g", { class: "journey-map-traveller" });
+    for (const shift of [-360, 0, 360]) traveller.append(svgEl("circle", { cx: shift * project.scale, r: 8 }));
+    drawing.append(traveller);
+
     let selected;
+    let frame = 0;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function settle(index) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      traveller.classList.remove("is-moving");
+      trail.removeAttribute("d");
+      for (const link of links) link.path.classList.toggle("is-past", link.index <= index);
+    }
+
+    // The dotted trail grows with the traveller, so a reader sees which stop leads to which.
+    function travel({ link, forward }, index) {
+      for (const other of links) other.path.classList.toggle("is-past", other.index < link.index);
+      let started;
+      const step = (time) => {
+        started ??= time;
+        const share = Math.min(1, (time - started) / TRAVEL_TIME);
+        const eased = share < .5 ? 2 * share ** 2 : 1 - 2 * (1 - share) ** 2;
+        const amount = forward ? eased : 1 - eased;
+        const [longitude, latitude] = alongLink(project, link.from, link.to, amount);
+        trail.setAttribute("d", mapLink(project, link.from, link.to, amount));
+        traveller.setAttribute("transform", `translate(${project.x(longitude)} ${project.y(latitude)})`);
+        traveller.classList.add("is-moving");
+        if (share < 1) frame = requestAnimationFrame(step);
+        else {
+          settle(index);
+          arrive(index);
+        }
+      };
+      frame = requestAnimationFrame(step);
+    }
+
+    function arrive(index) {
+      if (still.matches) return;
+      for (const { indices, marker } of markers) {
+        if (!indices.includes(index)) continue;
+        marker.animate([{ boxShadow: "0 0 0 0 rgb(246 207 147 / .75)" }, { boxShadow: "0 0 0 22px rgb(246 207 147 / 0)" }],
+          { duration: 800, easing: "ease-out" });
+      }
+    }
+
     for (const { marker, indices } of markers) {
       marker.addEventListener("click", () => onSelect(indices[(indices.indexOf(selected) + 1) % indices.length]));
     }
@@ -2252,9 +2952,13 @@ globalThis.ckJourneyLand = [
     if (base) caption.append(base);
     host.hidden = false;
 
-    return (index) => {
+    const show = (index) => {
+      const leg = selected === undefined || still.matches ? undefined : legBetween(links, selected, index);
+      const moved = selected !== undefined && selected !== index;
       selected = index;
-      for (const link of links) link.path.classList.toggle("is-past", link.index <= index);
+      settle(index);
+      if (leg) travel(leg, index);
+      else if (moved) arrive(index);
       for (const { indices, marker, place } of markers) {
         const active = indices.includes(index);
         const next = indices[(indices.indexOf(index) + 1) % indices.length];
@@ -2263,6 +2967,7 @@ globalThis.ckJourneyLand = [
         markCurrent(marker, active);
       }
     };
+    return { show, stop: () => cancelAnimationFrame(frame) };
   }
 
   function mount(root, view, services) {
@@ -2297,6 +3002,8 @@ globalThis.ckJourneyLand = [
     let depth = 0;
     let playing = false;
     let timer;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    surface.style.setProperty("--interval", `${PLAYBACK_INTERVAL}ms`);
 
     function setDepth(value) {
       depth = value;
@@ -2387,9 +3094,9 @@ globalThis.ckJourneyLand = [
       pause();
       show(value);
     };
-    const updateMap = view.components.some((component) => component.type === "map@0.1")
+    const map = view.components.some((component) => component.type === "map@0.1")
       ? drawMap(find(".journey-map"), events, placesByEvent, view.orientation_places || [], select, services)
-      : () => {};
+      : { show() {}, stop() {} };
     const buttons = events.map((event, position) => {
       const item = el("li");
       const step = button("", "journey-step");
@@ -2406,10 +3113,12 @@ globalThis.ckJourneyLand = [
     });
 
     function syncTransport() {
+      surface.classList.toggle("is-playing", playing);
       playButton.textContent = playing ? "Pause" : index === last ? "Replay" : "Play";
     }
 
     function show(value) {
+      const moved = clamp(value, 0, last) !== index;
       index = clamp(value, 0, last);
       const event = events[index];
       status.textContent = `Checkpoint ${index + 1} of ${events.length}`;
@@ -2426,8 +3135,11 @@ globalThis.ckJourneyLand = [
       if (item.left < viewport.left) list.scrollLeft += item.left - viewport.left;
       if (item.bottom > viewport.bottom) list.scrollTop += item.bottom - viewport.bottom;
       if (item.top < viewport.top) list.scrollTop += item.top - viewport.top;
-      updateMap(index);
+      map.show(index);
       read(event, placesByEvent[index]);
+      if (moved && !still.matches) {
+        account.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
+      }
       syncTransport();
     }
 
@@ -2472,6 +3184,7 @@ globalThis.ckJourneyLand = [
     show(Math.max(0, events.findIndex((event) => event.id === view.initial_state?.event_id)));
     return () => {
       pause();
+      map.stop();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       root.replaceChildren();
       root.hidden = true;
@@ -2479,6 +3192,725 @@ globalThis.ckJourneyLand = [
   }
 
   globalThis.ckJourney = { mount };
+})();
+
+// SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors
+// SPDX-License-Identifier: MIT
+
+(() => {
+  "use strict";
+
+  // A small seeded generator (mulberry32) keeps tests repeatable.
+  function randomFrom(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+      mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const ascending = (values) => [...values].sort((left, right) => left - right);
+  const mean = (values) => values.reduce((total, value) => total + value, 0) / values.length;
+
+  function deviation(values) {
+    const center = mean(values);
+    return Math.sqrt(values.reduce((total, value) => total + (value - center) ** 2, 0) / (values.length - 1));
+  }
+
+  // Linear interpolation between order statistics, the default in R and NumPy.
+  function quantile(sorted, share) {
+    const position = (sorted.length - 1) * Math.min(1, Math.max(0, share));
+    const lower = Math.floor(position);
+    const upper = Math.min(lower + 1, sorted.length - 1);
+    return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
+  }
+
+  const statistics = {
+    mean,
+    median: (values) => quantile(ascending(values), .5),
+    deviation,
+  };
+
+  const drawIndices = (count, random) => Array.from({ length: count }, () => Math.floor(random() * count));
+
+  // One bootstrap replicate. A standard error is known by formula only for the mean.
+  function replicate(values, statistic, random) {
+    const resample = drawIndices(values.length, random).map((index) => values[index]);
+    return {
+      value: statistics[statistic](resample),
+      error: statistic === "mean" ? deviation(resample) / Math.sqrt(values.length) : null,
+    };
+  }
+
+  function normalShare(z) {
+    // Zelen and Severo's approximation, accurate to about 1e-7.
+    const t = 1 / (1 + .2316419 * Math.abs(z));
+    const tail = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) *
+      t * (.31938153 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return z >= 0 ? 1 - tail : tail;
+  }
+
+  function normalQuantile(share) {
+    let low = -8;
+    let high = 8;
+    for (let step = 0; step < 60; step += 1) {
+      const middle = (low + high) / 2;
+      if (normalShare(middle) < share) low = middle;
+      else high = middle;
+    }
+    return (low + high) / 2;
+  }
+
+  // Bias correction from the replicates and acceleration from leaving out one observation at a time.
+  function corrections(values, statistic, sorted) {
+    const estimate = statistics[statistic](values);
+    let below = 0;
+    for (const value of sorted) below += value < estimate ? 1 : value === estimate ? .5 : 0;
+    const share = Math.min(1 - .5 / sorted.length, Math.max(.5 / sorted.length, below / sorted.length));
+    const left = values.map((_, skipped) => statistics[statistic](values.filter((_, index) => index !== skipped)));
+    const center = mean(left);
+    const squares = left.reduce((total, value) => total + (center - value) ** 2, 0);
+    const cubes = left.reduce((total, value) => total + (center - value) ** 3, 0);
+    return { bias: normalQuantile(share), acceleration: squares ? cubes / (6 * squares ** 1.5) : 0 };
+  }
+
+  const methods = {
+    percentile: ({ sorted, tail }) => [quantile(sorted, tail), quantile(sorted, 1 - tail)],
+    basic: ({ sorted, tail, estimate }) => [
+      2 * estimate - quantile(sorted, 1 - tail), 2 * estimate - quantile(sorted, tail),
+    ],
+    studentized: ({ values, statistic, replicates, tail, estimate }) => {
+      if (statistic !== "mean") return null;
+      const ratios = ascending(replicates.filter((item) => item.error > 0)
+        .map((item) => (item.value - estimate) / item.error));
+      const error = deviation(values) / Math.sqrt(values.length);
+      return [estimate - quantile(ratios, 1 - tail) * error, estimate - quantile(ratios, tail) * error];
+    },
+    corrected: ({ values, statistic, sorted, tail }) => {
+      const { bias, acceleration } = corrections(values, statistic, sorted);
+      return [tail, 1 - tail].map((share) => {
+        const shifted = bias + normalQuantile(share);
+        return quantile(sorted, normalShare(bias + shifted / (1 - acceleration * shifted)));
+      });
+    },
+  };
+
+  function interval(method, { values, statistic, replicates, confidence }) {
+    return methods[method]({
+      values, statistic, replicates,
+      sorted: ascending(replicates.map((item) => item.value)),
+      tail: (1 - confidence) / 2,
+      estimate: statistics[statistic](values),
+    });
+  }
+
+  const populations = {
+    normal: { mean: 10, draw: (random) => 10 + 3 * Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random()) },
+    skewed: { mean: 10, draw: (random) => -10 * Math.log(1 - random()) },
+    // A Pareto distribution with exponent 1.5 has a finite mean and an infinite variance.
+    heavy: { mean: 3, draw: (random) => (1 - random()) ** (-1 / 1.5) },
+  };
+
+  // One experiment where the truth is known: sample, bootstrap, then see whether the interval holds it.
+  function experiment({ population, size, method, resamples, confidence }, random) {
+    const { mean: truth, draw } = populations[population];
+    const values = Array.from({ length: size }, () => draw(random));
+    const replicates = Array.from({ length: resamples }, () => replicate(values, "mean", random));
+    const [low, high] = interval(method, { values, statistic: "mean", replicates, confidence });
+    return { low, high, center: mean(values), covered: low <= truth && truth <= high };
+  }
+
+  const api = {
+    randomFrom, ascending, mean, deviation, quantile, statistics, drawIndices, replicate,
+    normalShare, normalQuantile, interval, populations, experiment,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  globalThis.ckLabMath = api;
+})();
+
+// SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors
+// SPDX-License-Identifier: MIT
+
+(() => {
+  "use strict";
+
+  const BINS = 48;
+  const DOT_LIMIT = 40;
+  // Interval edges are noisy with fewer replicates, so the interval levels start from this many.
+  const READY = 2000;
+  const TRIALS = 100;
+  const TRIAL_RESAMPLES = 400;
+  const LEVEL = { idea: 0, repeat: 1, interval: 2, compare: 3, limits: 4 };
+  const METHODS = [
+    ["percentile", "Percentile", "The middle of the pile"],
+    ["basic", "Basic", "The pile’s edges, reflected around your estimate"],
+    ["studentized", "Bootstrap-t", "Each resample scaled by its own standard error"],
+    ["corrected", "BCa", "Percentiles shifted for bias and skewness"],
+  ];
+
+  // The lab needs its five levels in order. Any other draft reads as linked records.
+  function lessons(view) {
+    if (view.presentation !== "resampling-lab@0.1" || !view.lab) return [];
+    const scenes = new Map((view.scenes || []).map((scene) => [scene.id, scene]));
+    const found = view.lab.lessons.filter((lesson) => scenes.has(lesson.scene_id) && Object.hasOwn(LEVEL, lesson.scene_id));
+    return found.length === Object.keys(LEVEL).length
+      ? found.sort((a, b) => LEVEL[a.scene_id] - LEVEL[b.scene_id]).map((lesson) => ({ ...lesson, scene: scenes.get(lesson.scene_id) }))
+      : [];
+  }
+
+  // Averages of n whole numbers fall on multiples of 1/n, and medians on halves.
+  // Bars that span a whole number of those steps avoid gaps and spikes that are not in the data.
+  function spacing(statistic, values) {
+    if (!values.every(Number.isInteger)) return 0;
+    return { mean: 1 / values.length, median: .5 }[statistic] || 0;
+  }
+
+  function binning([low, high], step, limit = BINS) {
+    const ideal = (high - low) / limit;
+    if (!step) return { low, width: ideal, count: limit };
+    const width = Math.ceil(ideal / step) * step;
+    const start = Math.floor(low / step) * step - step / 2;
+    return { low: start, width, count: Math.ceil((high - start) / width) };
+  }
+
+  const binOf = (value, bins) => Math.min(bins.count - 1, Math.max(0, Math.floor((value - bins.low) / bins.width)));
+
+  function histogram(values, bins) {
+    const counts = new Array(bins.count).fill(0);
+    for (const value of values) counts[binOf(value, bins)] += 1;
+    return counts;
+  }
+
+  function niceTicks(low, high, count) {
+    const rough = (high - low) / count;
+    const power = 10 ** Math.floor(Math.log10(rough));
+    const step = [1, 2, 5, 10].map((unit) => unit * power).find((unit) => unit >= rough);
+    const ticks = [];
+    for (let tick = Math.ceil(low / step) * step; tick <= high + step * 1e-9; tick += step) ticks.push(Number(tick.toPrecision(10)));
+    return ticks;
+  }
+
+  if (typeof module !== "undefined" && module.exports) module.exports = { lessons, spacing, binning, histogram, niceTicks };
+  if (typeof document === "undefined") return;
+
+  const math = globalThis.ckLabMath;
+  const el = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const button = (text, className) => Object.assign(el("button", text, className), { type: "button" });
+  const svg = (tag, attributes, text) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  function mount(root, view, services) {
+    const levels = lessons(view);
+    if (!levels.length) return undefined;
+    const surface = document.getElementById("lab-template").content.firstElementChild.cloneNode(true);
+    const find = (selector) => surface.querySelector(selector);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const random = Math.random;
+    const number = new Intl.NumberFormat(services.labelsLanguage, { maximumFractionDigits: 2 });
+    const datasets = new Map(view.lab.datasets.map((dataset) => [dataset.id, dataset]));
+    const names = { mean: "average", median: "median", deviation: "standard deviation" };
+
+    let level = 0;
+    let dataset = view.lab.datasets[0];
+    let statistic = "mean";
+    let confidence = .95;
+    let replicates = [];
+    let bins;
+    let domain;
+    let drawing;
+    let filling = 0;
+    let trials = [];
+    let trialFrame = 0;
+    const passed = new Set();
+
+    const levelInput = find("#lab-level");
+    const status = find(".lab-status");
+    const chart = find(".lab-chart");
+    const trialChart = find(".lab-trials");
+    const describe = (value) => `${number.format(value)}`;
+    const estimate = () => math.statistics[statistic](dataset.values);
+
+    find(".lab-title").textContent = view.title;
+    find(".lab-title").lang = services.labelsLanguage;
+    levelInput.max = String(levels.length - 1);
+    const stops = levels.map((lesson, index) => {
+      const item = el("li");
+      const stop = button(lesson.level);
+      stop.addEventListener("click", () => openLevel(index, true));
+      item.append(stop);
+      find(".lab-levels").append(item);
+      return stop;
+    });
+    for (const item of datasets.values()) find(".lab-dataset").append(new Option(item.label, item.id));
+
+    function counter(value, index) {
+      const node = el("li", String(value), "lab-counter");
+      node.style.setProperty("--hue", `var(--counter-${index % 8})`);
+      return node;
+    }
+
+    function resetData() {
+      stopWork();
+      replicates = [];
+      const pilot = math.ascending(Array.from({ length: 1500 }, () => math.replicate(dataset.values, statistic, random).value));
+      const margin = (pilot.at(-1) - pilot[0]) * .08 || 1;
+      bins = binning([pilot[0] - margin, pilot.at(-1) + margin], spacing(statistic, dataset.values));
+      domain = [bins.low, bins.low + bins.width * bins.count];
+      const small = dataset.values.length <= 12;
+      find(".lab-bag").hidden = !small;
+      find(".lab-data-note").textContent = `${dataset.label}, in ${dataset.unit}. ${dataset.note}`;
+      if (small) {
+        find(".lab-sample").replaceChildren(...dataset.values.map(counter));
+        find(".lab-resample").replaceChildren(...dataset.values.map(() => el("li", "", "lab-slot")));
+        find(".lab-sample-result").textContent = `${names[statistic]} ${describe(estimate())}`;
+        find(".lab-resample-result").textContent = "";
+      }
+      drawChart();
+    }
+
+    function stopWork() {
+      drawing?.();
+      drawing = undefined;
+      cancelAnimationFrame(filling);
+      filling = 0;
+      cancelAnimationFrame(trialFrame);
+      trialFrame = 0;
+    }
+
+    // Draw one by one so the reader sees repeats appear and counters go missing.
+    function drawOne() {
+      drawing?.();
+      const values = dataset.values;
+      const indices = math.drawIndices(values.length, random);
+      const resample = indices.map((index) => values[index]);
+      const slots = [...find(".lab-resample").children];
+      const sources = [...find(".lab-sample").children];
+      const small = !find(".lab-bag").hidden;
+      const timers = [];
+      const place = (position) => {
+        const node = counter(values[indices[position]], indices[position]);
+        slots[position].replaceWith(node);
+        slots[position] = node;
+        sources[indices[position]].classList.add("lab-drawn");
+        return node;
+      };
+      const finish = () => {
+        timers.forEach(clearTimeout);
+        drawing = undefined;
+        if (small) {
+          slots.forEach((slot, position) => { if (slot.classList.contains("lab-slot")) place(position); });
+        }
+        const value = math.statistics[statistic](resample);
+        const error = statistic === "mean" ? math.deviation(resample) / Math.sqrt(resample.length) : null;
+        replicates.push({ value, error });
+        const missing = values.length - new Set(indices).size;
+        find(".lab-resample-result").textContent = `${names[statistic]} ${describe(value)}`;
+        announce(`This resample’s ${names[statistic]} is ${describe(value)}. ${missing} of ${values.length} observations never came up.`);
+        drawChart(true);
+      };
+      if (!small) {
+        finish();
+        return;
+      }
+      sources.forEach((node) => node.classList.remove("lab-drawn"));
+      slots.forEach((slot, position) => {
+        const empty = el("li", "", "lab-slot");
+        slot.replaceWith(empty);
+        slots[position] = empty;
+      });
+      find(".lab-resample-result").textContent = "";
+      drawing = finish;
+      if (still.matches) {
+        finish();
+        return;
+      }
+      indices.forEach((index, position) => timers.push(setTimeout(() => {
+        const from = sources[index].getBoundingClientRect();
+        const node = place(position);
+        const to = node.getBoundingClientRect();
+        node.animate([
+          { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` },
+          { transform: `translate(${(from.left - to.left) * .4}px, ${(from.top - to.top) * .75}px) scale(1.12)`, offset: .5 },
+          { transform: "none" },
+        ], { duration: 340, easing: "cubic-bezier(.3,.6,.3,1)" });
+        if (position === indices.length - 1) timers.push(setTimeout(finish, 360));
+      }, position * 170)));
+    }
+
+    function addMany(count) {
+      drawing?.();
+      cancelAnimationFrame(filling);
+      const goal = replicates.length + count;
+      const batch = Math.ceil(count / (still.matches ? 1 : 50));
+      const step = () => {
+        const stop = Math.min(goal, replicates.length + batch);
+        while (replicates.length < stop) replicates.push(math.replicate(dataset.values, statistic, random));
+        drawChart();
+        if (replicates.length < goal) filling = requestAnimationFrame(step);
+        else {
+          filling = 0;
+          announce(summary(), true);
+        }
+      };
+      step();
+    }
+
+    // Bulk draws repeat what the figures below the chart show, so only screen readers hear them.
+    function announce(text, quiet = false) {
+      status.classList.toggle("lab-quiet", quiet);
+      status.textContent = text;
+    }
+
+    function summary() {
+      const spread = math.deviation(replicates.map((item) => item.value));
+      return `${number.format(replicates.length)} resamples. The standard error is ${describe(spread)}.`;
+    }
+
+    function readouts(target, entries) {
+      target.replaceChildren(...entries.map(([label, value]) => {
+        const item = el("div");
+        item.append(el("dt", label), el("dd", value));
+        return item;
+      }));
+    }
+
+    function drawChart(highlight = false) {
+      const width = chart.clientWidth || 640;
+      const height = level === LEVEL.idea ? 170 : 250;
+      const base = height - 34;
+      const x = (value) => 12 + (value - domain[0]) / (domain[1] - domain[0]) * (width - 24);
+      const values = replicates.map((item) => item.value);
+      const counts = histogram(values, bins);
+      const binWidth = (width - 24) / bins.count;
+      const band = level >= LEVEL.interval && replicates.length >= 100
+        ? math.interval("percentile", { values: dataset.values, statistic, replicates, confidence }) : null;
+      chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const parts = [];
+      if (band) parts.push(svg("rect", { class: "lab-band", x: x(band[0]), y: 18, width: Math.max(1, x(band[1]) - x(band[0])), height: base - 18 }));
+      if (values.length <= DOT_LIMIT) {
+        const piled = new Array(bins.count).fill(0);
+        const radius = Math.min(7, Math.max(4, binWidth * .46));
+        values.forEach((value, index) => {
+          const bin = binOf(value, bins);
+          const stack = Math.min(piled[bin]++, Math.floor((base - 30) / (2 * radius)) - 1);
+          const newest = highlight && index === values.length - 1;
+          parts.push(svg("circle", {
+            class: newest ? "lab-dot lab-dot-new" : "lab-dot",
+            cx: 12 + (bin + .5) * binWidth, cy: base - radius - 1 - stack * radius * 2, r: radius,
+          }));
+        });
+      } else {
+        const tallest = Math.max(...counts);
+        counts.forEach((count, bin) => {
+          if (!count) return;
+          const middle = bins.low + (bin + .5) * bins.width;
+          const tall = count / tallest * (base - 34);
+          const outside = band && (middle < band[0] || middle > band[1]);
+          parts.push(svg("rect", {
+            class: outside ? "lab-bar lab-bar-tail" : "lab-bar",
+            x: 12 + bin * binWidth + .5, y: base - tall, width: Math.max(1, binWidth - 1), height: tall, rx: 1.5,
+          }));
+        });
+      }
+      parts.push(svg("line", { class: "lab-axis", x1: 12, x2: width - 12, y1: base, y2: base }));
+      for (const tick of niceTicks(...domain, width < 460 ? 5 : 8)) {
+        parts.push(svg("line", { class: "lab-axis", x1: x(tick), x2: x(tick), y1: base, y2: base + 5 }),
+          svg("text", { class: "lab-tick", x: x(tick), y: base + 20, "text-anchor": "middle" }, number.format(tick)));
+      }
+      const center = x(estimate());
+      parts.push(svg("line", { class: "lab-estimate", x1: center, x2: center, y1: 18, y2: base }),
+        svg("text", { class: "lab-estimate-label", x: center, y: 12, "text-anchor": "middle" }, `your ${names[statistic]}, ${describe(estimate())}`));
+      if (level === LEVEL.repeat && values.length >= 100) {
+        const spread = math.deviation(values);
+        const [left, right] = [x(estimate() - spread), x(estimate() + spread)];
+        parts.push(svg("path", { class: "lab-spread", d: `M${left} 32v8M${left} 36H${right}M${right} 32v8` }));
+      }
+      chart.replaceChildren(...parts);
+
+      find(".lab-chart-title").textContent = `The ${names[statistic]} of each resample, in ${dataset.unit}`;
+      const entries = [["Resamples", number.format(values.length)]];
+      if (level >= LEVEL.repeat && values.length >= 2) entries.push(["Bootstrap standard error", describe(math.deviation(values))]);
+      if (level >= LEVEL.interval && statistic === "mean") {
+        entries.push(["Formula, s/√n", describe(math.deviation(dataset.values) / Math.sqrt(dataset.values.length))]);
+      }
+      if (band) entries.push([`${Math.round(confidence * 100)}% percentile interval`, `${describe(band[0])} to ${describe(band[1])}`]);
+      readouts(find(".lab-readouts"), entries);
+      if (level === LEVEL.compare && !filling) drawMethods();
+    }
+
+    function drawMethods() {
+      const host = find(".lab-methods");
+      if (replicates.length < 100) {
+        host.replaceChildren(el("p", "Add 1,000 resamples to compare the intervals."));
+        return;
+      }
+      const rows = METHODS.map(([id, name, note]) => ({
+        name, note, range: math.interval(id, { values: dataset.values, statistic, replicates, confidence }),
+      }));
+      const ends = rows.flatMap((row) => row.range || []);
+      const [low, high] = [Math.min(...ends), Math.max(...ends)];
+      const share = (value) => `${3 + 94 * (value - low) / (high - low || 1)}%`;
+      host.style.setProperty("--estimate", share(estimate()));
+      host.replaceChildren(...rows.map(({ name, note, range }) => {
+        const row = el("div", "", "lab-method-row");
+        const label = el("p");
+        label.append(el("strong", name), el("span", note));
+        const track = el("div", "", "lab-track");
+        if (range) {
+          const bar = el("span", "", "lab-range");
+          bar.style.left = share(range[0]);
+          bar.style.right = `calc(100% - ${share(range[1])})`;
+          track.append(bar);
+        }
+        const text = range ? `${describe(range[0])} to ${describe(range[1])}` : `Needs a standard error formula for the ${names[statistic]}`;
+        row.append(label, track, el("p", text, "lab-range-text"));
+        return row;
+      }));
+    }
+
+    function trialSettings() {
+      return {
+        population: find(".lab-population").value,
+        size: Number(find(".lab-size").value),
+        method: find(".lab-method").value,
+        resamples: TRIAL_RESAMPLES,
+        confidence: .95,
+      };
+    }
+
+    function drawTrials() {
+      const { population } = trialSettings();
+      const truth = math.populations[population].mean;
+      const width = trialChart.clientWidth || 640;
+      const height = 260;
+      const range = population === "heavy" ? [0, 9] : population === "skewed" ? [0, 24] : [5, 15];
+      const y = (value) => height - 12 - (Math.min(range[1], Math.max(range[0], value)) - range[0]) / (range[1] - range[0]) * (height - 24);
+      const step = (width - 20) / TRIALS;
+      trialChart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      trialChart.replaceChildren(
+        ...trials.map((trial, index) => {
+          const x = 10 + (index + .5) * step;
+          return svg("line", {
+            class: trial.covered ? "lab-trial-line" : "lab-trial-line lab-trial-miss",
+            x1: x, x2: x, y1: y(trial.low), y2: y(trial.high), "stroke-width": Math.max(1.5, step * .5),
+          });
+        }),
+        svg("line", { class: "lab-truth", x1: 0, x2: width, y1: y(truth), y2: y(truth) }),
+      );
+      find(".lab-clipped").hidden = !trials.some((trial) => trial.high > range[1]);
+      find(".lab-truth-value").textContent = String(truth);
+      const covered = trials.filter((trial) => trial.covered).length;
+      readouts(find(".lab-trial-readouts"), [
+        ["Experiments", number.format(trials.length)],
+        ["Contain the true mean", trials.length ? `${Math.round(100 * covered / trials.length)}%` : "–"],
+        ["Should be about", "95%"],
+      ]);
+    }
+
+    function runTrials() {
+      cancelAnimationFrame(trialFrame);
+      trials = [];
+      const settings = trialSettings();
+      const step = () => {
+        // Work inside a time budget so the page stays responsive on slow machines.
+        const started = performance.now();
+        do trials.push(math.experiment(settings, random));
+        while (trials.length < TRIALS && performance.now() - started < 14);
+        drawTrials();
+        if (trials.length < TRIALS) trialFrame = requestAnimationFrame(step);
+        else {
+          trialFrame = 0;
+          const missed = trials.filter((trial) => !trial.covered).length;
+          announce(`${missed} of ${TRIALS} intervals missed the true mean. A 95% interval should miss about 5.`);
+        }
+      };
+      step();
+    }
+
+    function resetTrials() {
+      cancelAnimationFrame(trialFrame);
+      trialFrame = 0;
+      trials = [];
+      announce("");
+      drawTrials();
+    }
+
+    function sourceButton(label, record) {
+      const node = button(label, "lab-source");
+      node.addEventListener("click", () => services.inspect(record, node));
+      return node;
+    }
+
+    function drawCheck(lesson) {
+      const { check } = lesson;
+      find("#lab-check-question").textContent = check.question;
+      const feedback = find(".lab-feedback");
+      feedback.replaceChildren();
+      const choices = check.options.map((option, index) => {
+        const choice = button(option, "lab-choice");
+        choice.addEventListener("click", () => {
+          const right = index === check.answer;
+          choices.forEach((other) => other.classList.remove("lab-right", "lab-wrong"));
+          choice.classList.add(right ? "lab-right" : "lab-wrong");
+          feedback.replaceChildren(el("p", right ? `Yes. ${check.explanation}` : "Not quite. Try the bench again, then pick another answer."));
+          if (!right) return;
+          feedback.append(sourceButton("Source for this explanation", lesson));
+          passed.add(lesson.scene_id);
+          drawStops();
+        });
+        return choice;
+      });
+      find(".lab-choices").replaceChildren(...choices);
+    }
+
+    function drawStops() {
+      stops.forEach((stop, index) => {
+        const done = passed.has(levels[index].scene_id);
+        stop.classList.toggle("lab-passed", done);
+        stop.setAttribute("aria-label", `${levels[index].level}${done ? ", question answered" : ""}`);
+        if (index === level) stop.setAttribute("aria-current", "step");
+        else stop.removeAttribute("aria-current");
+      });
+    }
+
+    function openLevel(value, moved) {
+      stopWork();
+      level = value;
+      const lesson = levels[level];
+      const { scene } = lesson;
+      surface.dataset.level = String(level);
+      levelInput.value = String(level);
+      levelInput.style.setProperty("--level", `${100 * level / (levels.length - 1)}%`);
+      levelInput.setAttribute("aria-valuetext", `${lesson.level}: ${scene.title}`);
+      find(".lab-lesson-title").textContent = scene.title;
+      find("#lab-question").textContent = scene.question;
+      for (const node of [find(".lab-lesson-title"), find("#lab-question")]) node.lang = services.narrativeLanguage;
+      find(".lab-answer").replaceChildren(services.reading(scene, false));
+      find(".lab-task span").textContent = lesson.task;
+      drawCheck(lesson);
+      drawStops();
+      const next = levels[level + 1];
+      find(".lab-next").hidden = !next;
+      if (next) find(".lab-next").textContent = `Continue to ${next.level}`;
+
+      // The first two levels keep one small sample, so only the drawing changes.
+      find(".lab-options").hidden = level < LEVEL.interval || level === LEVEL.limits;
+      find(".lab-pile").hidden = level === LEVEL.limits;
+      find(".lab-compare").hidden = level !== LEVEL.compare;
+      find(".lab-trial").hidden = level !== LEVEL.limits;
+      find(".lab-data-note").hidden = level === LEVEL.limits;
+      for (const node of surface.querySelectorAll("[data-draw]")) node.hidden = level === LEVEL.idea && node.dataset.draw !== "1";
+      announce("");
+      if (level < LEVEL.interval && (dataset !== view.lab.datasets[0] || statistic !== "mean")) {
+        dataset = view.lab.datasets[0];
+        statistic = "mean";
+        find(".lab-dataset").value = dataset.id;
+        find(".lab-statistic").value = statistic;
+        resetData();
+      }
+      if (level === LEVEL.limits) {
+        find(".lab-bag").hidden = true;
+        drawTrials();
+      } else {
+        find(".lab-bag").hidden = dataset.values.length > 12;
+        drawChart();
+        if (level >= LEVEL.interval && replicates.length < READY) addMany(READY - replicates.length);
+      }
+      if (moved && !still.matches) {
+        find(".lab-lesson").animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+          { duration: 300, easing: "ease-out" });
+      }
+      if (moved && services.linkable) history.replaceState(null, "", `#${encodeURIComponent(lesson.scene_id)}`);
+    }
+
+    function changeData() {
+      dataset = datasets.get(find(".lab-dataset").value);
+      statistic = find(".lab-statistic").value;
+      resetData();
+      addMany(READY);
+    }
+
+    const milestones = find(".lab-history ol");
+    for (const event of [...view.events].sort((a, b) => (a.date?.from || "").localeCompare(b.date?.from || ""))) {
+      const item = el("li");
+      const text = el("p", event.label);
+      text.lang = services.labelsLanguage;
+      item.append(el("span", event.date?.from.slice(0, 4), "lab-year"), text, sourceButton("Sources", event));
+      milestones.append(item);
+    }
+    for (const source of view.sources) {
+      const item = el("li");
+      item.append(sourceButton(source.title, { source_ids: [source.id] }));
+      find(".lab-history ul").append(item);
+    }
+
+    levelInput.addEventListener("input", () => openLevel(Number(levelInput.value), true));
+    for (const node of surface.querySelectorAll("[data-draw]")) {
+      const count = Number(node.dataset.draw);
+      node.addEventListener("click", () => (count === 1 ? drawOne() : addMany(count)));
+    }
+    find(".lab-clear").addEventListener("click", () => {
+      announce("");
+      resetData();
+    });
+    find(".lab-dataset").addEventListener("change", changeData);
+    find(".lab-statistic").addEventListener("change", changeData);
+    const confidenceInput = find(".lab-confidence");
+    const showConfidence = () => {
+      confidence = Number(confidenceInput.value) / 100;
+      find(".lab-confidence-value").textContent = `${confidenceInput.value}%`;
+    };
+    confidenceInput.addEventListener("input", () => {
+      showConfidence();
+      drawChart();
+    });
+    showConfidence();
+    find(".lab-run").addEventListener("click", runTrials);
+    for (const selector of [".lab-population", ".lab-size", ".lab-method"]) find(selector).addEventListener("change", resetTrials);
+    find(".lab-next").addEventListener("click", () => {
+      openLevel(level + 1, true);
+      find(".lab-header").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
+      stops[level].focus({ preventScroll: true });
+    });
+
+    const linked = () => levels.findIndex((lesson) => `#${encodeURIComponent(lesson.scene_id)}` === location.hash);
+    const follow = () => { if (linked() >= 0) openLevel(linked(), false); };
+    let width;
+    const resize = new ResizeObserver(() => {
+      if (surface.clientWidth === width) return;
+      width = surface.clientWidth;
+      if (level === LEVEL.limits) drawTrials();
+      else drawChart();
+    });
+
+    root.replaceChildren(surface);
+    root.hidden = false;
+    resetData();
+    const focused = levels.findIndex((lesson) => lesson.scene.event_id === view.initial_state?.event_id);
+    openLevel(services.linkable && linked() >= 0 ? linked() : Math.max(0, focused), false);
+    resize.observe(surface);
+    if (services.linkable) window.addEventListener("hashchange", follow);
+    return () => {
+      stopWork();
+      resize.disconnect();
+      window.removeEventListener("hashchange", follow);
+      root.replaceChildren();
+      root.hidden = true;
+    };
+  }
+
+  globalThis.ckLab = { mount };
 })();
 
 // SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors
@@ -2580,6 +4012,7 @@ globalThis.ckJourneyLand = [
   let sendLink;
   let unmountMission;
   let unmountJourney;
+  let unmountLab;
   const dialog = byId("source-dialog");
   const dateFilter = byId("date-filter");
   const from = dateFilter.elements.namedItem("from");
@@ -2697,7 +4130,7 @@ globalThis.ckJourneyLand = [
       return;
     }
     opener = trigger;
-    byId("source-title").textContent = "Checkpoint sources";
+    byId("source-title").textContent = "Sources";
     const details = byId("source-details");
     details.replaceChildren();
     const list = el("ul", "", "source-list");
@@ -3110,11 +4543,13 @@ globalThis.ckJourneyLand = [
     unmountMission = undefined;
     unmountJourney?.();
     unmountJourney = undefined;
+    unmountLab?.();
+    unmountLab = undefined;
     const records = byId("journey-records");
     if (records.contains(byId("experience"))) records.after(byId("experience"));
     records.hidden = true;
     records.open = false;
-    document.documentElement.classList.remove("ck-mission", "ck-journey");
+    document.documentElement.classList.remove("ck-mission", "ck-journey", "ck-lab");
   }
 
   function setView(data, linkable = false) {
@@ -3141,6 +4576,19 @@ globalThis.ckJourneyLand = [
     });
     if (unmountMission) {
       document.documentElement.classList.add("ck-mission");
+      byId("app-status").hidden = true;
+      byId("experience").hidden = true;
+      return;
+    }
+    unmountLab = globalThis.ckLab?.mount(byId("lab-experience"), view, {
+      inspect: inspectEvidence,
+      reading: buildSceneReading,
+      linkable,
+      labelsLanguage,
+      narrativeLanguage,
+    });
+    if (unmountLab) {
+      document.documentElement.classList.add("ck-lab");
       byId("app-status").hidden = true;
       byId("experience").hidden = true;
       return;

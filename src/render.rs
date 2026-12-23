@@ -11,6 +11,8 @@ const LICENSE: &str = include_str!("../LICENSE");
 const HTML: &str = include_str!("../web/view.html");
 const CSS: &str = include_str!("../web/view.css");
 const JS: &str = concat!(
+    include_str!("../web/learn.js"),
+    "\n",
     include_str!("../web/mission-motion.js"),
     "\n",
     include_str!("../web/mission.js"),
@@ -33,6 +35,7 @@ const JOURNEY_HTML: &str = include_str!("../web/journey.html");
 const JOURNEY_CSS: &str = include_str!("../web/journey.css");
 const LAB_HTML: &str = include_str!("../web/lab.html");
 const LAB_CSS: &str = include_str!("../web/lab.css");
+const LEARN_CSS: &str = include_str!("../web/learn.css");
 
 fn asset_preview(media: &Media) -> Option<String> {
     let path = media.asset_path.as_deref()?;
@@ -128,7 +131,7 @@ fn document(head: &str, script: &str, data: &str, fallback: &str) -> String {
     );
     HTML.replacen(
         "/*__VIEW_CSS__*/",
-        &format!("{CSS}\n{MISSION_CSS}\n{JOURNEY_CSS}\n{LAB_CSS}"),
+        &format!("{CSS}\n{LEARN_CSS}\n{MISSION_CSS}\n{JOURNEY_CSS}\n{LAB_CSS}"),
         1,
     )
     .replacen("<!--__PAGE_HEAD__-->", head, 1)

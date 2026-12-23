@@ -14,6 +14,36 @@
           "bootstrap-introduced",
           "resample-with-replacement"
         ]
+      },
+      "terms": [
+        {
+          "term": "resample",
+          "meaning": "A set drawn at random from your own sample, putting each value back, until it is as large as the sample.",
+          "claim_ids": [
+            "resample-with-replacement"
+          ]
+        }
+      ],
+      "check": {
+        "question": "You draw eight counters from a bag of eight, putting each one back before the next draw. What will you usually get?",
+        "options": [
+          {
+            "text": "Every counter exactly once",
+            "feedback": "That would happen if each counter stayed out of the bag. Putting it back means it can come up again."
+          },
+          {
+            "text": "Some counters more than once and others missing",
+            "feedback": "Each counter goes back, so it can come up again while others never appear."
+          },
+          {
+            "text": "Values that were never in the bag",
+            "feedback": "A draw can only return a counter from the bag, so a resample never holds a new value."
+          }
+        ],
+        "answer": 1,
+        "claim_ids": [
+          "resample-with-replacement"
+        ]
       }
     },
     {
@@ -29,6 +59,37 @@
           "resamples-measure-spread",
           "resample-count"
         ]
+      },
+      "terms": [
+        {
+          "term": "bootstrap standard error",
+          "meaning": "The standard deviation of the results from all the resamples. It estimates how far a result typically moves by chance.",
+          "claim_ids": [
+            "standard-error"
+          ]
+        }
+      ],
+      "check": {
+        "question": "You go from 1,000 resamples to 100,000. What improves?",
+        "options": [
+          {
+            "text": "The average gets closer to the true average",
+            "feedback": "The pile stays centred on your sample’s average. Only new observations could move that towards the truth."
+          },
+          {
+            "text": "The standard error shrinks towards zero",
+            "feedback": "That happens when the sample grows. Here it stays at eight waits, so the spread stays too."
+          },
+          {
+            "text": "The histogram gets smoother",
+            "feedback": "Extra resamples only remove simulation noise. The uncertainty comes from having eight observations, and more drawing cannot change that."
+          }
+        ],
+        "answer": 2,
+        "claim_ids": [
+          "resample-count",
+          "resamples-measure-spread"
+        ]
       }
     },
     {
@@ -39,6 +100,37 @@
       "question": "How do resamples become a confidence interval?",
       "answer": {
         "text": "Keep the middle 95% of the pile and drop the rest. The two edges are the percentile interval. The same recipe works for a median or a standard deviation, where a textbook formula may be missing. In 1981 Bickel and Freedman showed that the approximation holds in large samples for many statistics, and they found exceptions.",
+        "claim_ids": [
+          "percentile-interval",
+          "asymptotic-validity"
+        ]
+      },
+      "terms": [
+        {
+          "term": "percentile interval",
+          "meaning": "The range that holds the middle 95% of the resampled results.",
+          "claim_ids": [
+            "percentile-interval"
+          ]
+        }
+      ],
+      "check": {
+        "question": "A 95% interval for the average wait runs from 5.4 to 13.4 minutes. What does the 95% describe?",
+        "options": [
+          {
+            "text": "95% of waits last between 5.4 and 13.4 minutes",
+            "feedback": "That would describe single waits. Only three of the eight fall inside this interval, because averages vary less than waits do."
+          },
+          {
+            "text": "How often intervals built this way would contain the true average",
+            "feedback": "The figure describes the method across many samples. It says nothing about single waits, and it holds only as far as the method’s assumptions do."
+          },
+          {
+            "text": "The chance that the next wait falls inside",
+            "feedback": "The interval is about the average. A single wait is much harder to predict."
+          }
+        ],
+        "answer": 1,
         "claim_ids": [
           "percentile-interval",
           "asymptotic-validity"
@@ -60,6 +152,51 @@
           "better-intervals",
           "second-order"
         ]
+      },
+      "terms": [
+        {
+          "term": "skewed",
+          "meaning": "Having one tail longer than the other. Here a few long waits stretch the right side.",
+          "claim_ids": [
+            "skewed-data"
+          ]
+        },
+        {
+          "term": "BCa interval",
+          "meaning": "Short for bias-corrected and accelerated. It moves the percentile edges to allow for bias and skewness.",
+          "claim_ids": [
+            "bca-adjustments"
+          ]
+        },
+        {
+          "term": "1/n",
+          "meaning": "With ten times as much data, an error of order 1/n falls to a tenth. One of order 1/√n falls to about a third.",
+          "claim_ids": [
+            "second-order"
+          ]
+        }
+      ],
+      "check": {
+        "question": "The data have a long right tail. How should a corrected interval for the average differ from the percentile interval?",
+        "options": [
+          {
+            "text": "It should reach further to the right",
+            "feedback": "With skewed data the percentile interval is asymmetric in the right direction, but by too little."
+          },
+          {
+            "text": "It should be centred on the average",
+            "feedback": "A symmetric interval treats both sides alike. With a long right tail, the two sides need a different reach."
+          },
+          {
+            "text": "It should be narrower on both sides",
+            "feedback": "With so few values the percentile interval tends to be too narrow already. A correction has to add reach."
+          }
+        ],
+        "answer": 0,
+        "claim_ids": [
+          "skewed-data",
+          "narrow-small-samples"
+        ]
       }
     },
     {
@@ -72,6 +209,43 @@
         "text": "Check it where you already know the truth. Draw a sample from a known population, build an interval, and see whether it contains the true mean. Do that many times and count the misses. In 1987 Athreya showed that the ordinary bootstrap of the mean can fail when the variance is infinite. It also fails on dependent data unless you resample whole blocks.",
         "claim_ids": [
           "infinite-variance",
+          "dependent-data"
+        ]
+      },
+      "terms": [
+        {
+          "term": "variance is infinite",
+          "meaning": "Extreme values are common enough that the spread never settles, however much data you collect.",
+          "claim_ids": [
+            "infinite-variance"
+          ]
+        },
+        {
+          "term": "whole blocks",
+          "meaning": "Runs of neighbouring observations, drawn together so that the link between them survives.",
+          "claim_ids": [
+            "dependent-data"
+          ]
+        }
+      ],
+      "check": {
+        "question": "You measured waits every minute, and neighbouring values are alike. What should you resample?",
+        "options": [
+          {
+            "text": "Single observations, as before",
+            "feedback": "Drawing single values breaks the link between neighbours, so the spread comes out wrong."
+          },
+          {
+            "text": "More single observations than you collected",
+            "feedback": "A larger resample makes the result look more certain than your sample allows. The link between neighbours is still lost."
+          },
+          {
+            "text": "Runs of neighbouring observations",
+            "feedback": "Blocks keep the link between neighbours inside each run."
+          }
+        ],
+        "answer": 2,
+        "claim_ids": [
           "dependent-data"
         ]
       }

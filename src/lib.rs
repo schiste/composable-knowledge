@@ -1,4 +1,5 @@
 pub mod catalogue;
+pub mod learning;
 mod maps;
 pub mod package;
 pub mod render;

@@ -667,94 +667,200 @@
       {
         "scene_id": "idea",
         "level": "New to this",
-        "task": "Draw a few resamples. Watch which counters come up twice, which never appear, and where each average lands.",
-        "check": {
-          "question": "You draw eight counters from a bag of eight, putting each one back before the next draw. What will you usually get?",
-          "options": [
-            "Every counter exactly once",
-            "Some counters more than once and others missing",
-            "Values that were never in the bag"
-          ],
-          "answer": 1,
-          "explanation": "Putting each counter back means it can come up again. A resample never contains a value that the sample lacks.",
-          "claim_ids": [
-            "resample-with-replacement"
-          ]
-        }
+        "guess": {
+          "prompt": "Draw eight counters, putting each one back. How many of the eight will usually be missing?",
+          "target": "missing-counters",
+          "low": 0,
+          "high": 7,
+          "step": 1,
+          "start": 0,
+          "unit": "counters",
+          "settled_by": {
+            "draws": 5
+          },
+          "explanation": "Each counter has about a one in three chance of never coming up, so a typical resample misses two or three."
+        },
+        "steps": [
+          {
+            "text": "Draw a resample. Watch which counters repeat and which go missing.",
+            "goal": {
+              "draws": 1
+            }
+          },
+          {
+            "text": "Draw until you have five averages.",
+            "goal": {
+              "draws": 5
+            }
+          },
+          {
+            "text": "Open the highest average to see which waits produced it.",
+            "goal": {
+              "opened": "highest"
+            }
+          }
+        ]
       },
       {
         "scene_id": "repeat",
         "level": "Learner",
-        "task": "Add 1,000 resamples, then 10,000 more. The outline settles, but the width stays about the same.",
-        "check": {
-          "question": "You go from 1,000 resamples to 100,000. What improves?",
-          "options": [
-            "The average gets closer to the true average",
-            "The standard error shrinks towards zero",
-            "The histogram gets smoother"
-          ],
-          "answer": 2,
-          "explanation": "Extra resamples only remove simulation noise. The uncertainty comes from having eight observations, and more drawing cannot change that.",
-          "claim_ids": [
-            "resample-count",
-            "resamples-measure-spread"
-          ]
-        }
+        "guess": {
+          "prompt": "Your sample’s average is 9 minutes. How far from 9 does a typical resample’s average land?",
+          "target": "standard-error",
+          "low": 0.5,
+          "high": 8,
+          "step": 0.5,
+          "start": 4,
+          "unit": "minutes",
+          "settled_by": {
+            "resamples": 1000
+          },
+          "explanation": "Single waits differ by several minutes, but averaging eight of them cancels much of that."
+        },
+        "steps": [
+          {
+            "text": "Add 1,000 resamples and watch the pile take shape.",
+            "goal": {
+              "resamples": 1000
+            }
+          },
+          {
+            "text": "Open the lowest average. Which waits are missing from it?",
+            "goal": {
+              "opened": "lowest"
+            }
+          },
+          {
+            "text": "Add 10,000 more. The outline settles, but the width stays about the same.",
+            "goal": {
+              "resamples": 11000
+            }
+          }
+        ]
       },
       {
         "scene_id": "interval",
         "level": "Practitioner",
-        "task": "Switch to Newcomb’s light timings and choose the median. The interval should land close to the published 26 to 28.5.",
-        "check": {
-          "question": "A 95% interval for the average wait runs from 5.4 to 13.4 minutes. What does the 95% describe?",
-          "options": [
-            "95% of waits last between 5.4 and 13.4 minutes",
-            "How often intervals built this way would contain the true average",
-            "The chance that the next wait falls inside"
-          ],
-          "answer": 1,
-          "explanation": "The figure describes the method across many samples. It says nothing about single waits, and it holds only as far as the method’s assumptions do.",
-          "claim_ids": [
-            "percentile-interval",
-            "asymptotic-validity"
-          ]
-        }
+        "guess": {
+          "prompt": "The bench will mark a 95% interval for the average wait. How many of your eight waits will fall inside it?",
+          "target": "observations-inside",
+          "low": 0,
+          "high": 8,
+          "step": 1,
+          "start": 4,
+          "unit": "waits",
+          "settled_by": {
+            "dataset": "waits",
+            "statistic": "mean",
+            "resamples": 2000
+          },
+          "explanation": "The interval shows where the average could be. Single waits spread much further."
+        },
+        "steps": [
+          {
+            "text": "Switch to Newcomb’s light timings and choose the median. The published interval is 26 to 28.5.",
+            "goal": {
+              "dataset": "newcomb",
+              "statistic": "median"
+            }
+          },
+          {
+            "text": "Raise the confidence to 99% and watch the edges move out.",
+            "goal": {
+              "confidence": 99
+            }
+          },
+          {
+            "text": "Choose “Your own numbers” and try some data you care about.",
+            "goal": {
+              "dataset": "own"
+            }
+          }
+        ]
       },
       {
         "scene_id": "compare",
         "level": "Advanced",
-        "task": "Compare the intervals for the average wait. Then switch the statistic to the median and see which methods still apply.",
-        "check": {
-          "question": "The data have a long right tail. How should a corrected interval for the average differ from the percentile interval?",
-          "options": [
-            "It should reach further to the right",
-            "It should be centred on the average",
-            "It should be narrower on both sides"
-          ],
-          "answer": 0,
-          "explanation": "With skewed data the percentile interval is asymmetric in the right direction, but by too little.",
-          "claim_ids": [
-            "skewed-data"
-          ]
-        }
+        "guess": {
+          "prompt": "The percentile interval for the average wait ends near 13 minutes. Where will bootstrap-t end?",
+          "target": "studentized-upper",
+          "low": 10,
+          "high": 22,
+          "step": 0.5,
+          "start": 13,
+          "unit": "minutes",
+          "settled_by": {
+            "dataset": "waits",
+            "statistic": "mean",
+            "resamples": 2000
+          },
+          "explanation": "Resamples with a low average also tend to have a small standard error. Dividing by it exaggerates how low they are, and that pushes the upper edge out."
+        },
+        "steps": [
+          {
+            "text": "Add 10,000 more. Each bar settles, but the methods still disagree.",
+            "goal": {
+              "resamples": 12000
+            }
+          },
+          {
+            "text": "Switch to the median. Bootstrap-t drops out, because it needs a standard error for every resample.",
+            "goal": {
+              "statistic": "median"
+            }
+          },
+          {
+            "text": "Compare the average of Newcomb’s 66 timings. Two low outliers pull the corrected intervals to the left.",
+            "goal": {
+              "dataset": "newcomb",
+              "statistic": "mean"
+            }
+          }
+        ]
       },
       {
         "scene_id": "limits",
         "level": "Expert",
-        "task": "Run the experiments for the bell-shaped population, then for the heavy tail. Raise the sample size and see which one recovers.",
-        "check": {
-          "question": "You measured waits every minute, and neighbouring values are alike. What should you resample?",
-          "options": [
-            "Single observations, as before",
-            "More single observations than you collected",
-            "Runs of neighbouring observations"
-          ],
-          "answer": 2,
-          "explanation": "Drawing single values breaks the link between neighbours, so the spread comes out wrong. Blocks keep that link inside each run.",
-          "claim_ids": [
-            "dependent-data"
-          ]
-        }
+        "guess": {
+          "prompt": "Samples of 20 come from a heavy-tailed population. How many of 100 intervals that claim 95% will miss the true mean?",
+          "target": "misses",
+          "low": 0,
+          "high": 60,
+          "step": 1,
+          "start": 5,
+          "unit": "intervals",
+          "settled_by": {
+            "population": "heavy",
+            "size": 20,
+            "method": "percentile",
+            "experiments": 100
+          },
+          "explanation": "Most samples contain no extreme value, so their averages and their intervals come out too low."
+        },
+        "steps": [
+          {
+            "text": "Open a miss to see the sample that misled the method.",
+            "goal": {
+              "opened": "miss"
+            }
+          },
+          {
+            "text": "Run the bell-shaped population. Far fewer intervals miss.",
+            "goal": {
+              "population": "normal",
+              "method": "percentile",
+              "experiments": 100
+            }
+          },
+          {
+            "text": "Run the skewed population with bootstrap-t, then with the percentile interval. Bootstrap-t should miss less often.",
+            "goal": {
+              "population": "skewed",
+              "method": "studentized",
+              "experiments": 100
+            }
+          }
+        ]
       }
     ]
   }

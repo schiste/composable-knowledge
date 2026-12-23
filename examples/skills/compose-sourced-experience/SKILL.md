@@ -36,6 +36,15 @@ Search the catalogue with `access_status: available` before relying on any other
 - Attach an image only when it helps answer the question. Use `event_evidence` when the pack links the image to that event, and `archival_context` for any other record.
 - Keep recorded dates, uncertainty and credits as they are. Say “about” when the record does.
 
+## Ask the reader something
+
+Add a `check` to a scene when the reader wants to learn, not only to look something up. One good question for each main idea is enough.
+
+- Ask what the idea implies. Avoid asking the reader to repeat a sentence.
+- Build each wrong option from a real misunderstanding, and use its `feedback` to say why it is tempting and what is true instead.
+- Put unfamiliar words in `terms`, with a meaning a newcomer can follow.
+- Cite only claims that the scene's answer cites.
+
 ## Use motion to explain
 
 Animate a change the reader should notice, such as movement between stops or a distribution filling up. Mark positions between documented points as interpolated. Every animation needs a way to pause, a way to jump straight to a point, and a still version for readers who prefer reduced motion.
@@ -53,6 +62,9 @@ Each issue carries a `path` and a `repair`. These come up most often:
 | `DUPLICATE_SCENE_EVENT` | Merge the scenes, or move one to another event. |
 | `SCENE_ANSWER_EVENT_MISMATCH` | Cite a claim that belongs to the scene’s event. |
 | `UNRESOLVED_SCENE_CLAIM` | Use a claim ID from the pack. Never invent one. |
+| `MISSING_CHECK_FEEDBACK` | Explain every option, including the wrong ones. |
+| `CHECK_NOT_SUPPORTED_BY_ANSWER` | Cite claims from the scene's answer, or extend the answer first. |
+| `TERM_NOT_IN_ANSWER` | Copy the term exactly as the answer writes it. |
 | `SCENE_MEDIA_EVENT_MISMATCH` | Change the role to `archival_context`, or choose a linked image. |
 | `STALE_REVISION` | Rebuild the revision from the latest draft and digest. |
 

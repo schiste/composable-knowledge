@@ -1,5 +1,10 @@
 //! Versioned creation packages, deterministic validation, and delivery data.
 
+pub use crate::learning::{
+    BenchState, CheckOption, GuessTarget, Lab, LabDataset, LabGuess, LabLesson, LabStep,
+    SceneCheck, SceneTerm, ViewCheck, ViewTerm,
+};
+use crate::learning::{check_problems, term_problems};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -53,42 +58,6 @@ pub struct Pack {
     pub lab: Option<Lab>,
     #[serde(flatten)]
     pub metadata: BTreeMap<String, serde_json::Value>,
-}
-
-/// Datasets and graded lessons for a pack whose subject is a method.
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct Lab {
-    pub datasets: Vec<LabDataset>,
-    pub lessons: Vec<LabLesson>,
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct LabDataset {
-    pub id: String,
-    pub label: String,
-    pub quantity: String,
-    pub unit: String,
-    pub note: String,
-    pub values: Vec<f64>,
-    /// Empty only for values invented for the lesson. The note must say so.
-    pub evidence: Vec<Citation>,
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct LabLesson {
-    pub scene_id: String,
-    pub level: String,
-    pub task: String,
-    pub check: LabCheck,
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct LabCheck {
-    pub question: String,
-    pub options: Vec<String>,
-    pub answer: usize,
-    pub explanation: String,
-    pub claim_ids: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -296,6 +265,10 @@ pub struct Scene {
     pub media: Option<SceneMedia>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub readout: Option<SceneReadout>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub terms: Vec<SceneTerm>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub check: Option<SceneCheck>,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
@@ -759,6 +732,17 @@ fn validate_scenes(draft: &Draft, pack: &Pack) -> Vec<Issue> {
                 claim_path,
                 "Cite a claim in the package's date scope.",
             );
+        }
+        let reader = term_problems(&scene.terms, &scene.answer)
+            .into_iter()
+            .chain(
+                scene
+                    .check
+                    .iter()
+                    .flat_map(|question| check_problems(question, &scene.answer)),
+            );
+        for (code, at, repair) in reader {
+            check(false, code, format!("{path}{at}"), repair);
         }
         if let Some(media) = &scene.media {
             let medium = pack.media.iter().find(|medium| {
@@ -1569,15 +1553,7 @@ pub struct View {
 #[derive(Clone, Debug, Serialize)]
 pub struct ViewLab {
     pub datasets: Vec<LabDataset>,
-    pub lessons: Vec<ViewLesson>,
-}
-
-#[derive(Clone, Debug, Serialize)]
-pub struct ViewLesson {
-    #[serde(flatten)]
-    pub lesson: LabLesson,
-    #[serde(flatten)]
-    pub references: References,
+    pub lessons: Vec<LabLesson>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -1592,6 +1568,10 @@ pub struct ViewScene {
     pub media: Option<SceneMedia>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readout: Option<ViewSceneReadout>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub terms: Vec<ViewTerm>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub check: Option<ViewCheck>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -1893,13 +1873,7 @@ fn lab_view(draft: &Draft, pack: &Pack) -> Option<ViewLab> {
         .lessons
         .iter()
         .filter(|lesson| draft.scenes.iter().any(|scene| scene.id == lesson.scene_id))
-        .map(|lesson| ViewLesson {
-            lesson: lesson.clone(),
-            references: References::new(
-                selected_claims(pack, &lesson.check.claim_ids)
-                    .flat_map(|claim| claim.evidence.iter().cloned()),
-            ),
-        })
+        .cloned()
         .collect();
     (!lessons.is_empty()).then(|| ViewLab {
         datasets: lab.datasets.clone(),
@@ -2047,6 +2021,18 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
                     .readout
                     .as_ref()
                     .and_then(|readout| resolve_scene_readout(readout, pack, event)),
+                terms: scene
+                    .terms
+                    .iter()
+                    .map(|term| ViewTerm {
+                        term: term.clone(),
+                        references: references(&term.claim_ids),
+                    })
+                    .collect(),
+                check: scene.check.as_ref().map(|check| ViewCheck {
+                    check: check.clone(),
+                    references: references(&check.claim_ids),
+                }),
             })
         })
         .collect();
@@ -2061,10 +2047,6 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
             std::iter::once(&scene.answer.references)
                 .chain(scene.readout.iter().map(|readout| &readout.references))
         }))
-        .chain(
-            lab.iter()
-                .flat_map(|lab| lab.lessons.iter().map(|lesson| &lesson.references)),
-        )
         .flat_map(|references| references.source_ids.iter())
         .chain(lab.iter().flat_map(|lab| {
             lab.datasets
@@ -2309,6 +2291,19 @@ fn fallback(view: &View) -> String {
                 let _ = write!(text, " {unit}");
             }
             cite(&mut text, &readout.references);
+        }
+        if let Some(ViewCheck { check, references }) = &scene.check
+            && let Some(right) = check.options.get(check.answer)
+        {
+            let label = if french { "Question" } else { "Check yourself" };
+            let _ = write!(
+                text,
+                "\n{label}: {}\n{}. {}",
+                check.question,
+                right.text.trim_end_matches('.'),
+                right.feedback
+            );
+            cite(&mut text, references);
         }
         if let Some(binding) = &scene.media
             && let Some(medium) = view

@@ -11,6 +11,12 @@
       </div>
     </header>
     <div class="lab-workspace">
+      <article class="lab-lesson" aria-labelledby="lab-question">
+        <p class="lab-lesson-title"></p>
+        <h2 id="lab-question"></h2>
+        <div class="lab-answer"></div>
+        <div class="lab-guess"></div>
+      </article>
       <section class="lab-bench" aria-label="Resampling bench">
         <div class="lab-options">
           <label class="lab-option-data">Data <select class="lab-dataset"></select></label>
@@ -19,14 +25,21 @@
               <option value="mean">Average</option><option value="median">Median</option><option value="deviation">Standard deviation</option>
             </select>
           </label>
-          <label class="lab-option-confidence">Confidence <output class="lab-confidence-value"></output>
-            <input class="lab-confidence" type="range" min="80" max="99" value="95">
+          <label class="lab-option-confidence" for="lab-confidence">Confidence <output class="lab-confidence-value"></output>
+            <input id="lab-confidence" class="lab-confidence" type="range" min="80" max="99" value="95">
           </label>
         </div>
-        <p class="lab-data-note"></p>
+        <form class="lab-own" hidden>
+          <label for="lab-own-values">Your numbers, separated by spaces, commas or new lines</label>
+          <textarea id="lab-own-values" rows="3" inputmode="decimal" aria-describedby="lab-own-error" placeholder="12 15 9.5 22 18"></textarea>
+          <p id="lab-own-error" role="alert"></p>
+          <button type="submit">Use these numbers</button>
+          <p class="lab-data-note">They stay on this page and are never sent anywhere.</p>
+        </form>
+        <p class="lab-data-note lab-dataset-note"></p>
         <div class="lab-bag">
           <div class="lab-row"><p>Your sample</p><ol class="lab-counters lab-sample"></ol><p class="lab-row-result lab-sample-result"></p></div>
-          <div class="lab-row"><p>Latest resample</p><ol class="lab-counters lab-resample"></ol><p class="lab-row-result lab-resample-result"></p></div>
+          <div class="lab-row"><p class="lab-resample-name">Latest resample</p><ol class="lab-counters lab-resample"></ol><p class="lab-row-result lab-resample-result"></p></div>
         </div>
         <div class="lab-pile">
           <p class="lab-chart-title"></p>
@@ -36,6 +49,12 @@
             <button type="button" class="secondary" data-draw="1000">Add 1,000</button>
             <button type="button" class="secondary" data-draw="10000">Add 10,000</button>
             <button type="button" class="secondary lab-clear">Start again</button>
+          </div>
+          <div class="lab-open" role="group" aria-label="Open one resample">
+            <span>See inside:</span>
+            <button type="button" class="secondary" data-open="lowest">Lowest</button>
+            <button type="button" class="secondary" data-open="typical">Typical</button>
+            <button type="button" class="secondary" data-open="highest">Highest</button>
           </div>
           <dl class="lab-readouts"></dl>
         </div>
@@ -59,23 +78,28 @@
           </div>
           <p class="lab-chart-title">Each line is a 95% interval from a fresh sample. The horizontal line is the true mean, <span class="lab-truth-value"></span>.<span class="lab-clipped" hidden> Lines that touch the top edge reach further.</span></p>
           <svg class="lab-trials" aria-hidden="true" focusable="false"></svg>
-          <div class="lab-draws"><button type="button" class="lab-run">Run 100 experiments</button></div>
+          <div class="lab-draws"><button type="button" class="lab-run">Run 100 experiments</button><button type="button" class="secondary" data-case="miss">Open a miss</button><button type="button" class="secondary" data-case="hit">Open a hit</button></div>
           <dl class="lab-trial-readouts"></dl>
+          <div class="lab-case" hidden>
+            <p class="lab-chart-title">The sample behind the marked line. Dots are its values and the bar is its interval.</p>
+            <svg class="lab-case-chart" aria-hidden="true" focusable="false"></svg>
+            <p class="lab-case-text"></p>
+          </div>
         </div>
         <p class="lab-status" role="status"></p>
       </section>
-      <article class="lab-lesson" aria-labelledby="lab-question">
-        <p class="lab-lesson-title"></p>
-        <h2 id="lab-question"></h2>
-        <div class="lab-answer"></div>
-        <p class="lab-task"><strong>Try it</strong> <span></span></p>
-        <section class="lab-check" aria-labelledby="lab-check-question">
-          <h3 id="lab-check-question"></h3>
-          <div class="lab-choices"></div>
-          <div class="lab-feedback" role="status"></div>
+      <div class="lab-practice">
+        <section aria-labelledby="lab-steps-title">
+          <h3 id="lab-steps-title">Try it on the bench</h3>
+          <div class="lab-steps"></div>
         </section>
+        <div class="lab-check"></div>
         <button type="button" class="lab-next"></button>
-      </article>
+        <section class="lab-recap" aria-labelledby="lab-recap-title" hidden>
+          <h3 id="lab-recap-title">Your guesses and answers</h3>
+          <div></div>
+        </section>
+      </div>
     </div>
     <section class="lab-history" aria-labelledby="lab-history-title">
       <h2 id="lab-history-title">Where these ideas come from</h2>

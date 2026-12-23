@@ -219,6 +219,9 @@ async fn scenes_and_tool_contracts_are_discoverable_and_examples_render() {
         "candidate"
     );
 
+    let quiz = mcp.tool("search_catalogue", json!({"query":"quiz"})).await;
+    assert_eq!(quiz["structuredContent"]["entries"][0]["id"], "scene-check");
+
     let skill = mcp
         .tool("get_resource", json!({"id":"compose-sourced-experience"}))
         .await;

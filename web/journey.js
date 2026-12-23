@@ -285,6 +285,7 @@
     let depth = 0;
     let playing = false;
     let timer;
+    let recap;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     surface.style.setProperty("--interval", `${PLAYBACK_INTERVAL}ms`);
 
@@ -302,6 +303,11 @@
       wrapper.dataset.depth = minimum;
       wrapper.append(el("h3", heading), ...content);
       account.append(wrapper);
+    }
+
+    function renderRecap() {
+      const summary = index === last && services.recap((id) => select(events.findIndex((event) => event.id === id)));
+      recap.replaceChildren(...(summary ? [summary] : []));
     }
 
     function read(event, sites) {
@@ -328,6 +334,9 @@
         text.lang = event.description ? services.labelsLanguage : services.narrativeLanguage;
         account.append(text);
       }
+      recap = el("div", "", "journey-recap");
+      account.append(recap);
+      renderRecap();
       const source = services.sourceButton("Checkpoint sources", event);
       if (source && !scene) account.append(source);
 
@@ -438,13 +447,17 @@
         return;
       }
       show(index + 1);
-      if (index === last) pause();
+      if (index === last || services.waiting(scenes.get(events[index].id))) pause();
       else timer = setTimeout(advance, PLAYBACK_INTERVAL);
     }
 
     const onVisibilityChange = () => { if (document.hidden) pause(); };
     document.addEventListener("visibilitychange", onVisibilityChange);
     account.addEventListener("focusin", pause);
+    account.addEventListener("ck-practice", () => {
+      pause();
+      renderRecap();
+    });
     progress.max = String(events.length);
     progress.addEventListener("input", () => select(Number(progress.value) - 1));
     previous.addEventListener("click", () => select(index - 1));

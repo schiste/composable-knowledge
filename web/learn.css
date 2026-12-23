@@ -9,7 +9,8 @@ button.learn-term:hover, button.learn-term[aria-expanded="true"] { background: n
 .learn-meaning { margin: .6rem 0 1rem; padding-inline-start: .9rem; border-inline-start: 3px solid var(--accent); font-size: .95rem; }
 .learn-meaning p { margin: 0; }
 
-main .learn-check, main .learn-guess { margin: 1.3rem 0 0; padding: 0; border: 0; }
+/* Repeated classes outrank the section rules of each layout. */
+main .learn-check.learn-check, main .learn-guess.learn-guess { margin: 1.3rem 0 0; padding: 0; border: 0; }
 .learn-check h3, .learn-guess h3 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
 .learn-choices { display: grid; gap: .4rem; margin-top: .55rem; }
 button.learn-choice { background: transparent; color: inherit; border: 1.5px solid var(--line); border-radius: .5rem; text-align: start; padding: .55rem .85rem; line-height: 1.35; }
@@ -21,8 +22,13 @@ button.learn-choice[aria-disabled="true"] { cursor: default; }
 .learn-feedback { margin-top: .6rem; }
 .learn-feedback p { margin: 0 0 .3rem; }
 
+/* An open guess covers the answer and any readout that would give it away. */
+:has(> .scene-reading[data-waiting]) .scene-readout { display: none; }
+.scene-told:focus { outline: none; }
+.learn-guess + .scene-told { margin-top: 1rem; }
+
 .learn-guess-row { display: flex; align-items: center; gap: 1rem; margin-top: .4rem; }
-.learn-guess-row input { flex: 1; min-width: 0; }
+.learn-guess-row input { flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
 .learn-guess-row output { flex: 0 0 7.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .learn-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 .learn-result p { margin: .4rem 0 0; }
@@ -40,9 +46,12 @@ button.learn-choice[aria-disabled="true"] { cursor: default; }
 button.learn-show { min-height: 1.8rem; padding: .1rem .2rem; border: 0; background: none; color: var(--accent); font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
 button.learn-show:hover { background: none; color: inherit; }
 
+main .learn-summary.learn-summary { margin: 1.5rem 0 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.learn-summary h3 { margin: 0; }
 .learn-recap { list-style: none; margin: .6rem 0 0; padding: 0; }
 .learn-recap li { padding: .5rem 0; border-top: 1px solid var(--line); }
 .learn-recap p { margin: 0; }
+.learn-recap button.learn-show { padding-inline: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .learn-mark-result { animation: learn-land .5s ease-out; }
   @keyframes learn-land { from { transform: translate(-50%, -50%) scale(0); } }

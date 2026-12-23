@@ -40,6 +40,7 @@ Search the catalogue with `access_status: available` before relying on any other
 
 Add a `check` to a scene when the reader wants to learn, not only to look something up. One good question for each main idea is enough.
 
+- Use a `guess` when a cited claim records a measurement that most people would misjudge. One or two in a page is enough, because each one stops playback.
 - Ask what the idea implies. Avoid asking the reader to repeat a sentence.
 - Build each wrong option from a real misunderstanding, and use its `feedback` to say why it is tempting and what is true instead.
 - Put unfamiliar words in `terms`, with a meaning a newcomer can follow.
@@ -64,6 +65,8 @@ Each issue carries a `path` and a `repair`. These come up most often:
 | `UNRESOLVED_SCENE_CLAIM` | Use a claim ID from the pack. Never invent one. |
 | `MISSING_CHECK_FEEDBACK` | Explain every option, including the wrong ones. |
 | `CHECK_NOT_SUPPORTED_BY_ANSWER` | Cite claims from the scene's answer, or extend the answer first. |
+| `GUESS_WITHOUT_MEASUREMENT` | Choose a claim with a `measurement`, or ask a `check` question. |
+| `GUESS_GIVES_AWAY_RESULT` | Reword the prompt, title or question without the number. |
 | `TERM_NOT_IN_ANSWER` | Copy the term exactly as the answer writes it. |
 | `SCENE_MEDIA_EVENT_MISMATCH` | Change the role to `archival_context`, or choose a linked image. |
 | `STALE_REVISION` | Rebuild the revision from the latest draft and digest. |

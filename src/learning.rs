@@ -1,12 +1,12 @@
-//! Interactions that ask the reader to do something: check questions and terms on any scene,
-//! and guesses and guided steps on a lab bench.
+//! Interactions that ask the reader to do something: guesses, check questions and terms on any
+//! scene, and guesses and guided steps on a lab bench.
 
 use std::collections::BTreeSet;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::package::{Citation, References, SceneAnswer};
+use crate::package::{Citation, Measurement, References, Scene, SceneAnswer};
 
 const MAX_TERMS: usize = 4;
 
@@ -39,6 +39,35 @@ pub struct SceneTerm {
     pub term: String,
     pub meaning: String,
     pub claim_ids: Vec<String>,
+}
+
+/// A number the reader commits to before the answer appears. The pinned record settles it.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SceneGuess {
+    /// The question alone. The result must not appear in it, or in the scene's title or question.
+    pub prompt: String,
+    /// A claim with a recorded measurement, which the scene's answer also cites.
+    pub claim_id: String,
+    /// The slider's ends, in the measurement's unit. The recorded value lies between them.
+    pub low: f64,
+    pub high: f64,
+    pub step: f64,
+    /// Where the slider rests at first, away from the recorded value.
+    pub start: f64,
+    /// What the result shows, read after the guess.
+    pub explanation: String,
+}
+
+/// The recorded value and unit come from the pack, never from the draft.
+#[derive(Clone, Debug, Serialize)]
+pub struct ViewGuess {
+    #[serde(flatten)]
+    pub guess: SceneGuess,
+    pub value: f64,
+    pub unit: String,
+    #[serde(flatten)]
+    pub references: References,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -116,6 +145,74 @@ pub(crate) fn check_problems(check: &SceneCheck, answer: &SceneAnswer) -> Vec<Pr
         ),
     ];
     failed(rules)
+}
+
+/// Whether any number in the text equals the value, written as 8.62, 8,62 or 35,545.6.
+fn states(text: &str, value: f64) -> bool {
+    text.split(|c: char| !c.is_ascii_digit() && c != '.' && c != ',')
+        .map(|number| number.trim_matches(['.', ',']))
+        .any(|number| {
+            [number.replace(',', ""), number.replace(',', ".")]
+                .iter()
+                .any(|number| number.parse() == Ok(value))
+        })
+}
+
+pub(crate) fn guess_problems(
+    guess: &SceneGuess,
+    scene: &Scene,
+    recorded: Option<&Measurement>,
+) -> Vec<Problem> {
+    let SceneGuess {
+        low,
+        high,
+        step,
+        start,
+        ..
+    } = *guess;
+    let value = recorded.map(|measurement| measurement.value);
+    failed([
+        (
+            written(&guess.prompt, 300) && written(&guess.explanation, 500),
+            "INVALID_GUESS_TEXT",
+            "/guess",
+            "Ask for one number in at most 300 bytes, and explain the result in at most 500.",
+        ),
+        (
+            scene.answer.claim_ids.contains(&guess.claim_id),
+            "GUESS_NOT_SUPPORTED_BY_ANSWER",
+            "/guess/claim_id",
+            "Cite a claim that the scene's answer also cites.",
+        ),
+        (
+            recorded.is_some(),
+            "GUESS_WITHOUT_MEASUREMENT",
+            "/guess/claim_id",
+            "Use a claim that records a measurement, or ask a check question instead.",
+        ),
+        (
+            [low, high, step, start]
+                .iter()
+                .all(|number| number.is_finite())
+                && step > 0.0
+                && step <= high - low
+                && (low..=high).contains(&start)
+                && value.is_none_or(|value| low < value && value < high && start != value),
+            "INVALID_GUESS_RANGE",
+            "/guess",
+            "Let the slider run past the recorded value on both sides and start away from it.",
+        ),
+        (
+            value.is_none_or(|value| {
+                [&guess.prompt, &scene.title, &scene.question]
+                    .iter()
+                    .all(|text| !states(text, value))
+            }),
+            "GUESS_GIVES_AWAY_RESULT",
+            "/guess/prompt",
+            "Keep the recorded number out of the prompt and the scene's title and question.",
+        ),
+    ])
 }
 
 pub(crate) fn term_problems(terms: &[SceneTerm], answer: &SceneAnswer) -> Vec<Problem> {
@@ -246,4 +343,20 @@ pub struct BenchState {
     /// The resample or experiment the reader opened: `lowest`, `typical`, `highest`, `hit` or `miss`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub opened: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::states;
+
+    #[test]
+    fn a_result_is_recognised_in_its_usual_spellings() {
+        for text in ["It read 8.62 m.", "La cote de 8,62 m", "(8.62)"] {
+            assert!(states(text, 8.62), "{text}");
+        }
+        assert!(states("35,545.6 feet per second", 35545.6));
+        for text in ["18.62 m", "8.6 m", "In 1910, no number", ""] {
+            assert!(!states(text, 8.62), "{text}");
+        }
+    }
 }

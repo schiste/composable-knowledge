@@ -88,6 +88,7 @@
   let view;
   let state;
   let formatDate;
+  let formatNumber;
   let sourceById;
   let components;
   let opener;
@@ -98,6 +99,7 @@
   let unmountMission;
   let unmountJourney;
   let unmountLab;
+  let practices;
   const dialog = byId("source-dialog");
   const dateFilter = byId("date-filter");
   const from = dateFilter.elements.namedItem("from");
@@ -257,7 +259,76 @@
     return node;
   }
 
-  function buildSceneReading(scene, includeQuestion = true, includeCheck = true) {
+  // Each scene keeps its guess and question, so a reader who comes back finds them as they were.
+  function practiceOf(scene) {
+    if (!scene.guess && !scene.check) return undefined;
+    if (practices.has(scene.id)) return practices.get(scene.id);
+    const practice = { tries: 0, right: false };
+    practices.set(scene.id, practice);
+    if (scene.guess) {
+      practice.guess = globalThis.ckLearn.guess(scene.guess, {
+        format: formatNumber,
+        found: "The record says",
+        evidence: sceneEvidence,
+        onSettle: ({ node }) => {
+          tellAnswer(practice);
+          practice.told.focus({ preventScroll: true });
+          announcePractice(node);
+        },
+      });
+      practice.guess.node.lang = narrativeLanguage;
+    }
+    if (scene.check) askQuestion(scene, practice);
+    return practice;
+  }
+
+  function askQuestion(scene, practice) {
+    Object.assign(practice, { tries: 0, right: false });
+    practice.check = buildSceneCheck(scene.check, ({ right, tries }) => {
+      Object.assign(practice, { right, tries });
+      announcePractice(practice.check);
+    });
+  }
+
+  // Layouts listen for this to pause playback and refresh the recap.
+  function announcePractice(node) {
+    node.dispatchEvent(new CustomEvent("ck-practice", { bubbles: true }));
+  }
+
+  // An open guess covers the answer, and the stylesheet covers the readout beside it.
+  function tellAnswer(practice) {
+    const waiting = practice.guess?.stage === "open";
+    practice.told.hidden = waiting;
+    practice.told.parentElement.toggleAttribute("data-waiting", waiting);
+  }
+
+  const sceneWaiting = (scene) => Boolean(scene) && practiceOf(scene)?.guess?.stage === "open";
+
+  function buildRecap(onOpen) {
+    const scenes = (view.scenes || []).filter((scene) => scene.guess || scene.check);
+    if (!scenes.length) return null;
+    const node = el("section", "", "learn-summary");
+    const rows = scenes.map((scene) => {
+      const { guess, tries, right } = practiceOf(scene);
+      return { title: scene.title, spec: scene.guess, guess, asked: Boolean(scene.check), tries, right };
+    });
+    node.append(el("h3", "What you worked out"), globalThis.ckLearn.recap(rows, {
+      format: formatNumber,
+      found: "the record says",
+      onAgain: (index) => {
+        const scene = scenes[index];
+        const practice = practiceOf(scene);
+        if (practice.right) askQuestion(scene, practice);
+        onOpen(scene.event_id);
+        const target = sceneWaiting(scene) ? practice.guess.node : practice.check;
+        target.scrollIntoView({ block: "center" });
+        target.querySelector("input, button").focus({ preventScroll: true });
+      },
+    }));
+    return node;
+  }
+
+  function buildSceneReading(scene, includeQuestion = true, includePractice = true) {
     const node = el("div", "", "scene-reading");
     if (includeQuestion) {
       const title = el("p", scene.title, "scene-kicker");
@@ -269,10 +340,19 @@
     const answer = el("p", "", "scene-answer");
     const meaning = globalThis.ckLearn.explain(answer, scene.answer.text, scene.terms || [], sceneEvidence);
     for (const part of [answer, meaning]) part.lang = narrativeLanguage;
-    node.append(answer, meaning);
+    const told = el("div", "", "scene-told");
+    told.tabIndex = -1;
+    told.append(answer, meaning);
     const evidence = sceneEvidence("Sources for this answer", scene.answer);
-    if (evidence) node.append(evidence);
-    if (includeCheck && scene.check) node.append(buildSceneCheck(scene.check));
+    if (evidence) told.append(evidence);
+    const practice = includePractice ? practiceOf(scene) : undefined;
+    if (practice?.guess) node.append(practice.guess.node);
+    node.append(told);
+    if (practice?.check) told.append(practice.check);
+    if (practice) {
+      practice.told = told;
+      tellAnswer(practice);
+    }
     return node;
   }
 
@@ -653,6 +733,9 @@
     labelsLanguage = languageTag(view.labels_language);
     narrativeLanguage = languageTag(view.language);
     formatDate = new Intl.DateTimeFormat(labelsLanguage, { dateStyle: "long", timeZone: "UTC" });
+    const numbers = new Intl.NumberFormat(labelsLanguage, { maximumFractionDigits: 2 });
+    formatNumber = (value) => numbers.format(value);
+    practices = new Map();
     document.title = view.title;
     renderOrientation(view.orientation_places || []);
     unmountMission = globalThis.ckMission?.mount(byId("mission-experience"), view, {
@@ -662,6 +745,8 @@
       linkable,
       dateLabel: (date) => date ? dateLabel(date, null) : null,
       reading: buildSceneReading,
+      waiting: sceneWaiting,
+      recap: buildRecap,
       readout: buildSceneReadout,
       media: buildSceneMedia,
     });
@@ -689,6 +774,8 @@
       sourceDialog: dialog,
       dateLabel: (date) => dateLabel(date, null),
       reading: buildSceneReading,
+      waiting: sceneWaiting,
+      recap: buildRecap,
       readout: buildSceneReadout,
       media: buildSceneMedia,
       sourceButton: sceneEvidence,

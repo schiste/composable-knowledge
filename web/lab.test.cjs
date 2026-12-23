@@ -136,3 +136,14 @@ test("an opened resample rebuilds its own result", () => {
     near(math.mean(at(kind).indices.map((index) => values.waits[index])), at(kind).value, 1e-9);
   }
 });
+
+test("a recap row reports a guess, a question or both", () => {
+  const format = (value) => String(value);
+  const spec = { unit: "kg" };
+  const row = { spec, guess: { value: 50, result: 21.55 }, tries: 2, right: true };
+  assert.equal(learn.outcome(row, format, "the record says"), "You guessed 50, and the record says 21.55 kg. Question right on try 2.");
+  assert.equal(learn.outcome({ ...row, asked: false }, format, "the record says"), "You guessed 50, and the record says 21.55 kg.");
+  assert.equal(learn.outcome({ tries: 1, right: true }, format, "the record says"), "Question right first time.");
+  assert.equal(learn.outcome({ spec, guess: {}, tries: 0 }, format, "the bench measured"), "No result yet. Question still open.");
+  assert.equal(learn.outcome({ spec, guess: { result: 5 }, asked: false }, format, "the record says"), "No guess, and the record says 5 kg.");
+});

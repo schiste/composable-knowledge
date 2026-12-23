@@ -27,14 +27,17 @@ Bind a scene to a selected event, one question and a readable answer with claim 
 
 ## Let the reader work it out
 
-Any scene can carry two optional parts, in every layout:
+Any scene can carry three optional parts, in every layout:
 
+- `guess` asks for a number that a pinned claim records. The answer stays covered until the reader locks in a guess or skips it, and playback waits there. The value and unit come from the claim, so a draft can't change them. Set `low` and `high` past the recorded value on both sides, start the slider away from it, and keep the number out of the scene's title and question.
 - `check` asks one question with two to five options. Give every option its own `feedback`. For a wrong option, name the idea that makes it tempting. A [meta-analysis of 40 studies](https://doi.org/10.3102/0034654314564881) of computer-based learning found larger gains from feedback that explains than from feedback that only marks an answer right or wrong.
 - `terms` defines up to four words, written exactly as they appear in the answer. The reader opens a meaning in place.
 
-Both cite claims that the scene's answer already cites, so the reader has met the evidence before being asked about it. Write the question to test the main idea, not a detail of the wording. The text version includes the question with its answer.
+All three cite claims that the scene's answer already cites, so the reader has met the evidence before being asked about it. Write the question to test the main idea, not a detail of the wording. The text version includes the guess and the question with their answers.
 
-A lab adds four more. The reader commits to a guess before the result appears, follows steps that tick themselves off, opens any single result to see what produced it, and compares guesses with results at the end. Choose a guess where most people will be surprised, and let the reader skip it.
+The page remembers guesses and answers while it stays open. In a journey or a flight, the last stop compares each guess with the record and offers the questions that needed another try.
+
+A lab settles guesses by measuring its own bench instead. The reader also follows steps that tick themselves off, opens any single result to see what produced it, and compares guesses with results at the end. Choose a guess where most people will be surprised, and let the reader skip it.
 
 ## Check the result before delivery
 

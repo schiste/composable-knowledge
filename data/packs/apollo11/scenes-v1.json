@@ -12,8 +12,39 @@
         "text": "The 363-foot Saturn V carried Armstrong, Aldrin and Collins away from Pad 39A in three stages. Dropping the spent first and second stages reduced the weight the third stage had to carry into Earth orbit.",
         "claim_ids": ["mission-launched", "launch-pad", "launch-height"]
       },
-      "media": {"media_id": "liftoff-photo", "role": "event_evidence"},
-      "readout": {"source": "mission_reading"}
+      "media": {
+        "media_id": "liftoff-photo",
+        "role": "event_evidence"
+      },
+      "readout": {
+        "source": "mission_reading"
+      },
+      "terms": [
+        {
+          "term": "stages",
+          "meaning": "Sections of a rocket that each do part of the climb. A spent one is dropped.",
+          "claim_ids": ["launch-pad"]
+        }
+      ],
+      "check": {
+        "question": "Suppose Saturn V had kept its first two stages. What would have changed?",
+        "options": [
+          {
+            "text": "It would have had more fuel to burn",
+            "feedback": "The first two stages were already spent. Keeping them would have added weight and no fuel."
+          },
+          {
+            "text": "The third stage would have had more weight to carry",
+            "feedback": "Dropping the spent stages took that weight off the third stage before the last part of the climb."
+          },
+          {
+            "text": "Very little, because empty stages weigh almost nothing",
+            "feedback": "Empty is not weightless. Shedding the stages reduced the weight that the third stage had to carry."
+          }
+        ],
+        "answer": 1,
+        "claim_ids": ["launch-pad"]
+      }
     },
     {
       "id": "landing",
@@ -25,8 +56,54 @@
         "text": "Mission Control recognized that the guidance computer was overloaded and that its restart software could recover the essential jobs. Houston cleared the crew to continue. Armstrong later took manual control and set Eagle down in the Sea of Tranquility on 20 July 1969 UTC.",
         "claim_ids": ["landing-guidance-alarms", "landing-descent", "lunar-landing"]
       },
-      "media": {"media_id": "eagle-undocked-photo", "role": "archival_context"},
-      "readout": {"source": "claim_measurement", "claim_id": "landing-guidance-alarms"}
+      "media": {
+        "media_id": "eagle-undocked-photo",
+        "role": "archival_context"
+      },
+      "readout": {
+        "source": "claim_measurement",
+        "claim_id": "landing-guidance-alarms"
+      },
+      "terms": [
+        {
+          "term": "guidance computer",
+          "meaning": "Eagle’s onboard computer. It ran the essential jobs of the powered descent.",
+          "claim_ids": ["landing-guidance-alarms"]
+        },
+        {
+          "term": "restart software",
+          "meaning": "The part of the computer’s programs that resumed the essential jobs after an overload.",
+          "claim_ids": ["landing-guidance-alarms"]
+        }
+      ],
+      "guess": {
+        "prompt": "How many overload alarms did the guidance computer raise on the way down?",
+        "claim_id": "landing-guidance-alarms",
+        "low": 0,
+        "high": 20,
+        "step": 1,
+        "start": 10,
+        "explanation": "After the overloads, the restart software resumed the essential jobs, and Mission Control cleared the crew to continue."
+      },
+      "check": {
+        "question": "Why was it reasonable to keep going?",
+        "options": [
+          {
+            "text": "The computer was overloaded, but its essential jobs came back",
+            "feedback": "Mission Control recognized the overload and knew that the restart software could recover those jobs."
+          },
+          {
+            "text": "The alarms were false",
+            "feedback": "The overload was real. What mattered was that the essential jobs resumed."
+          },
+          {
+            "text": "Armstrong was already flying by hand",
+            "feedback": "He took manual control later, in the final descent. Houston had cleared the crew to continue because the computer recovered."
+          }
+        ],
+        "answer": 0,
+        "claim_ids": ["landing-guidance-alarms", "landing-descent"]
+      }
     },
     {
       "id": "moonwalk",
@@ -38,8 +115,53 @@
         "text": "Armstrong took the first step at 02:56 UTC on 21 July, while it was still 20 July in the eastern United States. He and Aldrin set up experiments and collected 21.55 kg of lunar material. Eagle’s upper half later lifted them into lunar orbit, leaving the descent stage on the Moon.",
         "claim_ids": ["first-step", "moonwalk-samples", "moonwalk-sample-mass", "lunar-liftoff-rendezvous"]
       },
-      "media": {"media_id": "aldrin-photo", "role": "event_evidence"},
-      "readout": {"source": "mission_reading"}
+      "media": {
+        "media_id": "aldrin-photo",
+        "role": "event_evidence"
+      },
+      "readout": {
+        "source": "mission_reading"
+      },
+      "terms": [
+        {
+          "term": "UTC",
+          "meaning": "The reference time that local clocks are set against. Mission records also call it GMT.",
+          "claim_ids": ["first-step"]
+        },
+        {
+          "term": "descent stage",
+          "meaning": "Eagle’s lower half. It stayed on the Moon when the upper half lifted off.",
+          "claim_ids": ["lunar-liftoff-rendezvous"]
+        }
+      ],
+      "guess": {
+        "prompt": "How much lunar material did they collect?",
+        "claim_id": "moonwalk-sample-mass",
+        "low": 0,
+        "high": 100,
+        "step": 1,
+        "start": 50,
+        "explanation": "That is about the mass of a packed suitcase."
+      },
+      "check": {
+        "question": "Why do some accounts date the first step to 20 July and others to 21 July?",
+        "options": [
+          {
+            "text": "One of the dates is a mistake",
+            "feedback": "Both are right. They name the same moment on different clocks."
+          },
+          {
+            "text": "Astronauts used a separate Moon calendar",
+            "feedback": "Both dates come from clocks on Earth, one set to UTC and one to the eastern United States."
+          },
+          {
+            "text": "The same moment fell on different days in different places",
+            "feedback": "At 02:56 UTC on 21 July it was still the evening of 20 July in the eastern United States."
+          }
+        ],
+        "answer": 2,
+        "claim_ids": ["first-step"]
+      }
     },
     {
       "id": "splashdown",
@@ -51,8 +173,39 @@
         "text": "Columbia left lunar orbit with all three astronauts aboard and brought them home. Three main parachutes lowered its command module to the Pacific on 24 July, 13 nautical miles from the recovery ship USS Hornet.",
         "claim_ids": ["earth-burn-burn", "pacific-splashdown", "splashdown-recovery", "splashdown-range"]
       },
-      "media": {"media_id": "splashdown-photo", "role": "event_evidence"},
-      "readout": {"source": "mission_reading"}
+      "media": {
+        "media_id": "splashdown-photo",
+        "role": "event_evidence"
+      },
+      "readout": {
+        "source": "mission_reading"
+      },
+      "terms": [
+        {
+          "term": "nautical miles",
+          "meaning": "A unit of distance used at sea and in flight. One is 1.852 kilometres.",
+          "claim_ids": ["splashdown-range"]
+        }
+      ],
+      "check": {
+        "question": "What came down in the Pacific?",
+        "options": [
+          {
+            "text": "Eagle, with the whole crew",
+            "feedback": "Eagle’s ascent stage had been released before Columbia left lunar orbit."
+          },
+          {
+            "text": "Columbia’s command module, with the whole crew",
+            "feedback": "All three astronauts were aboard, and three main parachutes lowered it to the sea."
+          },
+          {
+            "text": "Columbia with two astronauts, while Collins stayed in lunar orbit",
+            "feedback": "Collins stayed in orbit during the moonwalk. All three were aboard when Columbia left for Earth."
+          }
+        ],
+        "answer": 1,
+        "claim_ids": ["earth-burn-burn", "splashdown-recovery"]
+      }
     }
   ]
 }

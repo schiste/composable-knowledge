@@ -10,10 +10,33 @@
       "question": "Who commanded the Beagle, and why was Darwin aboard?",
       "answer": {
         "text": "Captain Robert FitzRoy commanded the ship. Darwin joined as FitzRoy’s companion and used the voyage to study natural history. The Beagle finally sailed from Plymouth on 27 December 1831.",
-        "claim_ids": [
-          "darwin-and-fitzroy",
-          "beagle-left-plymouth"
-        ]
+        "claim_ids": ["darwin-and-fitzroy", "beagle-left-plymouth"]
+      },
+      "terms": [
+        {
+          "term": "natural history",
+          "meaning": "The study of animals, plants, rocks and the rest of nature.",
+          "claim_ids": ["darwin-and-fitzroy"]
+        }
+      ],
+      "check": {
+        "question": "What was Darwin’s place on the ship?",
+        "options": [
+          {
+            "text": "He commanded it",
+            "feedback": "FitzRoy was the captain. Darwin’s later fame makes it easy to give him the larger role."
+          },
+          {
+            "text": "He was the captain’s companion, with a chance to study nature",
+            "feedback": "That is how the cited record describes his place aboard."
+          },
+          {
+            "text": "He was a sailor in the crew",
+            "feedback": "He joined as FitzRoy’s companion, not to work the ship."
+          }
+        ],
+        "answer": 1,
+        "claim_ids": ["darwin-and-fitzroy"]
       }
     },
     {
@@ -24,10 +47,26 @@
       "question": "What did Darwin notice before landing in Cape Verde?",
       "answer": {
         "text": "As the Beagle approached Praia Bay, Darwin described dry land rising in steps. He attributed the shape of the landscape to earlier volcanic activity.",
-        "claim_ids": [
-          "beagle-anchored-praia",
-          "darwin-observed-praia"
-        ]
+        "claim_ids": ["beagle-anchored-praia", "darwin-observed-praia"]
+      },
+      "check": {
+        "question": "What did the stepped land tell Darwin?",
+        "options": [
+          {
+            "text": "Volcanic activity had shaped it",
+            "feedback": "He read the form of the land as a record of what had happened there before."
+          },
+          {
+            "text": "People had cut terraces for farming",
+            "feedback": "Steps can look built. Darwin described a dry landscape and credited volcanic activity."
+          },
+          {
+            "text": "The sea had worn it into steps",
+            "feedback": "That is a natural idea at a coast, but Darwin credited volcanic activity."
+          }
+        ],
+        "answer": 0,
+        "claim_ids": ["darwin-observed-praia"]
       }
     },
     {
@@ -38,10 +77,26 @@
       "question": "What did Darwin record ashore on 17 September 1835?",
       "answer": {
         "text": "After the Beagle moved into St Stephens Harbour, now Puerto Grande, Darwin recorded dark lizards on the black lava at the shore and collected flowers.",
-        "claim_ids": [
-          "beagle-moved-st-stephens",
-          "darwin-observed-shore"
-        ]
+        "claim_ids": ["beagle-moved-st-stephens", "darwin-observed-shore"]
+      },
+      "check": {
+        "question": "What can this day’s record show on its own?",
+        "options": [
+          {
+            "text": "That Darwin worked out evolution on this shore",
+            "feedback": "A popular story about the Galápagos. The record cited here describes lizards, lava and flowers."
+          },
+          {
+            "text": "Which animals live across the whole archipelago",
+            "feedback": "The record covers one excursion on one island."
+          },
+          {
+            "text": "What Darwin saw and collected on one shore",
+            "feedback": "A dated observation supports what was noticed there and then. Larger conclusions need more records."
+          }
+        ],
+        "answer": 2,
+        "claim_ids": ["darwin-observed-shore"]
       }
     },
     {
@@ -52,10 +107,26 @@
       "question": "What did Darwin see when the Beagle anchored in Sydney Cove?",
       "answer": {
         "text": "Darwin described large ships inside the cove and warehouses around it. He walked through Sydney that evening.",
-        "claim_ids": [
-          "beagle-anchored-sydney",
-          "darwin-recorded-sydney-cove"
-        ]
+        "claim_ids": ["beagle-anchored-sydney", "darwin-recorded-sydney-cove"]
+      },
+      "check": {
+        "question": "What do the ships and warehouses suggest about Sydney in 1836?",
+        "options": [
+          {
+            "text": "It was a working port",
+            "feedback": "Large ships in the cove and warehouses around it point to goods coming and going."
+          },
+          {
+            "text": "It was an empty bay",
+            "feedback": "Darwin walked through the town that same evening."
+          },
+          {
+            "text": "The Beagle was the only large ship there",
+            "feedback": "Darwin’s diary describes large ships inside the cove."
+          }
+        ],
+        "answer": 0,
+        "claim_ids": ["beagle-anchored-sydney", "darwin-recorded-sydney-cove"]
       }
     },
     {
@@ -66,10 +137,33 @@
       "question": "Where did Darwin leave the Beagle?",
       "answer": {
         "text": "Darwin left the Beagle after it anchored at Falmouth on 2 October 1836. That night he took the mail coach toward Shrewsbury.",
-        "claim_ids": [
-          "beagle-anchored-falmouth",
-          "darwin-left-for-shrewsbury"
-        ]
+        "claim_ids": ["beagle-anchored-falmouth", "darwin-left-for-shrewsbury"]
+      },
+      "terms": [
+        {
+          "term": "mail coach",
+          "meaning": "A horse-drawn coach that carried post and passengers.",
+          "claim_ids": ["darwin-left-for-shrewsbury"]
+        }
+      ],
+      "check": {
+        "question": "How did Darwin travel on from Falmouth?",
+        "options": [
+          {
+            "text": "Aboard the Beagle",
+            "feedback": "He left the ship at Falmouth, although the voyage had begun at Plymouth."
+          },
+          {
+            "text": "By road, that same night",
+            "feedback": "He took the mail coach toward Shrewsbury the night the ship anchored."
+          },
+          {
+            "text": "By road, after some days in Falmouth",
+            "feedback": "He set off the night the ship anchored."
+          }
+        ],
+        "answer": 1,
+        "claim_ids": ["beagle-anchored-falmouth", "darwin-left-for-shrewsbury"]
       }
     }
   ]

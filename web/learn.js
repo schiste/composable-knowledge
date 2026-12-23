@@ -28,7 +28,18 @@
     return parts.filter((part) => part !== "");
   }
 
-  if (typeof module !== "undefined" && module.exports) module.exports = { met, splitTerms };
+  // Say how a guess compared with the result and how the question went. A row can have either or both.
+  function outcome({ spec, guess: made, asked = true, tries, right }, format, found) {
+    const parts = [];
+    if (spec) {
+      parts.push(made?.result === undefined ? "No result yet."
+        : `${made.value === undefined ? "No guess" : `You guessed ${format(made.value)}`}, and ${found} ${format(made.result)} ${spec.unit}.`);
+    }
+    if (asked) parts.push(!right ? "Question still open." : tries === 1 ? "Question right first time." : `Question right on try ${tries}.`);
+    return parts.join(" ");
+  }
+
+  if (typeof module !== "undefined" && module.exports) module.exports = { met, splitTerms, outcome };
   if (typeof document === "undefined") return;
 
   let serial = 0;
@@ -107,8 +118,9 @@
     return node;
   }
 
-  // The reader commits to a number first. `reveal` then sets it beside the measured result.
-  function guess(spec, { format, onChange, onSettle, onShow }) {
+  // The reader commits to a number first. `reveal` then sets it beside the result.
+  // A recorded value is shown at once. Without one, `onShow` has to produce the result.
+  function guess(spec, { format, found = "The bench measured", evidence, onChange, onSettle, onShow }) {
     const node = el("section", "", "learn-guess");
     const heading = el("h3", spec.prompt);
     heading.id = unique("guess");
@@ -119,6 +131,7 @@
     const output = el("output");
     const show = () => {
       output.textContent = amount(input.value);
+      input.style.setProperty("--learn-fill", `${100 * (input.value - spec.low) / (spec.high - spec.low)}%`);
       input.setAttribute("aria-valuetext", output.textContent);
     };
     const row = el("div", "", "learn-guess-row");
@@ -136,6 +149,11 @@
       node.dataset.stage = stage;
       input.disabled = true;
       if (stage === "locked") self.value = Number(input.value);
+      if (spec.value !== undefined) {
+        reveal(spec.value);
+        onSettle(self);
+        return;
+      }
       const run = button("Show the result", "learn-show");
       run.addEventListener("click", () => onShow());
       actions.replaceChildren(run);
@@ -162,8 +180,9 @@
       const answer = el("span", "", "learn-mark learn-mark-result");
       answer.style.left = place(value);
       scale.append(answer);
-      line.append(el("strong", `The bench measured ${amount(value)}.`), ` ${spec.explanation}`);
-      result.replaceChildren(scale, line);
+      line.append(el("strong", `${found} ${amount(value)}.`), ` ${spec.explanation}`);
+      const source = evidence?.("Source for this number", spec);
+      result.replaceChildren(scale, line, ...(source ? [source] : []));
     }
 
     input.addEventListener("input", () => {
@@ -204,15 +223,13 @@
   }
 
   // Compare guesses with results and offer the questions that needed another try.
-  function recap(rows, { format, onAgain }) {
+  function recap(rows, { format, found = "the bench measured", onAgain }) {
     const node = el("ul", "", "learn-recap");
-    node.append(...rows.map(({ title, spec, guess: made, tries, right }, index) => {
+    node.append(...rows.map((row, index) => {
+      const { title, asked = true, tries, right } = row;
       const item = el("li");
-      const text = made?.result === undefined ? "No result yet."
-        : `${made.value === undefined ? "No guess" : `You guessed ${format(made.value)}`}, measured ${format(made.result)} ${spec.unit}.`;
-      const answer = !right ? "Question still open." : tries === 1 ? "Question right first time." : `Question right on try ${tries}.`;
-      item.append(el("strong", title), el("p", `${text} ${answer}`));
-      if (!right || tries > 1) {
+      item.append(el("strong", title), el("p", outcome(row, format, found)));
+      if (asked && (!right || tries > 1)) {
         const again = button(right ? "Ask me again" : "Go to the question", "learn-show");
         again.setAttribute("aria-label", `${again.textContent}: ${title}`);
         again.addEventListener("click", () => onAgain(index));

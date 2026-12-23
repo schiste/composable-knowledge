@@ -136,6 +136,7 @@
     const scene = query(".mission-scene");
     const sceneCredit = query(".mission-texture-credit");
     const portable = query(".mission-portable");
+    const recap = query(".mission-recap");
     const craftLabel = query(".mission-craft-label");
     const vehicleKey = query(".mission-vehicle-key");
     const scenes = new Map((view.scenes || []).map((scene) => [scene.event_id, scene]));
@@ -184,7 +185,8 @@
     const initial = selected;
     const linked = services.linkable ? linkedCheckpoint(events, location.hash) : -1;
     if (linked >= 0) selected = linked;
-    let playing = !reducedMotion.matches && linked < 0;
+    const waiting = () => services.waiting(scenes.get(events[selected].id));
+    let playing = !reducedMotion.matches && linked < 0 && !waiting();
     let scrubbing = false;
     let traceLength = 0;
     let progress = 0;
@@ -511,6 +513,16 @@
       description.textContent = adapted?.text || authored?.text || event.description || "";
       description.lang = adapted ? view.language : lang;
       renderDepth(event);
+      renderRecap();
+    }
+
+    function renderRecap() {
+      const summary = selected === events.length - 1 && services.recap((id) => {
+        const index = events.findIndex((event) => event.id === id);
+        seek(index);
+        renderReading(events[index]);
+      });
+      recap.replaceChildren(...(summary ? [summary] : []));
     }
 
     function announceCheckpoint(event, timestamp) {
@@ -587,7 +599,7 @@
       lastFrame = undefined;
       const complete = selected === events.length - 1;
       const advancing = playing && !complete && !scrubbing && !document.hidden && !services.sourceDialog.open;
-      const status = complete ? "Mission complete" : scrubbing ? "Seeking" : advancing ? "Playing" : "Paused";
+      const status = complete ? "Mission complete" : scrubbing ? "Seeking" : advancing ? "Playing" : waiting() ? "Your turn to guess" : "Paused";
       scene.dataset.playing = String(advancing);
       clearTimeout(arrivalTimer);
       scene.dataset.live = String(advancing);
@@ -634,7 +646,15 @@
     function tick(now) {
       if (lastFrame !== undefined) {
         const elapsed = Math.min(now - lastFrame, 100);
+        const from = selected;
         setPosition(selected + progress + elapsed * Number(replaySpeed.value) / checkpointDuration, true);
+        // Arriving at an open guess hands over to the reader. Play moves on without an answer.
+        if (selected !== from && waiting()) {
+          setPosition(selected, true);
+          pause();
+          showArrival();
+          return;
+        }
       }
       lastFrame = now;
       if (selected === events.length - 1) {
@@ -694,6 +714,10 @@
     insight.querySelector("button").addEventListener("click", (event) => {
       const note = events[selected].mission_reading?.insight;
       if (note) inspect(note, event.currentTarget);
+    });
+    layout.addEventListener("ck-practice", () => {
+      pause();
+      renderRecap();
     });
     citation.addEventListener("click", () => {
       const event = events[selected];

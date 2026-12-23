@@ -155,15 +155,15 @@ impl Catalogue {
                 "examples": CREATION_EXAMPLES.iter().map(|example| example.uri).collect::<Vec<_>>()
             }),
             json!({
-                "id": "scene-check", "title": "Check question and terms", "version": "0.1",
+                "id": "scene-check", "title": "Guess, check question and terms", "version": "0.1",
                 "kind": "component", "capabilities": ["experience.check_understanding"],
-                "summary": "Ask a question with feedback on every option, and define words in a scene's answer.",
+                "summary": "Let the reader guess a recorded measurement before the answer, ask a question with feedback on every option, and define words.",
                 "uri": DESIGN_GUIDE_URI, "access": {"mode": "registered_component", "status": "available"},
-                "input": {"formats": ["creation_package"], "fields": ["scenes.check", "scenes.terms"],
-                    "requires": ["claims cited by the scene's answer"]},
+                "input": {"formats": ["creation_package"], "fields": ["scenes.guess", "scenes.check", "scenes.terms"],
+                    "requires": ["claims cited by the scene's answer", "a recorded measurement for a guess"]},
                 "output": {"formats": ["interactive_view"], "interactive": true, "offline": true,
                     "delivery_targets": [Target::McpApp,Target::SiteExport]},
-                "fallback": "The question with its explained answer in the readable text."
+                "fallback": "The guess with its recorded value, and the question with its explained answer, in the readable text."
             }),
             json!({
                 "id": MAP_GUIDE_ID, "title": "Interactive map design guide", "version": "1",

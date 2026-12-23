@@ -216,6 +216,7 @@ main .mission .mission-controls { grid-area: controls; display: grid; grid-templ
 .mission input[type="range"]::-moz-range-track { height: .3rem; border-radius: 10px; background: #455166; }
 .mission input[type="range"]::-moz-range-progress { height: .3rem; border-radius: 10px; background: var(--accent); }
 .mission input[type="range"]::-moz-range-thumb { height: .92rem; width: .92rem; background: var(--accent); border: 2px solid #111621; border-radius: .2rem; }
+.mission .learn-guess input[type="range"] { --mission-progress: var(--learn-fill); }
 .mission-scrub input[type="range"]::-webkit-slider-runnable-track { height: .18rem; background: linear-gradient(90deg, #a4adbb var(--mission-progress), #455166 var(--mission-progress)); }
 .mission-scrub input[type="range"]::-webkit-slider-thumb { width: .8rem; height: .8rem; margin-top: -.31rem; background: #c0c6ce; }
 .mission-scrub input[type="range"]::-moz-range-track { height: .18rem; }
@@ -274,13 +275,15 @@ main .mission .mission-archive {
 
 /* Detailed reading outgrows the chart column, so the archive takes its own full-width row. */
 @media (min-width: 961px) {
+  /* The archive record sits under the chart, so a long reading leaves no empty column. */
+  .mission-workspace { grid-template-areas: "scene brief" "controls brief" "instruments brief" "archive brief"; grid-template-rows: auto auto auto 1fr; }
   .mission-technical .mission-workspace { grid-template-areas: "scene brief" "controls brief" "instruments brief" "archive archive"; grid-template-rows: auto auto 1fr auto; }
-  .mission-technical .mission-aside { display: contents; }
-  main .mission-technical .mission-brief { grid-area: brief; }
-  main .mission-technical .mission-archive { grid-area: archive; margin-top: 1.4rem; }
+  .mission-aside { display: contents; }
+  main .mission .mission-brief { grid-area: brief; }
+  main .mission .mission-archive { grid-area: archive; align-self: start; margin-top: 1.4rem; }
   .mission-technical .mission-archive-grid { gap: 1.6rem; }
   .mission-technical .mission-archive-grid:has(.mission-radio:not([hidden])) { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: start; }
-  .mission-technical .mission-archive .scene-media { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; }
+  .mission-archive .scene-media { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; }
   .mission-technical .mission-archive figure img { max-height: 24rem; }
 }
 

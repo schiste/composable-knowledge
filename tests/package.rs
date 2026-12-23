@@ -789,3 +789,100 @@ fn unusable_questions_and_terms_name_their_repair() {
         assert!(codes(change).iter().any(|found| found == code), "{code}");
     }
 }
+
+fn apollo_starter() -> (Pack, Draft) {
+    let catalogue = composable_knowledge::catalogue::Catalogue::load().unwrap();
+    let pack = catalogue
+        .packs
+        .into_iter()
+        .find(|pack| pack.uri == "knowledge://apollo11/core/v3")
+        .unwrap();
+    let draft = starter_draft(&pack, Target::SiteExport, "Explain Apollo 11", "en");
+    (pack, draft)
+}
+
+#[test]
+fn a_recorded_measurement_settles_a_guess() {
+    let (pack, mut draft) = apollo_starter();
+    let original = draft.clone();
+    let index = draft
+        .scenes
+        .iter()
+        .position(|scene| scene.event_id == "moonwalk")
+        .unwrap();
+    let guess = draft.scenes[index].guess.as_mut().unwrap();
+    guess.prompt = "How heavy were the samples?".into();
+    let report = validate(&draft, &pack, Target::SiteExport);
+    assert!(report.valid, "{:?}", report.issues);
+    assert!(evidence_unchanged(&original, &draft));
+
+    let view = build_view(&draft, &pack);
+    let guess = view.scenes[index].guess.as_ref().unwrap();
+    assert_eq!((guess.value, guess.unit.as_str()), (21.55, "kg"));
+    assert!(!guess.references.evidence.is_empty());
+    assert!(
+        view.fallback
+            .contains("Guess first: How heavy were the samples?\n21.55 kg.")
+    );
+}
+
+#[test]
+fn unusable_guesses_name_their_repair() {
+    let (pack, draft) = apollo_starter();
+    let index = draft
+        .scenes
+        .iter()
+        .position(|scene| scene.event_id == "moonwalk")
+        .unwrap();
+    type Change = fn(&mut Scene);
+    let codes = |change: Change| {
+        let mut draft = draft.clone();
+        change(&mut draft.scenes[index]);
+        validate(&draft, &pack, Target::SiteExport)
+            .issues
+            .into_iter()
+            .map(|issue| issue.code)
+            .collect::<Vec<_>>()
+    };
+    let cases: [(&str, Change); 8] = [
+        ("INVALID_GUESS_TEXT", |scene| {
+            scene.guess.as_mut().unwrap().explanation.clear()
+        }),
+        ("GUESS_NOT_SUPPORTED_BY_ANSWER", |scene| {
+            scene.guess.as_mut().unwrap().claim_id = "moonwalk-walked".into()
+        }),
+        ("GUESS_WITHOUT_MEASUREMENT", |scene| {
+            scene.guess.as_mut().unwrap().claim_id = "first-step".into()
+        }),
+        ("INVALID_GUESS_RANGE", |scene| {
+            scene.guess.as_mut().unwrap().high = 20.0
+        }),
+        ("INVALID_GUESS_RANGE", |scene| {
+            scene.guess.as_mut().unwrap().start = 21.55
+        }),
+        ("INVALID_GUESS_RANGE", |scene| {
+            scene.guess.as_mut().unwrap().step = 0.0
+        }),
+        ("GUESS_GIVES_AWAY_RESULT", |scene| {
+            scene.guess.as_mut().unwrap().prompt = "Was it 21.55 kg?".into()
+        }),
+        ("GUESS_GIVES_AWAY_RESULT", |scene| {
+            scene.title = "21,55 kg of Moon".into()
+        }),
+    ];
+    assert!(codes(|_| {}).is_empty());
+    for (code, change) in cases {
+        assert!(codes(change).iter().any(|found| found == code), "{code}");
+    }
+}
+
+#[test]
+fn every_prepared_scene_asks_its_reader_something() {
+    let catalogue = composable_knowledge::catalogue::Catalogue::load().unwrap();
+    for pack in &catalogue.packs {
+        let draft = starter_draft(pack, Target::SiteExport, &pack.title, "en");
+        for scene in &draft.scenes {
+            assert!(scene.check.is_some(), "{} {}", pack.uri, scene.id);
+        }
+    }
+}

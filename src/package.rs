@@ -2,9 +2,9 @@
 
 pub use crate::learning::{
     BenchState, CheckOption, GuessTarget, Lab, LabDataset, LabGuess, LabLesson, LabStep,
-    SceneCheck, SceneTerm, ViewCheck, ViewTerm,
+    SceneCheck, SceneGuess, SceneTerm, ViewCheck, ViewGuess, ViewTerm,
 };
-use crate::learning::{check_problems, term_problems};
+use crate::learning::{check_problems, guess_problems, term_problems};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -230,7 +230,7 @@ pub enum Target {
     SiteExport,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Draft {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -252,7 +252,7 @@ pub struct Draft {
     pub interaction: Option<Interaction>,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Scene {
     pub id: String,
@@ -267,6 +267,8 @@ pub struct Scene {
     pub readout: Option<SceneReadout>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub terms: Vec<SceneTerm>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub guess: Option<SceneGuess>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub check: Option<SceneCheck>,
 }
@@ -740,7 +742,11 @@ fn validate_scenes(draft: &Draft, pack: &Pack) -> Vec<Issue> {
                     .check
                     .iter()
                     .flat_map(|question| check_problems(question, &scene.answer)),
-            );
+            )
+            .chain(scene.guess.iter().flat_map(|guess| {
+                let recorded = recorded_measurement(pack, &guess.claim_id);
+                guess_problems(guess, scene, recorded.map(|(_, measurement)| measurement))
+            }));
         for (code, at, repair) in reader {
             check(false, code, format!("{path}{at}"), repair);
         }
@@ -1571,6 +1577,8 @@ pub struct ViewScene {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub terms: Vec<ViewTerm>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub guess: Option<ViewGuess>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub check: Option<ViewCheck>,
 }
 
@@ -1682,6 +1690,19 @@ fn mission_reading(pack: &Pack, event: &Event) -> Option<MissionReading> {
         .then(|| reading.clone())
 }
 
+/// A reviewed claim's measurement, when it is complete enough to show to a reader.
+fn recorded_measurement<'a>(
+    pack: &'a Pack,
+    claim_id: &str,
+) -> Option<(&'a Claim, &'a Measurement)> {
+    let claim = reviewed_claim(pack, claim_id)?;
+    let measurement = claim.measurement.as_ref()?;
+    (!measurement.quantity.trim().is_empty()
+        && !measurement.unit.trim().is_empty()
+        && measurement.value.is_finite())
+    .then_some((claim, measurement))
+}
+
 fn resolve_scene_readout(
     readout: &SceneReadout,
     pack: &Pack,
@@ -1692,14 +1713,7 @@ fn resolve_scene_readout(
             if !event.claim_ids.contains(claim_id) {
                 return None;
             }
-            let claim = reviewed_claim(pack, claim_id)?;
-            let measurement = claim.measurement.as_ref()?;
-            if measurement.quantity.trim().is_empty()
-                || measurement.unit.trim().is_empty()
-                || !measurement.value.is_finite()
-            {
-                return None;
-            }
+            let (claim, measurement) = recorded_measurement(pack, claim_id)?;
             Some(ViewSceneReadout {
                 source: "claim_measurement",
                 label: measurement.quantity.replace('_', " "),
@@ -2029,6 +2043,15 @@ pub fn build_view(draft: &Draft, pack: &Pack) -> View {
                         references: references(&term.claim_ids),
                     })
                     .collect(),
+                guess: scene.guess.as_ref().and_then(|guess| {
+                    let (claim, measurement) = recorded_measurement(pack, &guess.claim_id)?;
+                    Some(ViewGuess {
+                        guess: guess.clone(),
+                        value: measurement.value,
+                        unit: measurement.unit.clone(),
+                        references: References::new(claim.evidence.clone()),
+                    })
+                }),
                 check: scene.check.as_ref().map(|check| ViewCheck {
                     check: check.clone(),
                     references: references(&check.claim_ids),
@@ -2291,6 +2314,15 @@ fn fallback(view: &View) -> String {
                 let _ = write!(text, " {unit}");
             }
             cite(&mut text, &readout.references);
+        }
+        if let Some(guess) = &scene.guess {
+            let label = if french { "Estimation" } else { "Guess first" };
+            let _ = write!(
+                text,
+                "\n{label}: {}\n{} {}. {}",
+                guess.guess.prompt, guess.value, guess.unit, guess.guess.explanation
+            );
+            cite(&mut text, &guess.references);
         }
         if let Some(ViewCheck { check, references }) = &scene.check
             && let Some(right) = check.options.get(check.answer)

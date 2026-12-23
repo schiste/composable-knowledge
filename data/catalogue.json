@@ -3,6 +3,8 @@
   "version": "v1",
   "capability_aliases": {
     "quiz": "experience.check_understanding",
+    "prediction": "experience.check_understanding",
+    "guess first": "experience.check_understanding",
     "check understanding": "experience.check_understanding",
     "glossary": "experience.check_understanding",
     "entity id": "entity.resolve",

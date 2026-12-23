@@ -326,6 +326,56 @@ button.scene-source {
 /* SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors */
 /* SPDX-License-Identifier: MIT */
 
+/* Everything else follows the palette of the layout. */
+:root { --learn-right: #1c7a50; --learn-wrong: #b3400a; }
+
+button.learn-term { display: inline; min-height: 0; padding: 0; border: 0; border-radius: .15rem; background: none; color: inherit; font: inherit; text-align: start; text-decoration: underline dotted; text-decoration-thickness: .12em; text-underline-offset: .22em; cursor: help; }
+button.learn-term:hover, button.learn-term[aria-expanded="true"] { background: none; color: var(--accent); }
+.learn-meaning { margin: .6rem 0 1rem; padding-inline-start: .9rem; border-inline-start: 3px solid var(--accent); font-size: .95rem; }
+.learn-meaning p { margin: 0; }
+
+main .learn-check, main .learn-guess { margin: 1.3rem 0 0; padding: 0; border: 0; }
+.learn-check h3, .learn-guess h3 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+.learn-choices { display: grid; gap: .4rem; margin-top: .55rem; }
+button.learn-choice { background: transparent; color: inherit; border: 1.5px solid var(--line); border-radius: .5rem; text-align: start; padding: .55rem .85rem; line-height: 1.35; }
+button.learn-choice:hover { border-color: var(--accent); }
+button.learn-right { border-color: var(--learn-right); background: color-mix(in srgb, #1c9a60 17%, transparent); }
+button.learn-wrong { border-color: var(--learn-wrong); background: color-mix(in srgb, #e0601c 15%, transparent); }
+button.learn-choice[aria-disabled="true"] { cursor: default; }
+.learn-check[data-answered] .learn-choice:not(.learn-right) { opacity: .75; cursor: default; }
+.learn-feedback { margin-top: .6rem; }
+.learn-feedback p { margin: 0 0 .3rem; }
+
+.learn-guess-row { display: flex; align-items: center; gap: 1rem; margin-top: .4rem; }
+.learn-guess-row input { flex: 1; min-width: 0; }
+.learn-guess-row output { flex: 0 0 7.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.learn-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.learn-result p { margin: .4rem 0 0; }
+.learn-scale { position: relative; height: 1.3rem; margin: .7rem .6rem 0; }
+.learn-scale::before { content: ""; position: absolute; inset: 50% -.6rem auto; border-top: 2px solid var(--line); }
+.learn-mark { position: absolute; top: 50%; width: 1rem; height: 1rem; border: 2px dashed var(--accent); border-radius: 50%; transform: translate(-50%, -50%); }
+.learn-mark-result { width: .8rem; height: .8rem; border: 0; background: var(--accent); }
+
+.learn-steps { list-style: none; margin: .5rem 0 0; padding: 0; counter-reset: step; }
+.learn-steps li { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto; gap: .1rem .6rem; align-items: start; padding: .45rem 0; counter-increment: step; }
+.learn-steps li::before { content: counter(step); display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1.5px solid var(--line); border-radius: 50%; font-size: .85rem; font-weight: 700; }
+.learn-steps .learn-step-done::before { content: "✓"; border-color: var(--learn-right); background: var(--learn-right); color: #fff; }
+.learn-steps p { margin: 0; line-height: 1.4; }
+.learn-done { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+button.learn-show { min-height: 1.8rem; padding: .1rem .2rem; border: 0; background: none; color: var(--accent); font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
+button.learn-show:hover { background: none; color: inherit; }
+
+.learn-recap { list-style: none; margin: .6rem 0 0; padding: 0; }
+.learn-recap li { padding: .5rem 0; border-top: 1px solid var(--line); }
+.learn-recap p { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .learn-mark-result { animation: learn-land .5s ease-out; }
+  @keyframes learn-land { from { transform: translate(-50%, -50%) scale(0); } }
+}
+
+/* SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors */
+/* SPDX-License-Identifier: MIT */
+
 :root.ck-mission {
   color-scheme: dark;
   --canvas: #101821;
@@ -894,7 +944,10 @@ main .mission .mission-archive {
 .lab .lab-levels button[aria-current] { color: var(--accent); font-weight: 800; }
 .lab .lab-levels button.lab-passed::after { content: " ✓"; }
 
-.lab-workspace { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 2.8rem); align-items: start; margin-top: 1.4rem; }
+.lab-workspace { display: grid; grid-template: "lesson bench" auto "practice bench" 1fr / minmax(0, 1fr) minmax(0, 1.55fr); gap: 0 clamp(1.2rem, 3vw, 2.8rem); align-items: start; margin-top: 1.4rem; }
+.lab-lesson { grid-area: lesson; }
+.lab-practice { grid-area: practice; margin-top: 1.5rem; }
+.lab-bench { grid-area: bench; }
 main .lab section { margin: 0; border-top: 0; padding: 0; }
 main .lab .lab-bench { background: var(--panel); border-radius: 1.4rem; padding: clamp(.9rem, 2.2vw, 1.7rem); min-width: 0; }
 .lab-options, .lab-trial-options { display: flex; flex-wrap: wrap; gap: .7rem 1.1rem; margin-bottom: .7rem; }
@@ -908,7 +961,7 @@ main .lab .lab-bench { background: var(--panel); border-radius: 1.4rem; padding:
 .lab-row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 7.2rem; gap: .8rem; align-items: center; }
 .lab-row p { margin: 0; font-size: .9rem; font-weight: 650; color: var(--muted); }
 .lab .lab-row-result { color: var(--ink); text-align: end; font-variant-numeric: tabular-nums; }
-.lab-counters { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.2rem, .8vw, .55rem); list-style: none; margin: 0; padding: .35rem 0; }
+.lab-counters { display: grid; grid-template-columns: repeat(var(--columns, 8), minmax(0, 1fr)); gap: clamp(.2rem, .8vw, .55rem); list-style: none; margin: 0; padding: .35rem 0; }
 .lab-counter, .lab-slot { aspect-ratio: 1; border-radius: 50%; max-width: 3.6rem; width: 100%; }
 .lab-counter { display: grid; place-items: center; background: var(--hue); color: var(--ink); font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.2rem); box-shadow: inset 0 0 0 3px rgb(255 255 255 / .55), inset 0 0 0 4px rgb(27 35 80 / .16); font-variant-numeric: tabular-nums; }
 .lab-slot { border: 2px dashed var(--line); }
@@ -932,6 +985,26 @@ main .lab .lab-bench { background: var(--panel); border-radius: 1.4rem; padding:
 .lab-readouts, .lab-trial-readouts { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: .95rem 0 0; }
 .lab dt { color: var(--muted); font-size: .84rem; }
 .lab dd { margin: 0; font-size: 1.28rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.lab-own { display: grid; gap: .45rem; justify-items: start; margin-bottom: .9rem; }
+.lab-own textarea { width: 100%; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: .6rem; padding: .5rem .7rem; }
+.lab-own textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lab-own p { margin: 0; }
+#lab-own-error { color: var(--mark); font-weight: 650; }
+#lab-own-error:empty { display: none; }
+.lab-open { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .7rem; }
+.lab-open span { color: var(--muted); font-size: .9rem; margin-inline-end: .2rem; }
+.lab-chart, .lab-trials { cursor: pointer; }
+.lab-opened { stroke: var(--mark); stroke-width: 2; fill: var(--mark); }
+.lab-spread-guess { stroke: var(--muted); stroke-dasharray: 5 4; }
+.lab-observation { stroke: var(--ink); stroke-opacity: .35; }
+.lab-observation-out { opacity: .35; }
+.lab-guess-mark { z-index: 1; background: var(--panel); }
+.lab-case { margin-top: 1rem; }
+.lab-case-chart { display: block; width: 100%; height: auto; }
+.lab-case-bar { fill: #8d9edc; }
+.lab-case-miss { fill: var(--mark); }
+.lab-case-dot { fill: var(--accent); fill-opacity: .5; }
+.lab-case-text { margin: .3rem 0 0; }
 .lab-status { min-height: 1.5rem; margin: .7rem 0 0; }
 .lab-status.lab-quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -947,6 +1020,7 @@ main .lab .lab-compare { margin-top: 1.4rem; }
 
 .lab-trial-line { stroke: #8d9edc; stroke-linecap: round; }
 .lab-trial-miss { stroke: var(--mark); }
+.lab-trial-open { stroke: var(--ink); stroke-width: 5; }
 .lab-truth { stroke: var(--ink); stroke-width: 1.5; }
 
 .lab-lesson { min-width: 0; }
@@ -954,15 +1028,18 @@ main .lab .lab-compare { margin-top: 1.4rem; }
 .lab-lesson h2 { font-size: clamp(1.5rem, 2.7vw, 2.15rem); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; margin: .2rem 0 .7rem; }
 .lab-answer { font-size: 1.05rem; line-height: 1.6; }
 .lab .lab-answer button { padding-inline: 0; }
-.lab-task { margin-top: .9rem; padding: .75rem 1rem; background: var(--wash); border-radius: .9rem; }
-.lab-task strong { display: block; }
-main .lab .lab-check { margin-top: 1.3rem; }
-.lab-check h3 { line-height: 1.35; font-size: 1.05rem; }
-.lab-choices { display: grid; gap: .4rem; margin-top: .55rem; }
-.lab .lab-choice { background: var(--panel); color: var(--ink); border: 1.5px solid var(--line); border-radius: .8rem; text-align: start; padding: .55rem .85rem; line-height: 1.35; }
-.lab .lab-choice.lab-right { border-color: #18794e; background: #dcf5e6; }
-.lab .lab-choice.lab-wrong { border-color: var(--mark); background: #fdeadf; }
-.lab-feedback { margin-top: .55rem; }
+main .lab .learn-guess { margin-top: 1rem; background: var(--wash); border-radius: 1rem; padding: 1rem 1.1rem; }
+.lab-practice h3 { font-size: 1.05rem; }
+.lab .learn-choice { background: var(--panel); border-radius: .8rem; }
+main .lab .learn-check { margin-top: 1.6rem; }
+.lab .learn-right { background: #dcf5e6; }
+.lab .learn-wrong { background: #fdeadf; }
+.lab :is(.learn-check, .learn-meaning) .scene-source { padding-inline: 0; }
+.lab .learn-show { border-radius: .2rem; padding-inline: 0; }
+.lab .learn-term { border-radius: .15rem; padding: 0; }
+.lab .learn-mark { border-color: var(--mark); }
+.lab .learn-mark-result { background: var(--accent); }
+main .lab .lab-recap { margin-top: 1.8rem; }
 .lab .lab-source { background: none; border: 0; border-radius: .2rem; color: var(--accent); padding: .2rem 0; min-height: 2rem; text-decoration: underline; text-underline-offset: .2em; font-size: .9rem; text-align: start; }
 .lab .lab-next { margin-top: 1.1rem; }
 
@@ -980,7 +1057,9 @@ main .lab .lab-history { margin-top: clamp(2rem, 5vw, 3.6rem); }
 }
 
 @media (max-width: 60rem) {
-  .lab-workspace, .lab-header { grid-template-columns: minmax(0, 1fr); }
+  .lab-header { grid-template-columns: minmax(0, 1fr); }
+  .lab-workspace { grid-template: "lesson" "bench" "practice" / minmax(0, 1fr); row-gap: 1.4rem; }
+  .lab-practice { margin-top: 0; }
   .lab-title { max-width: none; }
   .lab-history ol { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
 }
@@ -1378,6 +1457,12 @@ main .lab .lab-history { margin-top: clamp(2rem, 5vw, 3.6rem); }
       </div>
     </header>
     <div class="lab-workspace">
+      <article class="lab-lesson" aria-labelledby="lab-question">
+        <p class="lab-lesson-title"></p>
+        <h2 id="lab-question"></h2>
+        <div class="lab-answer"></div>
+        <div class="lab-guess"></div>
+      </article>
       <section class="lab-bench" aria-label="Resampling bench">
         <div class="lab-options">
           <label class="lab-option-data">Data <select class="lab-dataset"></select></label>
@@ -1386,14 +1471,21 @@ main .lab .lab-history { margin-top: clamp(2rem, 5vw, 3.6rem); }
               <option value="mean">Average</option><option value="median">Median</option><option value="deviation">Standard deviation</option>
             </select>
           </label>
-          <label class="lab-option-confidence">Confidence <output class="lab-confidence-value"></output>
-            <input class="lab-confidence" type="range" min="80" max="99" value="95">
+          <label class="lab-option-confidence" for="lab-confidence">Confidence <output class="lab-confidence-value"></output>
+            <input id="lab-confidence" class="lab-confidence" type="range" min="80" max="99" value="95">
           </label>
         </div>
-        <p class="lab-data-note"></p>
+        <form class="lab-own" hidden>
+          <label for="lab-own-values">Your numbers, separated by spaces, commas or new lines</label>
+          <textarea id="lab-own-values" rows="3" inputmode="decimal" aria-describedby="lab-own-error" placeholder="12 15 9.5 22 18"></textarea>
+          <p id="lab-own-error" role="alert"></p>
+          <button type="submit">Use these numbers</button>
+          <p class="lab-data-note">They stay on this page and are never sent anywhere.</p>
+        </form>
+        <p class="lab-data-note lab-dataset-note"></p>
         <div class="lab-bag">
           <div class="lab-row"><p>Your sample</p><ol class="lab-counters lab-sample"></ol><p class="lab-row-result lab-sample-result"></p></div>
-          <div class="lab-row"><p>Latest resample</p><ol class="lab-counters lab-resample"></ol><p class="lab-row-result lab-resample-result"></p></div>
+          <div class="lab-row"><p class="lab-resample-name">Latest resample</p><ol class="lab-counters lab-resample"></ol><p class="lab-row-result lab-resample-result"></p></div>
         </div>
         <div class="lab-pile">
           <p class="lab-chart-title"></p>
@@ -1403,6 +1495,12 @@ main .lab .lab-history { margin-top: clamp(2rem, 5vw, 3.6rem); }
             <button type="button" class="secondary" data-draw="1000">Add 1,000</button>
             <button type="button" class="secondary" data-draw="10000">Add 10,000</button>
             <button type="button" class="secondary lab-clear">Start again</button>
+          </div>
+          <div class="lab-open" role="group" aria-label="Open one resample">
+            <span>See inside:</span>
+            <button type="button" class="secondary" data-open="lowest">Lowest</button>
+            <button type="button" class="secondary" data-open="typical">Typical</button>
+            <button type="button" class="secondary" data-open="highest">Highest</button>
           </div>
           <dl class="lab-readouts"></dl>
         </div>
@@ -1426,23 +1524,28 @@ main .lab .lab-history { margin-top: clamp(2rem, 5vw, 3.6rem); }
           </div>
           <p class="lab-chart-title">Each line is a 95% interval from a fresh sample. The horizontal line is the true mean, <span class="lab-truth-value"></span>.<span class="lab-clipped" hidden> Lines that touch the top edge reach further.</span></p>
           <svg class="lab-trials" aria-hidden="true" focusable="false"></svg>
-          <div class="lab-draws"><button type="button" class="lab-run">Run 100 experiments</button></div>
+          <div class="lab-draws"><button type="button" class="lab-run">Run 100 experiments</button><button type="button" class="secondary" data-case="miss">Open a miss</button><button type="button" class="secondary" data-case="hit">Open a hit</button></div>
           <dl class="lab-trial-readouts"></dl>
+          <div class="lab-case" hidden>
+            <p class="lab-chart-title">The sample behind the marked line. Dots are its values and the bar is its interval.</p>
+            <svg class="lab-case-chart" aria-hidden="true" focusable="false"></svg>
+            <p class="lab-case-text"></p>
+          </div>
         </div>
         <p class="lab-status" role="status"></p>
       </section>
-      <article class="lab-lesson" aria-labelledby="lab-question">
-        <p class="lab-lesson-title"></p>
-        <h2 id="lab-question"></h2>
-        <div class="lab-answer"></div>
-        <p class="lab-task"><strong>Try it</strong> <span></span></p>
-        <section class="lab-check" aria-labelledby="lab-check-question">
-          <h3 id="lab-check-question"></h3>
-          <div class="lab-choices"></div>
-          <div class="lab-feedback" role="status"></div>
+      <div class="lab-practice">
+        <section aria-labelledby="lab-steps-title">
+          <h3 id="lab-steps-title">Try it on the bench</h3>
+          <div class="lab-steps"></div>
         </section>
+        <div class="lab-check"></div>
         <button type="button" class="lab-next"></button>
-      </article>
+        <section class="lab-recap" aria-labelledby="lab-recap-title" hidden>
+          <h3 id="lab-recap-title">Your guesses and answers</h3>
+          <div></div>
+        </section>
+      </div>
     </div>
     <section class="lab-history" aria-labelledby="lab-history-title">
       <h2 id="lab-history-title">Where these ideas come from</h2>
@@ -1546,22 +1649,32 @@ Resampling single observations destroys the correlation in dependent data. A blo
 Draw from your own sample
 What can one small sample say about its own uncertainty?
 You waited for a bus eight times, and the average was nine minutes. Another eight waits would give a different average, but you only have these. So treat them as counters in a bag. Draw one, note it, put it back, and repeat until you have eight. That new set is a resample. Bradley Efron introduced the idea in 1979 and called it the bootstrap. [Bootstrap Methods: Another Look at the Jackknife, Abstract, first and third sentences | What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights | Bootstrapping (statistics), Wikipedia, History, first sentence]
+Check yourself: You draw eight counters from a bag of eight, putting each one back before the next draw. What will you usually get?
+Some counters more than once and others missing. Each counter goes back, so it can come up again while others never appear. [What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights]
 
 Repeat it many times
 How much could the average have moved?
 Each resample gives its own average. Thousands of them form a pile, and the width of that pile estimates how much an average of eight waits varies by chance. Its standard deviation is the bootstrap standard error. The pile centres on your sample’s average, so more drawing sharpens the outline without bringing you closer to the truth. [What Teachers Should Know about the Bootstrap, Section 2.3, spread, page 9 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22, and Section 3.6, page 31]
+Check yourself: You go from 1,000 resamples to 100,000. What improves?
+The histogram gets smoother. Extra resamples only remove simulation noise. The uncertainty comes from having eight observations, and more drawing cannot change that. [What Teachers Should Know about the Bootstrap, Section 3.1, page 22 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22, and Section 3.6, page 31]
 
 Read off an interval
 How do resamples become a confidence interval?
 Keep the middle 95% of the pile and drop the rest. The two edges are the percentile interval. The same recipe works for a median or a standard deviation, where a textbook formula may be missing. In 1981 Bickel and Freedman showed that the approximation holds in large samples for many statistics, and they found exceptions. [Some Asymptotic Theory for the Bootstrap, Abstract | What Teachers Should Know about the Bootstrap, Section 2.3, page 9 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, percentile bootstrap]
+Check yourself: A 95% interval for the average wait runs from 5.4 to 13.4 minutes. What does the 95% describe?
+How often intervals built this way would contain the true average. The figure describes the method across many samples. It says nothing about single waits, and it holds only as far as the method’s assumptions do. [Some Asymptotic Theory for the Bootstrap, Abstract | What Teachers Should Know about the Bootstrap, Section 2.3, page 9 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, percentile bootstrap]
 
 Choose between intervals
 Why do the methods disagree?
 With eight skewed values, the methods give different answers. Percentile intervals tend to be too narrow in small samples and don’t reach far enough into a long tail. Bootstrap-t rescales every resample by its own standard error. Efron’s BCa interval, from 1987, corrects for bias and skewness. Its error shrinks in proportion to 1/n in many problems, where simpler intervals manage 1/√n. [Better Bootstrap Confidence Intervals, Abstract | What Teachers Should Know about the Bootstrap, Section 5, box on first and second-order accuracy, page 46 | What Teachers Should Know about the Bootstrap, Section 5.1, box on skewed data, page 48 | What Teachers Should Know about the Bootstrap, Section 5.2, page 49 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, accelerated bootstrap]
+Check yourself: The data have a long right tail. How should a corrected interval for the average differ from the percentile interval?
+It should reach further to the right. With skewed data the percentile interval is asymmetric in the right direction, but by too little. [What Teachers Should Know about the Bootstrap, Section 5.1, box on skewed data, page 48 | What Teachers Should Know about the Bootstrap, Section 5.2, page 49]
 
 Test the method itself
 When does the bootstrap mislead you?
 Check it where you already know the truth. Draw a sample from a known population, build an interval, and see whether it contains the true mean. Do that many times and count the misses. In 1987 Athreya showed that the ordinary bootstrap of the mean can fail when the variance is infinite. It also fails on dependent data unless you resample whole blocks. [Bootstrap of the Mean in the Infinite Variance Case, Abstract | Bootstrapping (statistics), Wikipedia, Block bootstrap, first paragraph | Bootstrapping (statistics), Wikipedia, Recommendations, final paragraph]
+Check yourself: You measured waits every minute, and neighbouring values are alike. What should you resample?
+Runs of neighbouring observations. Blocks keep the link between neighbours inside each run. [Bootstrapping (statistics), Wikipedia, Block bootstrap, first paragraph]
 
 Timeline
 - 1979-01-01 to 1979-01-31 (interval) · Efron introduces the bootstrap [Bootstrap Methods: Another Look at the Jackknife, Abstract, first and third sentences | What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights | Bootstrapping (statistics), Wikipedia, History, first sentence]
@@ -1587,7 +1700,7 @@ Sources
     <div id="source-details"></div>
   </dialog>
 
-  <script type="application/json" id="view-data">{"topic_id":"bootstrapping","title":"Bootstrapping in statistics","presentation":"resampling-lab@0.1","scope_note":"This answer interprets the request as Bootstrapping in statistics (1979-01-01 to 1993-12-31).","language":"en","labels_language":"en","narrative":[{"id":"bootstrap-introduced","kind":"factual","text":"Bradley Efron introduced the bootstrap in 1979 as a general way to estimate the sampling distribution of a statistic from one random sample.","claim_ids":["bootstrap-introduced"],"lineage":"reused_claim","source_ids":["efron-1979","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1979","locator":"Abstract, first and third sentences"},{"source_id":"wikipedia-bootstrapping","locator":"History, first sentence"}]},{"id":"resample-with-replacement","kind":"factual","text":"A bootstrap resample is drawn from the original sample at random, with replacement, until it holds as many observations as the original.","claim_ids":["resample-with-replacement"],"lineage":"reused_claim","source_ids":["hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, second paragraph, page 8"},{"source_id":"wikipedia-bootstrapping","locator":"Approach, paragraph on heights"}]},{"id":"resamples-measure-spread","kind":"factual","text":"Resamples show the spread and shape of the sampling distribution. They do not improve the estimate itself, because they centre on the sample’s own value.","claim_ids":["resamples-measure-spread"],"lineage":"reused_claim","source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22"}]},{"id":"standard-error","kind":"factual","text":"The bootstrap standard error is the standard deviation of the bootstrap distribution.","claim_ids":["standard-error"],"lineage":"reused_claim","source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, spread, page 9"}]},{"id":"resample-count","kind":"factual","text":"More resamples reduce simulation noise without changing what the original sample can tell. Hesterberg suggests 10,000 for routine use.","claim_ids":["resample-count"],"lineage":"reused_claim","source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22, and Section 3.6, page 31"}]},{"id":"percentile-interval","kind":"factual","text":"The 95% percentile interval is the range of the middle 95% of the bootstrap distribution.","claim_ids":["percentile-interval"],"lineage":"reused_claim","source_ids":["hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, page 9"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, percentile bootstrap"}]},{"id":"asymptotic-validity","kind":"factual","text":"In 1981 Peter Bickel and David Freedman showed that the bootstrap approximation holds in large samples for many statistics. They also gave counterexamples.","claim_ids":["asymptotic-validity"],"lineage":"reused_claim","source_ids":["bickel-freedman-1981"],"evidence":[{"source_id":"bickel-freedman-1981","locator":"Abstract"}]},{"id":"skewed-data","kind":"factual","text":"For skewed data, a correct interval reaches further toward the long tail than the percentile interval does.","claim_ids":["skewed-data"],"lineage":"reused_claim","source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 5.1, box on skewed data, page 48"}]},{"id":"better-intervals","kind":"factual","text":"In 1987 Efron published intervals with built-in corrections that are second-order correct in a wide variety of problems, at the price of more computation.","claim_ids":["better-intervals"],"lineage":"reused_claim","source_ids":["efron-1987"],"evidence":[{"source_id":"efron-1987","locator":"Abstract"}]},{"id":"bca-adjustments","kind":"factual","text":"The bias-corrected and accelerated (BCa) interval adjusts for both bias and skewness in the bootstrap distribution.","claim_ids":["bca-adjustments"],"lineage":"reused_claim","source_ids":["wikipedia-bootstrapping"],"evidence":[{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, accelerated bootstrap"}]},{"id":"infinite-variance","kind":"factual","text":"In 1987 K. B. Athreya showed that the ordinary bootstrap of the mean can fail when the population has infinite variance.","claim_ids":["infinite-variance"],"lineage":"reused_claim","source_ids":["athreya-1987","wikipedia-bootstrapping"],"evidence":[{"source_id":"athreya-1987","locator":"Abstract"},{"source_id":"wikipedia-bootstrapping","locator":"Recommendations, final paragraph"}]},{"id":"dependent-data","kind":"factual","text":"Resampling single observations destroys the correlation in dependent data. A block bootstrap resamples runs of neighbouring observations instead.","claim_ids":["dependent-data"],"lineage":"reused_claim","source_ids":["wikipedia-bootstrapping"],"evidence":[{"source_id":"wikipedia-bootstrapping","locator":"Block bootstrap, first paragraph"}]}],"events":[{"id":"bootstrap-paper","label":"Efron introduces the bootstrap","date":{"from":"1979-01-01","through":"1979-01-31","precision":"interval"},"description":"Bradley Efron introduced the bootstrap in 1979 as a general way to estimate the sampling distribution of a statistic from one random sample. A bootstrap resample is drawn from the original sample at random, with replacement, until it holds as many observations as the original.","place_ids":[],"claim_ids":["bootstrap-introduced","resample-with-replacement"],"measurements":[],"source_ids":["efron-1979","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1979","locator":"Abstract, first and third sentences"},{"source_id":"hesterberg-2014","locator":"Section 2.3, second paragraph, page 8"},{"source_id":"wikipedia-bootstrapping","locator":"Approach, paragraph on heights"},{"source_id":"wikipedia-bootstrapping","locator":"History, first sentence"}]},{"id":"large-sample-theory","label":"Bickel and Freedman explain when it works","date":{"from":"1981-11-01","through":"1981-11-30","precision":"interval"},"description":"The 95% percentile interval is the range of the middle 95% of the bootstrap distribution. In 1981 Peter Bickel and David Freedman showed that the bootstrap approximation holds in large samples for many statistics. They also gave counterexamples. For Simon Newcomb’s light timings, a published bootstrap gives a 95% percentile interval of 26 to 28.5 for the median.","place_ids":[],"claim_ids":["asymptotic-validity","percentile-interval","newcomb-median"],"measurements":[],"source_ids":["bickel-freedman-1981","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"bickel-freedman-1981","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 2.3, page 9"},{"source_id":"wikipedia-bootstrapping","locator":"Example applications, smoothed bootstrap, final paragraph"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, percentile bootstrap"}]},{"id":"better-intervals","label":"Efron publishes corrected intervals","date":{"from":"1987-03-01","through":"1987-03-31","precision":"interval"},"description":"Percentile intervals tend to be too narrow in small samples. For skewed data, a correct interval reaches further toward the long tail than the percentile interval does. In 1987 Efron published intervals with built-in corrections that are second-order correct in a wide variety of problems, at the price of more computation. The bias-corrected and accelerated (BCa) interval adjusts for both bias and skewness in the bootstrap distribution. A first-order accurate interval misses its nominal one-sided error rate by an amount of order 1/√n. For a second-order accurate interval the order is 1/n.","place_ids":[],"claim_ids":["better-intervals","bca-adjustments","second-order","skewed-data","narrow-small-samples"],"measurements":[],"source_ids":["efron-1987","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1987","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 5, box on first and second-order accuracy, page 46"},{"source_id":"hesterberg-2014","locator":"Section 5.1, box on skewed data, page 48"},{"source_id":"hesterberg-2014","locator":"Section 5.2, page 49"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, accelerated bootstrap"}]},{"id":"infinite-variance","label":"Athreya shows a failure","date":{"from":"1987-06-01","through":"1987-06-30","precision":"interval"},"description":"In 1987 K. B. Athreya showed that the ordinary bootstrap of the mean can fail when the population has infinite variance. Resampling single observations destroys the correlation in dependent data. A block bootstrap resamples runs of neighbouring observations instead.","place_ids":[],"claim_ids":["infinite-variance","dependent-data"],"measurements":[],"source_ids":["athreya-1987","wikipedia-bootstrapping"],"evidence":[{"source_id":"athreya-1987","locator":"Abstract"},{"source_id":"wikipedia-bootstrapping","locator":"Block bootstrap, first paragraph"},{"source_id":"wikipedia-bootstrapping","locator":"Recommendations, final paragraph"}]},{"id":"textbook-advice","label":"Efron and Tibshirani advise on resample counts","date":{"from":"1993-01-01","through":"1993-12-31","precision":"interval"},"description":"Resamples show the spread and shape of the sampling distribution. They do not improve the estimate itself, because they centre on the sample’s own value. The bootstrap standard error is the standard deviation of the bootstrap distribution. In 1993 Efron and Tibshirani suggested 200 resamples, or as few as 25, for a standard error and 1,000 for a confidence interval. More resamples reduce simulation noise without changing what the original sample can tell. Hesterberg suggests 10,000 for routine use.","place_ids":[],"claim_ids":["early-resample-counts","resample-count","standard-error","resamples-measure-spread"],"measurements":[],"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, spread, page 9"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22, and Section 3.6, page 31"},{"source_id":"hesterberg-2014","locator":"Section 3.6, third paragraph, page 28"}]}],"places":[],"media":[],"sources":[{"id":"wikipedia-bootstrapping","title":"Bootstrapping (statistics), Wikipedia","url":"https://en.wikipedia.org/w/index.php?title=Bootstrapping_(statistics)\u0026oldid=1387222408","credit":"Wikipedia contributors","version":"revision 1387222408, 2026-11-23","retrieved_on":"2026-12-22","terms_url":"https://creativecommons.org/licenses/by-sa/4.0/","rights_note":"The article is CC BY-SA 4.0. This pack states its facts in new wording.","rights_status":"link_only"},{"id":"hesterberg-2014","title":"What Teachers Should Know about the Bootstrap","url":"https://arxiv.org/abs/1411.5279","credit":"Tim C. Hesterberg","version":"arXiv 1411.5279v1, 2014-11-19","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"efron-1979","title":"Bootstrap Methods: Another Look at the Jackknife","url":"https://doi.org/10.1214/aos/1176344552","credit":"Bradley Efron / Institute of Mathematical Statistics","version":"Annals of Statistics 7(1), 1–26, January 1979","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"bickel-freedman-1981","title":"Some Asymptotic Theory for the Bootstrap","url":"https://doi.org/10.1214/aos/1176345637","credit":"Peter J. Bickel and David A. Freedman / Institute of Mathematical Statistics","version":"Annals of Statistics 9(6), 1196–1217, November 1981","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"efron-1987","title":"Better Bootstrap Confidence Intervals","url":"https://doi.org/10.1080/01621459.1987.10478410","credit":"Bradley Efron / American Statistical Association","version":"Journal of the American Statistical Association 82(397), 171–185, March 1987","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"athreya-1987","title":"Bootstrap of the Mean in the Infinite Variance Case","url":"https://doi.org/10.1214/aos/1176350371","credit":"K. B. Athreya / Institute of Mathematical Statistics","version":"Annals of Statistics 15(2), 724–731, June 1987","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"newcomb-data","title":"Newcomb’s Measurements of the Passage Time of Light","url":"https://vincentarelbundock.github.io/Rdatasets/doc/MASS/newcomb.html","credit":"W. N. Venables and B. D. Ripley, after S. M. Stigler","version":"R package MASS, newcomb","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"}],"components":[{"id":"timeline","type":"timeline@0.1","data":"selection.event_ids"},{"id":"explanation","type":"explanation@0.1","data":"narrative"},{"id":"sources","type":"source-inspector@0.1","data":"core"}],"scenes":[{"id":"idea","version":"0.1","event_id":"bootstrap-paper","title":"Draw from your own sample","question":"What can one small sample say about its own uncertainty?","answer":{"text":"You waited for a bus eight times, and the average was nine minutes. Another eight waits would give a different average, but you only have these. So treat them as counters in a bag. Draw one, note it, put it back, and repeat until you have eight. That new set is a resample. Bradley Efron introduced the idea in 1979 and called it the bootstrap.","claim_ids":["bootstrap-introduced","resample-with-replacement"],"source_ids":["efron-1979","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1979","locator":"Abstract, first and third sentences"},{"source_id":"hesterberg-2014","locator":"Section 2.3, second paragraph, page 8"},{"source_id":"wikipedia-bootstrapping","locator":"Approach, paragraph on heights"},{"source_id":"wikipedia-bootstrapping","locator":"History, first sentence"}]}},{"id":"repeat","version":"0.1","event_id":"textbook-advice","title":"Repeat it many times","question":"How much could the average have moved?","answer":{"text":"Each resample gives its own average. Thousands of them form a pile, and the width of that pile estimates how much an average of eight waits varies by chance. Its standard deviation is the bootstrap standard error. The pile centres on your sample’s average, so more drawing sharpens the outline without bringing you closer to the truth.","claim_ids":["standard-error","resamples-measure-spread","resample-count"],"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, spread, page 9"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22, and Section 3.6, page 31"}]}},{"id":"interval","version":"0.1","event_id":"large-sample-theory","title":"Read off an interval","question":"How do resamples become a confidence interval?","answer":{"text":"Keep the middle 95% of the pile and drop the rest. The two edges are the percentile interval. The same recipe works for a median or a standard deviation, where a textbook formula may be missing. In 1981 Bickel and Freedman showed that the approximation holds in large samples for many statistics, and they found exceptions.","claim_ids":["percentile-interval","asymptotic-validity"],"source_ids":["bickel-freedman-1981","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"bickel-freedman-1981","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 2.3, page 9"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, percentile bootstrap"}]}},{"id":"compare","version":"0.1","event_id":"better-intervals","title":"Choose between intervals","question":"Why do the methods disagree?","answer":{"text":"With eight skewed values, the methods give different answers. Percentile intervals tend to be too narrow in small samples and don’t reach far enough into a long tail. Bootstrap-t rescales every resample by its own standard error. Efron’s BCa interval, from 1987, corrects for bias and skewness. Its error shrinks in proportion to 1/n in many problems, where simpler intervals manage 1/√n.","claim_ids":["narrow-small-samples","skewed-data","bca-adjustments","better-intervals","second-order"],"source_ids":["efron-1987","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1987","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 5, box on first and second-order accuracy, page 46"},{"source_id":"hesterberg-2014","locator":"Section 5.1, box on skewed data, page 48"},{"source_id":"hesterberg-2014","locator":"Section 5.2, page 49"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, accelerated bootstrap"}]}},{"id":"limits","version":"0.1","event_id":"infinite-variance","title":"Test the method itself","question":"When does the bootstrap mislead you?","answer":{"text":"Check it where you already know the truth. Draw a sample from a known population, build an interval, and see whether it contains the true mean. Do that many times and count the misses. In 1987 Athreya showed that the ordinary bootstrap of the mean can fail when the variance is infinite. It also fails on dependent data unless you resample whole blocks.","claim_ids":["infinite-variance","dependent-data"],"source_ids":["athreya-1987","wikipedia-bootstrapping"],"evidence":[{"source_id":"athreya-1987","locator":"Abstract"},{"source_id":"wikipedia-bootstrapping","locator":"Block bootstrap, first paragraph"},{"source_id":"wikipedia-bootstrapping","locator":"Recommendations, final paragraph"}]}}],"lab":{"datasets":[{"id":"waits","label":"Eight waits for a bus","quantity":"wait","unit":"minutes","note":"Invented for this lesson.","values":[2.0,4.0,5.0,7.0,8.0,11.0,14.0,21.0],"evidence":[]},{"id":"newcomb","label":"Newcomb’s light timings","quantity":"timing","unit":"recorded units","note":"66 measurements from 1882. Divide by 1,000 and add 24.8 for millionths of a second.","values":[28.0,26.0,33.0,24.0,34.0,-44.0,27.0,16.0,40.0,-2.0,29.0,22.0,24.0,21.0,25.0,30.0,23.0,29.0,31.0,19.0,24.0,20.0,36.0,32.0,36.0,28.0,25.0,21.0,28.0,29.0,37.0,25.0,28.0,26.0,30.0,32.0,36.0,26.0,30.0,22.0,36.0,23.0,27.0,27.0,28.0,27.0,31.0,27.0,26.0,33.0,26.0,32.0,32.0,24.0,39.0,28.0,24.0,25.0,32.0,25.0,29.0,27.0,28.0,29.0,16.0,23.0],"evidence":[{"source_id":"newcomb-data","locator":"Description and data listing after Stigler (1977, Table 5)"}]}],"lessons":[{"scene_id":"idea","level":"New to this","task":"Draw a few resamples. Watch which counters come up twice, which never appear, and where each average lands.","check":{"question":"You draw eight counters from a bag of eight, putting each one back before the next draw. What will you usually get?","options":["Every counter exactly once","Some counters more than once and others missing","Values that were never in the bag"],"answer":1,"explanation":"Putting each counter back means it can come up again. A resample never contains a value that the sample lacks.","claim_ids":["resample-with-replacement"]},"source_ids":["hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, second paragraph, page 8"},{"source_id":"wikipedia-bootstrapping","locator":"Approach, paragraph on heights"}]},{"scene_id":"repeat","level":"Learner","task":"Add 1,000 resamples, then 10,000 more. The outline settles, but the width stays about the same.","check":{"question":"You go from 1,000 resamples to 100,000. What improves?","options":["The average gets closer to the true average","The standard error shrinks towards zero","The histogram gets smoother"],"answer":2,"explanation":"Extra resamples only remove simulation noise. The uncertainty comes from having eight observations, and more drawing cannot change that.","claim_ids":["resample-count","resamples-measure-spread"]},"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22, and Section 3.6, page 31"}]},{"scene_id":"interval","level":"Practitioner","task":"Switch to Newcomb’s light timings and choose the median. The interval should land close to the published 26 to 28.5.","check":{"question":"A 95% interval for the average wait runs from 5.4 to 13.4 minutes. What does the 95% describe?","options":["95% of waits last between 5.4 and 13.4 minutes","How often intervals built this way would contain the true average","The chance that the next wait falls inside"],"answer":1,"explanation":"The figure describes the method across many samples. It says nothing about single waits, and it holds only as far as the method’s assumptions do.","claim_ids":["percentile-interval","asymptotic-validity"]},"source_ids":["bickel-freedman-1981","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"bickel-freedman-1981","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 2.3, page 9"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, percentile bootstrap"}]},{"scene_id":"compare","level":"Advanced","task":"Compare the intervals for the average wait. Then switch the statistic to the median and see which methods still apply.","check":{"question":"The data have a long right tail. How should a corrected interval for the average differ from the percentile interval?","options":["It should reach further to the right","It should be centred on the average","It should be narrower on both sides"],"answer":0,"explanation":"With skewed data the percentile interval is asymmetric in the right direction, but by too little.","claim_ids":["skewed-data"]},"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 5.1, box on skewed data, page 48"}]},{"scene_id":"limits","level":"Expert","task":"Run the experiments for the bell-shaped population, then for the heavy tail. Raise the sample size and see which one recovers.","check":{"question":"You measured waits every minute, and neighbouring values are alike. What should you resample?","options":["Single observations, as before","More single observations than you collected","Runs of neighbouring observations"],"answer":2,"explanation":"Drawing single values breaks the link between neighbours, so the spread comes out wrong. Blocks keep that link inside each run.","claim_ids":["dependent-data"]},"source_ids":["wikipedia-bootstrapping"],"evidence":[{"source_id":"wikipedia-bootstrapping","locator":"Block bootstrap, first paragraph"}]}]},"initial_state":{"date_range":null,"event_id":null,"place_id":null},"fallback":"Bootstrapping in statistics\n\nThis answer interprets the request as Bootstrapping in statistics (1979-01-01 to 1993-12-31).\n\nBradley Efron introduced the bootstrap in 1979 as a general way to estimate the sampling distribution of a statistic from one random sample. [Bootstrap Methods: Another Look at the Jackknife, Abstract, first and third sentences | Bootstrapping (statistics), Wikipedia, History, first sentence]\n\nA bootstrap resample is drawn from the original sample at random, with replacement, until it holds as many observations as the original. [What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights]\n\nResamples show the spread and shape of the sampling distribution. They do not improve the estimate itself, because they centre on the sample’s own value. [What Teachers Should Know about the Bootstrap, Section 3.1, page 22]\n\nThe bootstrap standard error is the standard deviation of the bootstrap distribution. [What Teachers Should Know about the Bootstrap, Section 2.3, spread, page 9]\n\nMore resamples reduce simulation noise without changing what the original sample can tell. Hesterberg suggests 10,000 for routine use. [What Teachers Should Know about the Bootstrap, Section 3.1, page 22, and Section 3.6, page 31]\n\nThe 95% percentile interval is the range of the middle 95% of the bootstrap distribution. [What Teachers Should Know about the Bootstrap, Section 2.3, page 9 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, percentile bootstrap]\n\nIn 1981 Peter Bickel and David Freedman showed that the bootstrap approximation holds in large samples for many statistics. They also gave counterexamples. [Some Asymptotic Theory for the Bootstrap, Abstract]\n\nFor skewed data, a correct interval reaches further toward the long tail than the percentile interval does. [What Teachers Should Know about the Bootstrap, Section 5.1, box on skewed data, page 48]\n\nIn 1987 Efron published intervals with built-in corrections that are second-order correct in a wide variety of problems, at the price of more computation. [Better Bootstrap Confidence Intervals, Abstract]\n\nThe bias-corrected and accelerated (BCa) interval adjusts for both bias and skewness in the bootstrap distribution. [Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, accelerated bootstrap]\n\nIn 1987 K. B. Athreya showed that the ordinary bootstrap of the mean can fail when the population has infinite variance. [Bootstrap of the Mean in the Infinite Variance Case, Abstract | Bootstrapping (statistics), Wikipedia, Recommendations, final paragraph]\n\nResampling single observations destroys the correlation in dependent data. A block bootstrap resamples runs of neighbouring observations instead. [Bootstrapping (statistics), Wikipedia, Block bootstrap, first paragraph]\n\nDraw from your own sample\nWhat can one small sample say about its own uncertainty?\nYou waited for a bus eight times, and the average was nine minutes. Another eight waits would give a different average, but you only have these. So treat them as counters in a bag. Draw one, note it, put it back, and repeat until you have eight. That new set is a resample. Bradley Efron introduced the idea in 1979 and called it the bootstrap. [Bootstrap Methods: Another Look at the Jackknife, Abstract, first and third sentences | What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights | Bootstrapping (statistics), Wikipedia, History, first sentence]\n\nRepeat it many times\nHow much could the average have moved?\nEach resample gives its own average. Thousands of them form a pile, and the width of that pile estimates how much an average of eight waits varies by chance. Its standard deviation is the bootstrap standard error. The pile centres on your sample’s average, so more drawing sharpens the outline without bringing you closer to the truth. [What Teachers Should Know about the Bootstrap, Section 2.3, spread, page 9 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22, and Section 3.6, page 31]\n\nRead off an interval\nHow do resamples become a confidence interval?\nKeep the middle 95% of the pile and drop the rest. The two edges are the percentile interval. The same recipe works for a median or a standard deviation, where a textbook formula may be missing. In 1981 Bickel and Freedman showed that the approximation holds in large samples for many statistics, and they found exceptions. [Some Asymptotic Theory for the Bootstrap, Abstract | What Teachers Should Know about the Bootstrap, Section 2.3, page 9 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, percentile bootstrap]\n\nChoose between intervals\nWhy do the methods disagree?\nWith eight skewed values, the methods give different answers. Percentile intervals tend to be too narrow in small samples and don’t reach far enough into a long tail. Bootstrap-t rescales every resample by its own standard error. Efron’s BCa interval, from 1987, corrects for bias and skewness. Its error shrinks in proportion to 1/n in many problems, where simpler intervals manage 1/√n. [Better Bootstrap Confidence Intervals, Abstract | What Teachers Should Know about the Bootstrap, Section 5, box on first and second-order accuracy, page 46 | What Teachers Should Know about the Bootstrap, Section 5.1, box on skewed data, page 48 | What Teachers Should Know about the Bootstrap, Section 5.2, page 49 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, accelerated bootstrap]\n\nTest the method itself\nWhen does the bootstrap mislead you?\nCheck it where you already know the truth. Draw a sample from a known population, build an interval, and see whether it contains the true mean. Do that many times and count the misses. In 1987 Athreya showed that the ordinary bootstrap of the mean can fail when the variance is infinite. It also fails on dependent data unless you resample whole blocks. [Bootstrap of the Mean in the Infinite Variance Case, Abstract | Bootstrapping (statistics), Wikipedia, Block bootstrap, first paragraph | Bootstrapping (statistics), Wikipedia, Recommendations, final paragraph]\n\nTimeline\n- 1979-01-01 to 1979-01-31 (interval) · Efron introduces the bootstrap [Bootstrap Methods: Another Look at the Jackknife, Abstract, first and third sentences | What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights | Bootstrapping (statistics), Wikipedia, History, first sentence]\n- 1981-11-01 to 1981-11-30 (interval) · Bickel and Freedman explain when it works [Some Asymptotic Theory for the Bootstrap, Abstract | What Teachers Should Know about the Bootstrap, Section 2.3, page 9 | Bootstrapping (statistics), Wikipedia, Example applications, smoothed bootstrap, final paragraph | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, percentile bootstrap]\n- 1987-03-01 to 1987-03-31 (interval) · Efron publishes corrected intervals [Better Bootstrap Confidence Intervals, Abstract | What Teachers Should Know about the Bootstrap, Section 5, box on first and second-order accuracy, page 46 | What Teachers Should Know about the Bootstrap, Section 5.1, box on skewed data, page 48 | What Teachers Should Know about the Bootstrap, Section 5.2, page 49 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, accelerated bootstrap]\n- 1987-06-01 to 1987-06-30 (interval) · Athreya shows a failure [Bootstrap of the Mean in the Infinite Variance Case, Abstract | Bootstrapping (statistics), Wikipedia, Block bootstrap, first paragraph | Bootstrapping (statistics), Wikipedia, Recommendations, final paragraph]\n- 1993-01-01 to 1993-12-31 (interval) · Efron and Tibshirani advise on resample counts [What Teachers Should Know about the Bootstrap, Section 2.3, spread, page 9 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22, and Section 3.6, page 31 | What Teachers Should Know about the Bootstrap, Section 3.6, third paragraph, page 28]\n\nSources\n- Bootstrapping (statistics), Wikipedia · https://en.wikipedia.org/w/index.php?title=Bootstrapping_(statistics)\u0026oldid=1387222408\n- What Teachers Should Know about the Bootstrap · https://arxiv.org/abs/1411.5279\n- Bootstrap Methods: Another Look at the Jackknife · https://doi.org/10.1214/aos/1176344552\n- Some Asymptotic Theory for the Bootstrap · https://doi.org/10.1214/aos/1176345637\n- Better Bootstrap Confidence Intervals · https://doi.org/10.1080/01621459.1987.10478410\n- Bootstrap of the Mean in the Infinite Variance Case · https://doi.org/10.1214/aos/1176350371"}</script>
+  <script type="application/json" id="view-data">{"topic_id":"bootstrapping","title":"Bootstrapping in statistics","presentation":"resampling-lab@0.1","scope_note":"This answer interprets the request as Bootstrapping in statistics (1979-01-01 to 1993-12-31).","language":"en","labels_language":"en","narrative":[{"id":"bootstrap-introduced","kind":"factual","text":"Bradley Efron introduced the bootstrap in 1979 as a general way to estimate the sampling distribution of a statistic from one random sample.","claim_ids":["bootstrap-introduced"],"lineage":"reused_claim","source_ids":["efron-1979","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1979","locator":"Abstract, first and third sentences"},{"source_id":"wikipedia-bootstrapping","locator":"History, first sentence"}]},{"id":"resample-with-replacement","kind":"factual","text":"A bootstrap resample is drawn from the original sample at random, with replacement, until it holds as many observations as the original.","claim_ids":["resample-with-replacement"],"lineage":"reused_claim","source_ids":["hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, second paragraph, page 8"},{"source_id":"wikipedia-bootstrapping","locator":"Approach, paragraph on heights"}]},{"id":"resamples-measure-spread","kind":"factual","text":"Resamples show the spread and shape of the sampling distribution. They do not improve the estimate itself, because they centre on the sample’s own value.","claim_ids":["resamples-measure-spread"],"lineage":"reused_claim","source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22"}]},{"id":"standard-error","kind":"factual","text":"The bootstrap standard error is the standard deviation of the bootstrap distribution.","claim_ids":["standard-error"],"lineage":"reused_claim","source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, spread, page 9"}]},{"id":"resample-count","kind":"factual","text":"More resamples reduce simulation noise without changing what the original sample can tell. Hesterberg suggests 10,000 for routine use.","claim_ids":["resample-count"],"lineage":"reused_claim","source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22, and Section 3.6, page 31"}]},{"id":"percentile-interval","kind":"factual","text":"The 95% percentile interval is the range of the middle 95% of the bootstrap distribution.","claim_ids":["percentile-interval"],"lineage":"reused_claim","source_ids":["hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, page 9"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, percentile bootstrap"}]},{"id":"asymptotic-validity","kind":"factual","text":"In 1981 Peter Bickel and David Freedman showed that the bootstrap approximation holds in large samples for many statistics. They also gave counterexamples.","claim_ids":["asymptotic-validity"],"lineage":"reused_claim","source_ids":["bickel-freedman-1981"],"evidence":[{"source_id":"bickel-freedman-1981","locator":"Abstract"}]},{"id":"skewed-data","kind":"factual","text":"For skewed data, a correct interval reaches further toward the long tail than the percentile interval does.","claim_ids":["skewed-data"],"lineage":"reused_claim","source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 5.1, box on skewed data, page 48"}]},{"id":"better-intervals","kind":"factual","text":"In 1987 Efron published intervals with built-in corrections that are second-order correct in a wide variety of problems, at the price of more computation.","claim_ids":["better-intervals"],"lineage":"reused_claim","source_ids":["efron-1987"],"evidence":[{"source_id":"efron-1987","locator":"Abstract"}]},{"id":"bca-adjustments","kind":"factual","text":"The bias-corrected and accelerated (BCa) interval adjusts for both bias and skewness in the bootstrap distribution.","claim_ids":["bca-adjustments"],"lineage":"reused_claim","source_ids":["wikipedia-bootstrapping"],"evidence":[{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, accelerated bootstrap"}]},{"id":"infinite-variance","kind":"factual","text":"In 1987 K. B. Athreya showed that the ordinary bootstrap of the mean can fail when the population has infinite variance.","claim_ids":["infinite-variance"],"lineage":"reused_claim","source_ids":["athreya-1987","wikipedia-bootstrapping"],"evidence":[{"source_id":"athreya-1987","locator":"Abstract"},{"source_id":"wikipedia-bootstrapping","locator":"Recommendations, final paragraph"}]},{"id":"dependent-data","kind":"factual","text":"Resampling single observations destroys the correlation in dependent data. A block bootstrap resamples runs of neighbouring observations instead.","claim_ids":["dependent-data"],"lineage":"reused_claim","source_ids":["wikipedia-bootstrapping"],"evidence":[{"source_id":"wikipedia-bootstrapping","locator":"Block bootstrap, first paragraph"}]}],"events":[{"id":"bootstrap-paper","label":"Efron introduces the bootstrap","date":{"from":"1979-01-01","through":"1979-01-31","precision":"interval"},"description":"Bradley Efron introduced the bootstrap in 1979 as a general way to estimate the sampling distribution of a statistic from one random sample. A bootstrap resample is drawn from the original sample at random, with replacement, until it holds as many observations as the original.","place_ids":[],"claim_ids":["bootstrap-introduced","resample-with-replacement"],"measurements":[],"source_ids":["efron-1979","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1979","locator":"Abstract, first and third sentences"},{"source_id":"hesterberg-2014","locator":"Section 2.3, second paragraph, page 8"},{"source_id":"wikipedia-bootstrapping","locator":"Approach, paragraph on heights"},{"source_id":"wikipedia-bootstrapping","locator":"History, first sentence"}]},{"id":"large-sample-theory","label":"Bickel and Freedman explain when it works","date":{"from":"1981-11-01","through":"1981-11-30","precision":"interval"},"description":"The 95% percentile interval is the range of the middle 95% of the bootstrap distribution. In 1981 Peter Bickel and David Freedman showed that the bootstrap approximation holds in large samples for many statistics. They also gave counterexamples. For Simon Newcomb’s light timings, a published bootstrap gives a 95% percentile interval of 26 to 28.5 for the median.","place_ids":[],"claim_ids":["asymptotic-validity","percentile-interval","newcomb-median"],"measurements":[],"source_ids":["bickel-freedman-1981","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"bickel-freedman-1981","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 2.3, page 9"},{"source_id":"wikipedia-bootstrapping","locator":"Example applications, smoothed bootstrap, final paragraph"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, percentile bootstrap"}]},{"id":"better-intervals","label":"Efron publishes corrected intervals","date":{"from":"1987-03-01","through":"1987-03-31","precision":"interval"},"description":"Percentile intervals tend to be too narrow in small samples. For skewed data, a correct interval reaches further toward the long tail than the percentile interval does. In 1987 Efron published intervals with built-in corrections that are second-order correct in a wide variety of problems, at the price of more computation. The bias-corrected and accelerated (BCa) interval adjusts for both bias and skewness in the bootstrap distribution. A first-order accurate interval misses its nominal one-sided error rate by an amount of order 1/√n. For a second-order accurate interval the order is 1/n.","place_ids":[],"claim_ids":["better-intervals","bca-adjustments","second-order","skewed-data","narrow-small-samples"],"measurements":[],"source_ids":["efron-1987","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1987","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 5, box on first and second-order accuracy, page 46"},{"source_id":"hesterberg-2014","locator":"Section 5.1, box on skewed data, page 48"},{"source_id":"hesterberg-2014","locator":"Section 5.2, page 49"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, accelerated bootstrap"}]},{"id":"infinite-variance","label":"Athreya shows a failure","date":{"from":"1987-06-01","through":"1987-06-30","precision":"interval"},"description":"In 1987 K. B. Athreya showed that the ordinary bootstrap of the mean can fail when the population has infinite variance. Resampling single observations destroys the correlation in dependent data. A block bootstrap resamples runs of neighbouring observations instead.","place_ids":[],"claim_ids":["infinite-variance","dependent-data"],"measurements":[],"source_ids":["athreya-1987","wikipedia-bootstrapping"],"evidence":[{"source_id":"athreya-1987","locator":"Abstract"},{"source_id":"wikipedia-bootstrapping","locator":"Block bootstrap, first paragraph"},{"source_id":"wikipedia-bootstrapping","locator":"Recommendations, final paragraph"}]},{"id":"textbook-advice","label":"Efron and Tibshirani advise on resample counts","date":{"from":"1993-01-01","through":"1993-12-31","precision":"interval"},"description":"Resamples show the spread and shape of the sampling distribution. They do not improve the estimate itself, because they centre on the sample’s own value. The bootstrap standard error is the standard deviation of the bootstrap distribution. In 1993 Efron and Tibshirani suggested 200 resamples, or as few as 25, for a standard error and 1,000 for a confidence interval. More resamples reduce simulation noise without changing what the original sample can tell. Hesterberg suggests 10,000 for routine use.","place_ids":[],"claim_ids":["early-resample-counts","resample-count","standard-error","resamples-measure-spread"],"measurements":[],"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, spread, page 9"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22, and Section 3.6, page 31"},{"source_id":"hesterberg-2014","locator":"Section 3.6, third paragraph, page 28"}]}],"places":[],"media":[],"sources":[{"id":"wikipedia-bootstrapping","title":"Bootstrapping (statistics), Wikipedia","url":"https://en.wikipedia.org/w/index.php?title=Bootstrapping_(statistics)\u0026oldid=1387222408","credit":"Wikipedia contributors","version":"revision 1387222408, 2026-11-23","retrieved_on":"2026-12-22","terms_url":"https://creativecommons.org/licenses/by-sa/4.0/","rights_note":"The article is CC BY-SA 4.0. This pack states its facts in new wording.","rights_status":"link_only"},{"id":"hesterberg-2014","title":"What Teachers Should Know about the Bootstrap","url":"https://arxiv.org/abs/1411.5279","credit":"Tim C. Hesterberg","version":"arXiv 1411.5279v1, 2014-11-19","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"efron-1979","title":"Bootstrap Methods: Another Look at the Jackknife","url":"https://doi.org/10.1214/aos/1176344552","credit":"Bradley Efron / Institute of Mathematical Statistics","version":"Annals of Statistics 7(1), 1–26, January 1979","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"bickel-freedman-1981","title":"Some Asymptotic Theory for the Bootstrap","url":"https://doi.org/10.1214/aos/1176345637","credit":"Peter J. Bickel and David A. Freedman / Institute of Mathematical Statistics","version":"Annals of Statistics 9(6), 1196–1217, November 1981","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"efron-1987","title":"Better Bootstrap Confidence Intervals","url":"https://doi.org/10.1080/01621459.1987.10478410","credit":"Bradley Efron / American Statistical Association","version":"Journal of the American Statistical Association 82(397), 171–185, March 1987","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"athreya-1987","title":"Bootstrap of the Mean in the Infinite Variance Case","url":"https://doi.org/10.1214/aos/1176350371","credit":"K. B. Athreya / Institute of Mathematical Statistics","version":"Annals of Statistics 15(2), 724–731, June 1987","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"},{"id":"newcomb-data","title":"Newcomb’s Measurements of the Passage Time of Light","url":"https://vincentarelbundock.github.io/Rdatasets/doc/MASS/newcomb.html","credit":"W. N. Venables and B. D. Ripley, after S. M. Stigler","version":"R package MASS, newcomb","retrieved_on":"2026-12-22","terms_url":null,"rights_note":null,"rights_status":"link_only"}],"components":[{"id":"timeline","type":"timeline@0.1","data":"selection.event_ids"},{"id":"explanation","type":"explanation@0.1","data":"narrative"},{"id":"sources","type":"source-inspector@0.1","data":"core"}],"scenes":[{"id":"idea","version":"0.1","event_id":"bootstrap-paper","title":"Draw from your own sample","question":"What can one small sample say about its own uncertainty?","answer":{"text":"You waited for a bus eight times, and the average was nine minutes. Another eight waits would give a different average, but you only have these. So treat them as counters in a bag. Draw one, note it, put it back, and repeat until you have eight. That new set is a resample. Bradley Efron introduced the idea in 1979 and called it the bootstrap.","claim_ids":["bootstrap-introduced","resample-with-replacement"],"source_ids":["efron-1979","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1979","locator":"Abstract, first and third sentences"},{"source_id":"hesterberg-2014","locator":"Section 2.3, second paragraph, page 8"},{"source_id":"wikipedia-bootstrapping","locator":"Approach, paragraph on heights"},{"source_id":"wikipedia-bootstrapping","locator":"History, first sentence"}]},"terms":[{"term":"resample","meaning":"A set drawn at random from your own sample, putting each value back, until it is as large as the sample.","claim_ids":["resample-with-replacement"],"source_ids":["hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, second paragraph, page 8"},{"source_id":"wikipedia-bootstrapping","locator":"Approach, paragraph on heights"}]}],"check":{"question":"You draw eight counters from a bag of eight, putting each one back before the next draw. What will you usually get?","options":[{"text":"Every counter exactly once","feedback":"That would happen if each counter stayed out of the bag. Putting it back means it can come up again."},{"text":"Some counters more than once and others missing","feedback":"Each counter goes back, so it can come up again while others never appear."},{"text":"Values that were never in the bag","feedback":"A draw can only return a counter from the bag, so a resample never holds a new value."}],"answer":1,"claim_ids":["resample-with-replacement"],"source_ids":["hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, second paragraph, page 8"},{"source_id":"wikipedia-bootstrapping","locator":"Approach, paragraph on heights"}]}},{"id":"repeat","version":"0.1","event_id":"textbook-advice","title":"Repeat it many times","question":"How much could the average have moved?","answer":{"text":"Each resample gives its own average. Thousands of them form a pile, and the width of that pile estimates how much an average of eight waits varies by chance. Its standard deviation is the bootstrap standard error. The pile centres on your sample’s average, so more drawing sharpens the outline without bringing you closer to the truth.","claim_ids":["standard-error","resamples-measure-spread","resample-count"],"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, spread, page 9"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22, and Section 3.6, page 31"}]},"terms":[{"term":"bootstrap standard error","meaning":"The standard deviation of the results from all the resamples. It estimates how far a result typically moves by chance.","claim_ids":["standard-error"],"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, spread, page 9"}]}],"check":{"question":"You go from 1,000 resamples to 100,000. What improves?","options":[{"text":"The average gets closer to the true average","feedback":"The pile stays centred on your sample’s average. Only new observations could move that towards the truth."},{"text":"The standard error shrinks towards zero","feedback":"That happens when the sample grows. Here it stays at eight waits, so the spread stays too."},{"text":"The histogram gets smoother","feedback":"Extra resamples only remove simulation noise. The uncertainty comes from having eight observations, and more drawing cannot change that."}],"answer":2,"claim_ids":["resample-count","resamples-measure-spread"],"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22"},{"source_id":"hesterberg-2014","locator":"Section 3.1, page 22, and Section 3.6, page 31"}]}},{"id":"interval","version":"0.1","event_id":"large-sample-theory","title":"Read off an interval","question":"How do resamples become a confidence interval?","answer":{"text":"Keep the middle 95% of the pile and drop the rest. The two edges are the percentile interval. The same recipe works for a median or a standard deviation, where a textbook formula may be missing. In 1981 Bickel and Freedman showed that the approximation holds in large samples for many statistics, and they found exceptions.","claim_ids":["percentile-interval","asymptotic-validity"],"source_ids":["bickel-freedman-1981","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"bickel-freedman-1981","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 2.3, page 9"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, percentile bootstrap"}]},"terms":[{"term":"percentile interval","meaning":"The range that holds the middle 95% of the resampled results.","claim_ids":["percentile-interval"],"source_ids":["hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 2.3, page 9"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, percentile bootstrap"}]}],"check":{"question":"A 95% interval for the average wait runs from 5.4 to 13.4 minutes. What does the 95% describe?","options":[{"text":"95% of waits last between 5.4 and 13.4 minutes","feedback":"That would describe single waits. Only three of the eight fall inside this interval, because averages vary less than waits do."},{"text":"How often intervals built this way would contain the true average","feedback":"The figure describes the method across many samples. It says nothing about single waits, and it holds only as far as the method’s assumptions do."},{"text":"The chance that the next wait falls inside","feedback":"The interval is about the average. A single wait is much harder to predict."}],"answer":1,"claim_ids":["percentile-interval","asymptotic-validity"],"source_ids":["bickel-freedman-1981","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"bickel-freedman-1981","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 2.3, page 9"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, percentile bootstrap"}]}},{"id":"compare","version":"0.1","event_id":"better-intervals","title":"Choose between intervals","question":"Why do the methods disagree?","answer":{"text":"With eight skewed values, the methods give different answers. Percentile intervals tend to be too narrow in small samples and don’t reach far enough into a long tail. Bootstrap-t rescales every resample by its own standard error. Efron’s BCa interval, from 1987, corrects for bias and skewness. Its error shrinks in proportion to 1/n in many problems, where simpler intervals manage 1/√n.","claim_ids":["narrow-small-samples","skewed-data","bca-adjustments","better-intervals","second-order"],"source_ids":["efron-1987","hesterberg-2014","wikipedia-bootstrapping"],"evidence":[{"source_id":"efron-1987","locator":"Abstract"},{"source_id":"hesterberg-2014","locator":"Section 5, box on first and second-order accuracy, page 46"},{"source_id":"hesterberg-2014","locator":"Section 5.1, box on skewed data, page 48"},{"source_id":"hesterberg-2014","locator":"Section 5.2, page 49"},{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, accelerated bootstrap"}]},"terms":[{"term":"skewed","meaning":"Having one tail longer than the other. Here a few long waits stretch the right side.","claim_ids":["skewed-data"],"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 5.1, box on skewed data, page 48"}]},{"term":"BCa interval","meaning":"Short for bias-corrected and accelerated. It moves the percentile edges to allow for bias and skewness.","claim_ids":["bca-adjustments"],"source_ids":["wikipedia-bootstrapping"],"evidence":[{"source_id":"wikipedia-bootstrapping","locator":"Methods for bootstrap confidence intervals, accelerated bootstrap"}]},{"term":"1/n","meaning":"With ten times as much data, an error of order 1/n falls to a tenth. One of order 1/√n falls to about a third.","claim_ids":["second-order"],"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 5, box on first and second-order accuracy, page 46"}]}],"check":{"question":"The data have a long right tail. How should a corrected interval for the average differ from the percentile interval?","options":[{"text":"It should reach further to the right","feedback":"With skewed data the percentile interval is asymmetric in the right direction, but by too little."},{"text":"It should be centred on the average","feedback":"A symmetric interval treats both sides alike. With a long right tail, the two sides need a different reach."},{"text":"It should be narrower on both sides","feedback":"With so few values the percentile interval tends to be too narrow already. A correction has to add reach."}],"answer":0,"claim_ids":["skewed-data","narrow-small-samples"],"source_ids":["hesterberg-2014"],"evidence":[{"source_id":"hesterberg-2014","locator":"Section 5.1, box on skewed data, page 48"},{"source_id":"hesterberg-2014","locator":"Section 5.2, page 49"}]}},{"id":"limits","version":"0.1","event_id":"infinite-variance","title":"Test the method itself","question":"When does the bootstrap mislead you?","answer":{"text":"Check it where you already know the truth. Draw a sample from a known population, build an interval, and see whether it contains the true mean. Do that many times and count the misses. In 1987 Athreya showed that the ordinary bootstrap of the mean can fail when the variance is infinite. It also fails on dependent data unless you resample whole blocks.","claim_ids":["infinite-variance","dependent-data"],"source_ids":["athreya-1987","wikipedia-bootstrapping"],"evidence":[{"source_id":"athreya-1987","locator":"Abstract"},{"source_id":"wikipedia-bootstrapping","locator":"Block bootstrap, first paragraph"},{"source_id":"wikipedia-bootstrapping","locator":"Recommendations, final paragraph"}]},"terms":[{"term":"variance is infinite","meaning":"Extreme values are common enough that the spread never settles, however much data you collect.","claim_ids":["infinite-variance"],"source_ids":["athreya-1987","wikipedia-bootstrapping"],"evidence":[{"source_id":"athreya-1987","locator":"Abstract"},{"source_id":"wikipedia-bootstrapping","locator":"Recommendations, final paragraph"}]},{"term":"whole blocks","meaning":"Runs of neighbouring observations, drawn together so that the link between them survives.","claim_ids":["dependent-data"],"source_ids":["wikipedia-bootstrapping"],"evidence":[{"source_id":"wikipedia-bootstrapping","locator":"Block bootstrap, first paragraph"}]}],"check":{"question":"You measured waits every minute, and neighbouring values are alike. What should you resample?","options":[{"text":"Single observations, as before","feedback":"Drawing single values breaks the link between neighbours, so the spread comes out wrong."},{"text":"More single observations than you collected","feedback":"A larger resample makes the result look more certain than your sample allows. The link between neighbours is still lost."},{"text":"Runs of neighbouring observations","feedback":"Blocks keep the link between neighbours inside each run."}],"answer":2,"claim_ids":["dependent-data"],"source_ids":["wikipedia-bootstrapping"],"evidence":[{"source_id":"wikipedia-bootstrapping","locator":"Block bootstrap, first paragraph"}]}}],"lab":{"datasets":[{"id":"waits","label":"Eight waits for a bus","quantity":"wait","unit":"minutes","note":"Invented for this lesson.","values":[2.0,4.0,5.0,7.0,8.0,11.0,14.0,21.0],"evidence":[]},{"id":"newcomb","label":"Newcomb’s light timings","quantity":"timing","unit":"recorded units","note":"66 measurements from 1882. Divide by 1,000 and add 24.8 for millionths of a second.","values":[28.0,26.0,33.0,24.0,34.0,-44.0,27.0,16.0,40.0,-2.0,29.0,22.0,24.0,21.0,25.0,30.0,23.0,29.0,31.0,19.0,24.0,20.0,36.0,32.0,36.0,28.0,25.0,21.0,28.0,29.0,37.0,25.0,28.0,26.0,30.0,32.0,36.0,26.0,30.0,22.0,36.0,23.0,27.0,27.0,28.0,27.0,31.0,27.0,26.0,33.0,26.0,32.0,32.0,24.0,39.0,28.0,24.0,25.0,32.0,25.0,29.0,27.0,28.0,29.0,16.0,23.0],"evidence":[{"source_id":"newcomb-data","locator":"Description and data listing after Stigler (1977, Table 5)"}]}],"lessons":[{"scene_id":"idea","level":"New to this","guess":{"prompt":"Draw eight counters, putting each one back. How many of the eight will usually be missing?","target":"missing-counters","low":0.0,"high":7.0,"step":1.0,"start":0.0,"unit":"counters","settled_by":{"draws":5},"explanation":"Each counter has about a one in three chance of never coming up, so a typical resample misses two or three."},"steps":[{"text":"Draw a resample. Watch which counters repeat and which go missing.","goal":{"draws":1}},{"text":"Draw until you have five averages.","goal":{"draws":5}},{"text":"Open the highest average to see which waits produced it.","goal":{"opened":"highest"}}]},{"scene_id":"repeat","level":"Learner","guess":{"prompt":"Your sample’s average is 9 minutes. How far from 9 does a typical resample’s average land?","target":"standard-error","low":0.5,"high":8.0,"step":0.5,"start":4.0,"unit":"minutes","settled_by":{"resamples":1000},"explanation":"Single waits differ by several minutes, but averaging eight of them cancels much of that."},"steps":[{"text":"Add 1,000 resamples and watch the pile take shape.","goal":{"resamples":1000}},{"text":"Open the lowest average. Which waits are missing from it?","goal":{"opened":"lowest"}},{"text":"Add 10,000 more. The outline settles, but the width stays about the same.","goal":{"resamples":11000}}]},{"scene_id":"interval","level":"Practitioner","guess":{"prompt":"The bench will mark a 95% interval for the average wait. How many of your eight waits will fall inside it?","target":"observations-inside","low":0.0,"high":8.0,"step":1.0,"start":4.0,"unit":"waits","settled_by":{"resamples":2000,"dataset":"waits","statistic":"mean"},"explanation":"The interval shows where the average could be. Single waits spread much further."},"steps":[{"text":"Switch to Newcomb’s light timings and choose the median. The published interval is 26 to 28.5.","goal":{"dataset":"newcomb","statistic":"median"}},{"text":"Raise the confidence to 99% and watch the edges move out.","goal":{"confidence":99}},{"text":"Choose “Your own numbers” and try some data you care about.","goal":{"dataset":"own"}}]},{"scene_id":"compare","level":"Advanced","guess":{"prompt":"The percentile interval for the average wait ends near 13 minutes. Where will bootstrap-t end?","target":"studentized-upper","low":10.0,"high":22.0,"step":0.5,"start":13.0,"unit":"minutes","settled_by":{"resamples":2000,"dataset":"waits","statistic":"mean"},"explanation":"Resamples with a low average also tend to have a small standard error. Dividing by it exaggerates how low they are, and that pushes the upper edge out."},"steps":[{"text":"Add 10,000 more. Each bar settles, but the methods still disagree.","goal":{"resamples":12000}},{"text":"Switch to the median. Bootstrap-t drops out, because it needs a standard error for every resample.","goal":{"statistic":"median"}},{"text":"Compare the average of Newcomb’s 66 timings. Two low outliers pull the corrected intervals to the left.","goal":{"dataset":"newcomb","statistic":"mean"}}]},{"scene_id":"limits","level":"Expert","guess":{"prompt":"Samples of 20 come from a heavy-tailed population. How many of 100 intervals that claim 95% will miss the true mean?","target":"misses","low":0.0,"high":60.0,"step":1.0,"start":5.0,"unit":"intervals","settled_by":{"experiments":100,"size":20,"population":"heavy","method":"percentile"},"explanation":"Most samples contain no extreme value, so their averages and their intervals come out too low."},"steps":[{"text":"Open a miss to see the sample that misled the method.","goal":{"opened":"miss"}},{"text":"Run the bell-shaped population. Far fewer intervals miss.","goal":{"experiments":100,"population":"normal","method":"percentile"}},{"text":"Run the skewed population with bootstrap-t, then with the percentile interval. Bootstrap-t should miss less often.","goal":{"experiments":100,"population":"skewed","method":"studentized"}}]}]},"initial_state":{"date_range":null,"event_id":null,"place_id":null},"fallback":"Bootstrapping in statistics\n\nThis answer interprets the request as Bootstrapping in statistics (1979-01-01 to 1993-12-31).\n\nBradley Efron introduced the bootstrap in 1979 as a general way to estimate the sampling distribution of a statistic from one random sample. [Bootstrap Methods: Another Look at the Jackknife, Abstract, first and third sentences | Bootstrapping (statistics), Wikipedia, History, first sentence]\n\nA bootstrap resample is drawn from the original sample at random, with replacement, until it holds as many observations as the original. [What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights]\n\nResamples show the spread and shape of the sampling distribution. They do not improve the estimate itself, because they centre on the sample’s own value. [What Teachers Should Know about the Bootstrap, Section 3.1, page 22]\n\nThe bootstrap standard error is the standard deviation of the bootstrap distribution. [What Teachers Should Know about the Bootstrap, Section 2.3, spread, page 9]\n\nMore resamples reduce simulation noise without changing what the original sample can tell. Hesterberg suggests 10,000 for routine use. [What Teachers Should Know about the Bootstrap, Section 3.1, page 22, and Section 3.6, page 31]\n\nThe 95% percentile interval is the range of the middle 95% of the bootstrap distribution. [What Teachers Should Know about the Bootstrap, Section 2.3, page 9 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, percentile bootstrap]\n\nIn 1981 Peter Bickel and David Freedman showed that the bootstrap approximation holds in large samples for many statistics. They also gave counterexamples. [Some Asymptotic Theory for the Bootstrap, Abstract]\n\nFor skewed data, a correct interval reaches further toward the long tail than the percentile interval does. [What Teachers Should Know about the Bootstrap, Section 5.1, box on skewed data, page 48]\n\nIn 1987 Efron published intervals with built-in corrections that are second-order correct in a wide variety of problems, at the price of more computation. [Better Bootstrap Confidence Intervals, Abstract]\n\nThe bias-corrected and accelerated (BCa) interval adjusts for both bias and skewness in the bootstrap distribution. [Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, accelerated bootstrap]\n\nIn 1987 K. B. Athreya showed that the ordinary bootstrap of the mean can fail when the population has infinite variance. [Bootstrap of the Mean in the Infinite Variance Case, Abstract | Bootstrapping (statistics), Wikipedia, Recommendations, final paragraph]\n\nResampling single observations destroys the correlation in dependent data. A block bootstrap resamples runs of neighbouring observations instead. [Bootstrapping (statistics), Wikipedia, Block bootstrap, first paragraph]\n\nDraw from your own sample\nWhat can one small sample say about its own uncertainty?\nYou waited for a bus eight times, and the average was nine minutes. Another eight waits would give a different average, but you only have these. So treat them as counters in a bag. Draw one, note it, put it back, and repeat until you have eight. That new set is a resample. Bradley Efron introduced the idea in 1979 and called it the bootstrap. [Bootstrap Methods: Another Look at the Jackknife, Abstract, first and third sentences | What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights | Bootstrapping (statistics), Wikipedia, History, first sentence]\nCheck yourself: You draw eight counters from a bag of eight, putting each one back before the next draw. What will you usually get?\nSome counters more than once and others missing. Each counter goes back, so it can come up again while others never appear. [What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights]\n\nRepeat it many times\nHow much could the average have moved?\nEach resample gives its own average. Thousands of them form a pile, and the width of that pile estimates how much an average of eight waits varies by chance. Its standard deviation is the bootstrap standard error. The pile centres on your sample’s average, so more drawing sharpens the outline without bringing you closer to the truth. [What Teachers Should Know about the Bootstrap, Section 2.3, spread, page 9 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22, and Section 3.6, page 31]\nCheck yourself: You go from 1,000 resamples to 100,000. What improves?\nThe histogram gets smoother. Extra resamples only remove simulation noise. The uncertainty comes from having eight observations, and more drawing cannot change that. [What Teachers Should Know about the Bootstrap, Section 3.1, page 22 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22, and Section 3.6, page 31]\n\nRead off an interval\nHow do resamples become a confidence interval?\nKeep the middle 95% of the pile and drop the rest. The two edges are the percentile interval. The same recipe works for a median or a standard deviation, where a textbook formula may be missing. In 1981 Bickel and Freedman showed that the approximation holds in large samples for many statistics, and they found exceptions. [Some Asymptotic Theory for the Bootstrap, Abstract | What Teachers Should Know about the Bootstrap, Section 2.3, page 9 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, percentile bootstrap]\nCheck yourself: A 95% interval for the average wait runs from 5.4 to 13.4 minutes. What does the 95% describe?\nHow often intervals built this way would contain the true average. The figure describes the method across many samples. It says nothing about single waits, and it holds only as far as the method’s assumptions do. [Some Asymptotic Theory for the Bootstrap, Abstract | What Teachers Should Know about the Bootstrap, Section 2.3, page 9 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, percentile bootstrap]\n\nChoose between intervals\nWhy do the methods disagree?\nWith eight skewed values, the methods give different answers. Percentile intervals tend to be too narrow in small samples and don’t reach far enough into a long tail. Bootstrap-t rescales every resample by its own standard error. Efron’s BCa interval, from 1987, corrects for bias and skewness. Its error shrinks in proportion to 1/n in many problems, where simpler intervals manage 1/√n. [Better Bootstrap Confidence Intervals, Abstract | What Teachers Should Know about the Bootstrap, Section 5, box on first and second-order accuracy, page 46 | What Teachers Should Know about the Bootstrap, Section 5.1, box on skewed data, page 48 | What Teachers Should Know about the Bootstrap, Section 5.2, page 49 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, accelerated bootstrap]\nCheck yourself: The data have a long right tail. How should a corrected interval for the average differ from the percentile interval?\nIt should reach further to the right. With skewed data the percentile interval is asymmetric in the right direction, but by too little. [What Teachers Should Know about the Bootstrap, Section 5.1, box on skewed data, page 48 | What Teachers Should Know about the Bootstrap, Section 5.2, page 49]\n\nTest the method itself\nWhen does the bootstrap mislead you?\nCheck it where you already know the truth. Draw a sample from a known population, build an interval, and see whether it contains the true mean. Do that many times and count the misses. In 1987 Athreya showed that the ordinary bootstrap of the mean can fail when the variance is infinite. It also fails on dependent data unless you resample whole blocks. [Bootstrap of the Mean in the Infinite Variance Case, Abstract | Bootstrapping (statistics), Wikipedia, Block bootstrap, first paragraph | Bootstrapping (statistics), Wikipedia, Recommendations, final paragraph]\nCheck yourself: You measured waits every minute, and neighbouring values are alike. What should you resample?\nRuns of neighbouring observations. Blocks keep the link between neighbours inside each run. [Bootstrapping (statistics), Wikipedia, Block bootstrap, first paragraph]\n\nTimeline\n- 1979-01-01 to 1979-01-31 (interval) · Efron introduces the bootstrap [Bootstrap Methods: Another Look at the Jackknife, Abstract, first and third sentences | What Teachers Should Know about the Bootstrap, Section 2.3, second paragraph, page 8 | Bootstrapping (statistics), Wikipedia, Approach, paragraph on heights | Bootstrapping (statistics), Wikipedia, History, first sentence]\n- 1981-11-01 to 1981-11-30 (interval) · Bickel and Freedman explain when it works [Some Asymptotic Theory for the Bootstrap, Abstract | What Teachers Should Know about the Bootstrap, Section 2.3, page 9 | Bootstrapping (statistics), Wikipedia, Example applications, smoothed bootstrap, final paragraph | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, percentile bootstrap]\n- 1987-03-01 to 1987-03-31 (interval) · Efron publishes corrected intervals [Better Bootstrap Confidence Intervals, Abstract | What Teachers Should Know about the Bootstrap, Section 5, box on first and second-order accuracy, page 46 | What Teachers Should Know about the Bootstrap, Section 5.1, box on skewed data, page 48 | What Teachers Should Know about the Bootstrap, Section 5.2, page 49 | Bootstrapping (statistics), Wikipedia, Methods for bootstrap confidence intervals, accelerated bootstrap]\n- 1987-06-01 to 1987-06-30 (interval) · Athreya shows a failure [Bootstrap of the Mean in the Infinite Variance Case, Abstract | Bootstrapping (statistics), Wikipedia, Block bootstrap, first paragraph | Bootstrapping (statistics), Wikipedia, Recommendations, final paragraph]\n- 1993-01-01 to 1993-12-31 (interval) · Efron and Tibshirani advise on resample counts [What Teachers Should Know about the Bootstrap, Section 2.3, spread, page 9 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22 | What Teachers Should Know about the Bootstrap, Section 3.1, page 22, and Section 3.6, page 31 | What Teachers Should Know about the Bootstrap, Section 3.6, third paragraph, page 28]\n\nSources\n- Bootstrapping (statistics), Wikipedia · https://en.wikipedia.org/w/index.php?title=Bootstrapping_(statistics)\u0026oldid=1387222408\n- What Teachers Should Know about the Bootstrap · https://arxiv.org/abs/1411.5279\n- Bootstrap Methods: Another Look at the Jackknife · https://doi.org/10.1214/aos/1176344552\n- Some Asymptotic Theory for the Bootstrap · https://doi.org/10.1214/aos/1176345637\n- Better Bootstrap Confidence Intervals · https://doi.org/10.1080/01621459.1987.10478410\n- Bootstrap of the Mean in the Infinite Variance Case · https://doi.org/10.1214/aos/1176350371"}</script>
   <script>/*
 MIT License
 
@@ -1612,6 +1725,234 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
+// SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors
+// SPDX-License-Identifier: MIT
+
+// Learning interactions shared by every layout: terms, check questions, guesses, steps and a recap.
+(() => {
+  "use strict";
+
+  // Numbers in a goal are minimums. Words must match.
+  function met(goal, state) {
+    return Object.entries(goal).every(([key, wanted]) => (
+      typeof wanted === "number" ? (state[key] ?? -Infinity) >= wanted : state[key] === wanted
+    ));
+  }
+
+  // Split text around the first use of each term, in reading order.
+  function splitTerms(text, terms) {
+    const found = terms.map((term) => ({ term, at: text.indexOf(term.term) }))
+      .filter(({ at }) => at >= 0)
+      .sort((left, right) => left.at - right.at);
+    const parts = [];
+    let from = 0;
+    for (const { term, at } of found) {
+      if (at < from) continue;
+      parts.push(text.slice(from, at), term);
+      from = at + term.term.length;
+    }
+    parts.push(text.slice(from));
+    return parts.filter((part) => part !== "");
+  }
+
+  if (typeof module !== "undefined" && module.exports) module.exports = { met, splitTerms };
+  if (typeof document === "undefined") return;
+
+  let serial = 0;
+  const unique = (name) => `learn-${name}-${serial += 1}`;
+  const el = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const button = (text, className) => Object.assign(el("button", text, className), { type: "button" });
+
+  // Fill a paragraph with text whose terms open their meaning underneath it.
+  function explain(paragraph, text, terms, evidence) {
+    const meaning = el("div", "", "learn-meaning");
+    meaning.id = unique("meaning");
+    meaning.hidden = true;
+    let open;
+    const parts = splitTerms(text, terms).map((part) => {
+      if (typeof part === "string") return part;
+      const node = button(part.term, "learn-term");
+      node.setAttribute("aria-expanded", "false");
+      node.setAttribute("aria-controls", meaning.id);
+      node.addEventListener("click", () => {
+        open?.setAttribute("aria-expanded", "false");
+        open = open === node ? undefined : node;
+        meaning.hidden = !open;
+        if (!open) return;
+        node.setAttribute("aria-expanded", "true");
+        const line = el("p");
+        line.append(el("strong", part.term), ` ${part.meaning}`);
+        const source = evidence("Source for this meaning", part);
+        meaning.replaceChildren(line, ...(source ? [source] : []));
+      });
+      return node;
+    });
+    paragraph.replaceChildren(...parts);
+    return meaning;
+  }
+
+  // A wrong answer explains itself and leaves the question open.
+  function check(spec, { evidence, language, onAnswer }) {
+    const node = el("section", "", "learn-check");
+    const question = el("h3", spec.question);
+    question.id = unique("question");
+    question.lang = language;
+    node.setAttribute("aria-labelledby", question.id);
+    const feedback = el("div", "", "learn-feedback");
+    feedback.setAttribute("role", "status");
+    feedback.lang = language;
+    const choices = el("div", "", "learn-choices");
+    let tries = 0;
+    choices.append(...spec.options.map((option, index) => {
+      const choice = button(option.text, "learn-choice");
+      choice.lang = language;
+      choice.addEventListener("click", () => {
+        if (node.dataset.answered) return;
+        const right = index === spec.answer;
+        tries += 1;
+        choice.classList.add(right ? "learn-right" : "learn-wrong");
+        const line = el("p");
+        line.append(el("strong", right ? "Yes." : "Not this one."), ` ${option.feedback}`);
+        feedback.replaceChildren(line);
+        if (right) {
+          node.dataset.answered = "true";
+          const source = evidence("Source for this answer", spec);
+          if (source) feedback.append(source);
+        } else {
+          choice.setAttribute("aria-disabled", "true");
+        }
+        onAnswer?.({ right, tries });
+      });
+      return choice;
+    }));
+    node.append(question, choices, feedback);
+    return node;
+  }
+
+  // The reader commits to a number first. `reveal` then sets it beside the measured result.
+  function guess(spec, { format, onChange, onSettle, onShow }) {
+    const node = el("section", "", "learn-guess");
+    const heading = el("h3", spec.prompt);
+    heading.id = unique("guess");
+    node.setAttribute("aria-labelledby", heading.id);
+    const input = Object.assign(el("input"), { type: "range", min: spec.low, max: spec.high, step: spec.step, value: spec.start });
+    input.setAttribute("aria-labelledby", heading.id);
+    const amount = (value) => `${format(value)} ${spec.unit}`;
+    const output = el("output");
+    const show = () => {
+      output.textContent = amount(input.value);
+      input.setAttribute("aria-valuetext", output.textContent);
+    };
+    const row = el("div", "", "learn-guess-row");
+    row.append(input, output);
+    const lock = button("Lock in my guess");
+    const skip = button("Skip", "secondary");
+    const actions = el("div", "", "learn-actions");
+    actions.append(lock, skip);
+    const result = el("div", "", "learn-result");
+    result.setAttribute("role", "status");
+    const self = { node, stage: "open", value: undefined, result: undefined, reveal };
+
+    function settle(stage) {
+      self.stage = stage;
+      node.dataset.stage = stage;
+      input.disabled = true;
+      if (stage === "locked") self.value = Number(input.value);
+      const run = button("Show the result", "learn-show");
+      run.addEventListener("click", () => onShow());
+      actions.replaceChildren(run);
+      onSettle(self);
+      if (actions.contains(run)) run.focus({ preventScroll: true });
+    }
+
+    function reveal(value) {
+      if (self.result !== undefined) return;
+      self.result = value;
+      node.dataset.stage = "revealed";
+      actions.remove();
+      row.remove();
+      const place = (number) => `${100 * Math.min(1, Math.max(0, (number - spec.low) / (spec.high - spec.low)))}%`;
+      const scale = el("div", "", "learn-scale");
+      scale.setAttribute("aria-hidden", "true");
+      const line = el("p");
+      if (self.value !== undefined) {
+        const mark = el("span", "", "learn-mark");
+        mark.style.left = place(self.value);
+        scale.append(mark);
+        line.append(`You guessed ${amount(self.value)}. `);
+      }
+      const answer = el("span", "", "learn-mark learn-mark-result");
+      answer.style.left = place(value);
+      scale.append(answer);
+      line.append(el("strong", `The bench measured ${amount(value)}.`), ` ${spec.explanation}`);
+      result.replaceChildren(scale, line);
+    }
+
+    input.addEventListener("input", () => {
+      show();
+      onChange?.(Number(input.value));
+    });
+    lock.addEventListener("click", () => settle("locked"));
+    skip.addEventListener("click", () => settle("skipped"));
+    show();
+    node.append(heading, row, actions, result);
+    return self;
+  }
+
+  // Steps tick themselves off, in any order, and stay ticked.
+  function steps(list, { onShow }) {
+    const node = el("ol", "", "learn-steps");
+    const items = list.map((step) => {
+      const item = el("li");
+      const show = button("Show me", "learn-show");
+      show.setAttribute("aria-label", `Show me: ${step.text}`);
+      show.addEventListener("click", () => onShow(step.goal));
+      const done = el("span", "", "learn-done");
+      item.append(el("p", step.text), done, show);
+      node.append(item);
+      return { step, item, done, show };
+    });
+    return {
+      node,
+      update(state) {
+        for (const entry of items) {
+          if (entry.item.classList.contains("learn-step-done") || !met(entry.step.goal, state)) continue;
+          entry.item.classList.add("learn-step-done");
+          entry.done.textContent = "Done";
+          entry.show.remove();
+        }
+      },
+    };
+  }
+
+  // Compare guesses with results and offer the questions that needed another try.
+  function recap(rows, { format, onAgain }) {
+    const node = el("ul", "", "learn-recap");
+    node.append(...rows.map(({ title, spec, guess: made, tries, right }, index) => {
+      const item = el("li");
+      const text = made?.result === undefined ? "No result yet."
+        : `${made.value === undefined ? "No guess" : `You guessed ${format(made.value)}`}, measured ${format(made.result)} ${spec.unit}.`;
+      const answer = !right ? "Question still open." : tries === 1 ? "Question right first time." : `Question right on try ${tries}.`;
+      item.append(el("strong", title), el("p", `${text} ${answer}`));
+      if (!right || tries > 1) {
+        const again = button(right ? "Ask me again" : "Go to the question", "learn-show");
+        again.setAttribute("aria-label", `${again.textContent}: ${title}`);
+        again.addEventListener("click", () => onAgain(index));
+        item.append(again);
+      }
+      return item;
+    }));
+    return node;
+  }
+
+  globalThis.ckLearn = { met, explain, check, guess, steps, recap };
+})();
+
 // SPDX-FileCopyrightText: 2026 Christophe Henner and Composable Knowledge contributors
 // SPDX-License-Identifier: MIT
 
@@ -3211,8 +3552,10 @@ globalThis.ckJourneyLand = [
 
   // One bootstrap replicate. A standard error is known by formula only for the mean.
   function replicate(values, statistic, random) {
-    const resample = drawIndices(values.length, random).map((index) => values[index]);
+    const indices = drawIndices(values.length, random);
+    const resample = indices.map((index) => values[index]);
     return {
+      indices,
       value: statistics[statistic](resample),
       error: statistic === "mean" ? deviation(resample) / Math.sqrt(values.length) : null,
     };
@@ -3293,12 +3636,43 @@ globalThis.ckJourneyLand = [
     const values = Array.from({ length: size }, () => draw(random));
     const replicates = Array.from({ length: resamples }, () => replicate(values, "mean", random));
     const [low, high] = interval(method, { values, statistic: "mean", replicates, confidence });
-    return { low, high, center: mean(values), covered: low <= truth && truth <= high };
+    return { values, low, high, center: mean(values), covered: low <= truth && truth <= high };
   }
+
+  // Read a pasted list. Commas separate values, so decimals need a point.
+  function parseNumbers(text) {
+    const parts = text.split(/[\s,;]+/).filter(Boolean);
+    const values = parts.map(Number);
+    const wrong = parts.find((_, index) => !Number.isFinite(values[index]));
+    if (wrong) return { error: `“${wrong}” is not a number.` };
+    if (values.length < 3) return { error: "Add at least three numbers." };
+    if (values.length > 500) return { error: "Use at most 500 numbers." };
+    if (new Set(values).size < 2) return { error: "Add at least two different numbers, or every resample will look the same." };
+    return { values };
+  }
+
+  // The position of the replicate that shows how an extreme or ordinary result comes about.
+  function pick(replicates, kind) {
+    const order = replicates.map((_, index) => index).sort((left, right) => replicates[left].value - replicates[right].value);
+    return order[{ lowest: 0, typical: Math.floor(order.length / 2), highest: order.length - 1 }[kind]];
+  }
+
+  // The results a reader can guess before the bench shows them.
+  const measures = {
+    "missing-counters": ({ values, replicates }) => mean(replicates.map(({ indices }) => values.length - new Set(indices).size)),
+    "standard-error": ({ replicates }) => deviation(replicates.map((item) => item.value)),
+    "observations-inside": (bench) => {
+      const [low, high] = interval("percentile", bench);
+      return bench.values.filter((value) => low <= value && value <= high).length;
+    },
+    "studentized-upper": (bench) => interval("studentized", bench)[1],
+    misses: ({ trials }) => trials.filter((trial) => !trial.covered).length,
+  };
+  const measure = (target, bench) => measures[target]({ ...bench, confidence: .95 });
 
   const api = {
     randomFrom, ascending, mean, deviation, quantile, statistics, drawIndices, replicate,
-    normalShare, normalQuantile, interval, populations, experiment,
+    normalShare, normalQuantile, interval, populations, experiment, parseNumbers, pick, measure,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   globalThis.ckLabMath = api;
@@ -3315,6 +3689,7 @@ globalThis.ckJourneyLand = [
   // Interval edges are noisy with fewer replicates, so the interval levels start from this many.
   const READY = 2000;
   const TRIALS = 100;
+  const FILL_TIME = 800;
   const TRIAL_RESAMPLES = 400;
   const LEVEL = { idea: 0, repeat: 1, interval: 2, compare: 3, limits: 4 };
   const METHODS = [
@@ -3370,6 +3745,7 @@ globalThis.ckJourneyLand = [
   if (typeof document === "undefined") return;
 
   const math = globalThis.ckLabMath;
+  const learn = globalThis.ckLearn;
   const el = (tag, text, className) => {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
@@ -3406,7 +3782,13 @@ globalThis.ckJourneyLand = [
     let filling = 0;
     let trials = [];
     let trialFrame = 0;
-    const passed = new Set();
+    // Single draws made at this level, and the last resample or experiment the reader opened.
+    let draws = 0;
+    let opened;
+    let marked;
+    let shownCase;
+    let sketch;
+    const activities = [];
 
     const levelInput = find("#lab-level");
     const status = find(".lab-status");
@@ -3427,6 +3809,7 @@ globalThis.ckJourneyLand = [
       return stop;
     });
     for (const item of datasets.values()) find(".lab-dataset").append(new Option(item.label, item.id));
+    find(".lab-dataset").append(new Option("Your own numbers", "own"));
 
     function counter(value, index) {
       const node = el("li", String(value), "lab-counter");
@@ -3434,21 +3817,27 @@ globalThis.ckJourneyLand = [
       return node;
     }
 
+    const isSmall = () => dataset.values.length <= 12;
+
     function resetData() {
       stopWork();
       replicates = [];
+      draws = 0;
+      opened = marked = undefined;
       const pilot = math.ascending(Array.from({ length: 1500 }, () => math.replicate(dataset.values, statistic, random).value));
-      const margin = (pilot.at(-1) - pilot[0]) * .08 || 1;
-      bins = binning([pilot[0] - margin, pilot.at(-1) + margin], spacing(statistic, dataset.values));
+      const small = isSmall();
+      // A small sample shares the axis with its resamples, so readers can compare the two spreads.
+      const shown = small && statistic !== "deviation" ? math.ascending([...pilot, ...dataset.values]) : pilot;
+      const margin = (shown.at(-1) - shown[0]) * .05 || 1;
+      bins = binning([shown[0] - margin, shown.at(-1) + margin], spacing(statistic, dataset.values));
       domain = [bins.low, bins.low + bins.width * bins.count];
-      const small = dataset.values.length <= 12;
       find(".lab-bag").hidden = !small;
-      find(".lab-data-note").textContent = `${dataset.label}, in ${dataset.unit}. ${dataset.note}`;
+      find(".lab-dataset-note").textContent = `${[dataset.label, dataset.unit].filter(Boolean).join(", in ")}. ${dataset.note}`;
       if (small) {
         find(".lab-sample").replaceChildren(...dataset.values.map(counter));
-        find(".lab-resample").replaceChildren(...dataset.values.map(() => el("li", "", "lab-slot")));
+        for (const list of surface.querySelectorAll(".lab-counters")) list.style.setProperty("--columns", dataset.values.length);
+        emptyResample();
         find(".lab-sample-result").textContent = `${names[statistic]} ${describe(estimate())}`;
-        find(".lab-resample-result").textContent = "";
       }
       drawChart();
     }
@@ -3460,6 +3849,106 @@ globalThis.ckJourneyLand = [
       filling = 0;
       cancelAnimationFrame(trialFrame);
       trialFrame = 0;
+    }
+
+    function emptyResample() {
+      for (const node of find(".lab-sample").children) node.classList.remove("lab-drawn");
+      find(".lab-resample").replaceChildren(...dataset.values.map(() => el("li", "", "lab-slot")));
+      find(".lab-resample-name").textContent = "Latest resample";
+      find(".lab-resample-result").textContent = "";
+    }
+
+    // What the guided steps and guesses can ask about.
+    function state() {
+      const settings = trialSettings();
+      return {
+        draws, opened, statistic,
+        resamples: replicates.length,
+        dataset: dataset.id,
+        confidence: Math.round(confidence * 100),
+        experiments: trials.length,
+        population: settings.population, size: settings.size, method: settings.method,
+      };
+    }
+
+    function progress() {
+      const activity = activities[level];
+      if (!activity || drawing || filling || trialFrame) return;
+      const current = state();
+      activity.steps.update(current);
+      const { guess, lesson } = activity;
+      if (guess.stage !== "open" && guess.result === undefined && learn.met(lesson.guess.settled_by, current)) {
+        guess.reveal(math.measure(lesson.guess.target, { values: dataset.values, statistic, replicates, trials }));
+        redraw();
+      }
+      if (level === levels.length - 1) drawRecap();
+    }
+
+    // Results stay covered until the reader has guessed or chosen to skip.
+    const covered = () => activities[level]?.guess.stage === "open";
+
+    function redraw() {
+      if (level === LEVEL.limits) drawTrials();
+      else drawChart();
+    }
+
+    // Bring the bench to a goal, using the same controls as the reader.
+    function perform(goal) {
+      const choose = (selector, value) => {
+        const control = find(selector);
+        if (value === undefined || control.value === String(value)) return false;
+        control.value = value;
+        return true;
+      };
+      const trial = [choose(".lab-population", goal.population), choose(".lab-size", goal.size), choose(".lab-method", goal.method)];
+      if (trial.includes(true)) resetTrials();
+      const data = [choose(".lab-dataset", goal.dataset), choose(".lab-statistic", goal.statistic)];
+      if (data.includes(true)) changeData();
+      if (goal.confidence) setConfidence(goal.confidence);
+      if (goal.experiments) runTrials();
+      if (goal.draws > draws) drawQuickly(goal.draws - draws);
+      if (goal.resamples > replicates.length) addMany(goal.resamples - replicates.length);
+      if (["miss", "hit"].includes(goal.opened)) openCase(goal.opened);
+      else if (goal.opened) openResample(goal.opened);
+      progress();
+      const bench = find(".lab-bench").getBoundingClientRect();
+      if (bench.top > innerHeight * .6 || bench.bottom < innerHeight * .3) {
+        find(".lab-bench").scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" });
+      }
+    }
+
+    function drawQuickly(count) {
+      drawing?.();
+      while (count > 1) {
+        replicates.push(math.replicate(dataset.values, statistic, random));
+        draws += 1;
+        count -= 1;
+      }
+      drawOne();
+    }
+
+    // Put any one resample back on the bench, to show which observations produced its result.
+    function openResample(kind, index) {
+      drawing?.();
+      if (!isSmall()) return;
+      if (!replicates.length) addMany(level === LEVEL.idea ? 5 : 1000, true);
+      marked = index ?? math.pick(replicates, kind);
+      opened = kind;
+      const { indices, value } = replicates[marked];
+      const sources = [...find(".lab-sample").children];
+      sources.forEach((node, position) => node.classList.toggle("lab-drawn", indices.includes(position)));
+      find(".lab-resample").replaceChildren(...[...indices].sort((left, right) => left - right)
+        .map((position) => counter(dataset.values[position], position)));
+      find(".lab-resample-name").textContent = kind === "chosen" ? "This resample" : `${kind[0].toUpperCase()}${kind.slice(1)} result`;
+      find(".lab-resample-result").textContent = `${names[statistic]} ${describe(value)}`;
+      announce(`${listed(indices)} give ${statistic === "mean" ? "an" : "a"} ${names[statistic]} of ${describe(value)}.`);
+      drawChart();
+      progress();
+    }
+
+    function listed(indices) {
+      const list = math.ascending(indices.map((index) => dataset.values[index])).map((value) => describe(value));
+      return new Intl.ListFormat(services.labelsLanguage).format(list);
     }
 
     // Draw one by one so the reader sees repeats appear and counters go missing.
@@ -3487,12 +3976,16 @@ globalThis.ckJourneyLand = [
         }
         const value = math.statistics[statistic](resample);
         const error = statistic === "mean" ? math.deviation(resample) / Math.sqrt(resample.length) : null;
-        replicates.push({ value, error });
+        replicates.push({ value, error, indices });
+        draws += 1;
+        opened = marked = undefined;
         const missing = values.length - new Set(indices).size;
         find(".lab-resample-result").textContent = `${names[statistic]} ${describe(value)}`;
         announce(`This resample’s ${names[statistic]} is ${describe(value)}. ${missing} of ${values.length} observations never came up.`);
         drawChart(true);
+        progress();
       };
+      find(".lab-resample-name").textContent = "Latest resample";
       if (!small) {
         finish();
         return;
@@ -3522,19 +4015,26 @@ globalThis.ckJourneyLand = [
       }, position * 170)));
     }
 
-    function addMany(count) {
+    function addMany(count, atOnce = still.matches) {
       drawing?.();
       cancelAnimationFrame(filling);
-      const goal = replicates.length + count;
-      const batch = Math.ceil(count / (still.matches ? 1 : 50));
+      const first = replicates.length;
+      const goal = first + count;
+      const started = performance.now();
+      const keep = isSmall();
       const step = () => {
-        const stop = Math.min(goal, replicates.length + batch);
-        while (replicates.length < stop) replicates.push(math.replicate(dataset.values, statistic, random));
+        // Follow the clock, so the pile fills in the same time on any machine.
+        const share = atOnce ? 1 : Math.min(1, (performance.now() - started + 16) / FILL_TIME);
+        const stop = first + Math.ceil(count * share);
+        while (replicates.length < stop) {
+          const { indices, ...result } = math.replicate(dataset.values, statistic, random);
+          replicates.push(keep ? { ...result, indices } : result);
+        }
+        filling = replicates.length < goal ? requestAnimationFrame(step) : 0;
         drawChart();
-        if (replicates.length < goal) filling = requestAnimationFrame(step);
-        else {
-          filling = 0;
+        if (!filling) {
           announce(summary(), true);
+          progress();
         }
       };
       step();
@@ -3548,6 +4048,7 @@ globalThis.ckJourneyLand = [
 
     function summary() {
       const spread = math.deviation(replicates.map((item) => item.value));
+      if (covered()) return `${number.format(replicates.length)} resamples.`;
       return `${number.format(replicates.length)} resamples. The standard error is ${describe(spread)}.`;
     }
 
@@ -3561,13 +4062,19 @@ globalThis.ckJourneyLand = [
 
     function drawChart(highlight = false) {
       const width = chart.clientWidth || 640;
-      const height = level === LEVEL.idea ? 170 : 250;
-      const base = height - 34;
+      const strip = level >= LEVEL.interval && isSmall() && statistic !== "deviation" ? 20 : 0;
+      const height = (level === LEVEL.idea ? 170 : 250) + strip;
+      const base = height - 34 - strip;
       const x = (value) => 12 + (value - domain[0]) / (domain[1] - domain[0]) * (width - 24);
       const values = replicates.map((item) => item.value);
       const counts = histogram(values, bins);
       const binWidth = (width - 24) / bins.count;
-      const band = level >= LEVEL.interval && replicates.length >= 100
+      const hidden = covered();
+      const { guess } = activities[level];
+      const wide = level === LEVEL.repeat ? guess.value ?? (guess.stage === "open" ? sketch : undefined) : undefined;
+      // Leave room above the pile for the guess.
+      const head = wide === undefined ? 34 : 66;
+      const band = level >= LEVEL.interval && !hidden && replicates.length >= 100
         ? math.interval("percentile", { values: dataset.values, statistic, replicates, confidence }) : null;
       chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
       const parts = [];
@@ -3589,7 +4096,7 @@ globalThis.ckJourneyLand = [
         counts.forEach((count, bin) => {
           if (!count) return;
           const middle = bins.low + (bin + .5) * bins.width;
-          const tall = count / tallest * (base - 34);
+          const tall = count / tallest * (base - head);
           const outside = band && (middle < band[0] || middle > band[1]);
           parts.push(svg("rect", {
             class: outside ? "lab-bar lab-bar-tail" : "lab-bar",
@@ -3605,17 +4112,34 @@ globalThis.ckJourneyLand = [
       const center = x(estimate());
       parts.push(svg("line", { class: "lab-estimate", x1: center, x2: center, y1: 18, y2: base }),
         svg("text", { class: "lab-estimate-label", x: center, y: 12, "text-anchor": "middle" }, `your ${names[statistic]}, ${describe(estimate())}`));
-      if (level === LEVEL.repeat && values.length >= 100) {
-        const spread = math.deviation(values);
+      const bracket = (spread, y, className) => {
         const [left, right] = [x(estimate() - spread), x(estimate() + spread)];
-        parts.push(svg("path", { class: "lab-spread", d: `M${left} 32v8M${left} 36H${right}M${right} 32v8` }));
+        return svg("path", { class: className, d: `M${left} ${y - 4}v8M${left} ${y}H${right}M${right} ${y - 4}v8` });
+      };
+      if (level === LEVEL.repeat) {
+        if (wide !== undefined) {
+          parts.push(bracket(wide, 50, "lab-spread lab-spread-guess"),
+            svg("text", { class: "lab-tick", x: Math.min(x(estimate() + wide) + 8, width - 70), y: 54 }, "your guess"));
+        }
+        if (!hidden && values.length >= 100) parts.push(bracket(math.deviation(values), 32, "lab-spread"));
+      }
+      if (level >= LEVEL.interval && isSmall() && statistic !== "deviation") {
+        dataset.values.forEach((value, index) => parts.push(svg("circle", {
+          class: band && (value < band[0] || value > band[1]) ? "lab-observation lab-observation-out" : "lab-observation",
+          cx: x(value), cy: base + 34, r: 6, style: `fill: var(--counter-${index % 8})`,
+        })));
+      }
+      if (marked !== undefined) {
+        const at = x(replicates[marked].value);
+        parts.push(svg("path", { class: "lab-opened", d: `M${at} ${base}V${base - 26}M${at - 5} ${base - 33}h10l-5 8z` }));
       }
       chart.replaceChildren(...parts);
 
-      find(".lab-chart-title").textContent = `The ${names[statistic]} of each resample, in ${dataset.unit}`;
+      find(".lab-chart-title").textContent = `The ${names[statistic]} of each resample${dataset.unit ? `, in ${dataset.unit}` : ""}.${strip ? " The dots underneath are your sample." : ""}`;
+      find(".lab-open").hidden = !isSmall() || values.length < 2;
       const entries = [["Resamples", number.format(values.length)]];
-      if (level >= LEVEL.repeat && values.length >= 2) entries.push(["Bootstrap standard error", describe(math.deviation(values))]);
-      if (level >= LEVEL.interval && statistic === "mean") {
+      if (level >= LEVEL.repeat && !hidden && values.length >= 2) entries.push(["Bootstrap standard error", describe(math.deviation(values))]);
+      if (level >= LEVEL.interval && !hidden && statistic === "mean") {
         entries.push(["Formula, s/√n", describe(math.deviation(dataset.values) / Math.sqrt(dataset.values.length))]);
       }
       if (band) entries.push([`${Math.round(confidence * 100)}% percentile interval`, `${describe(band[0])} to ${describe(band[1])}`]);
@@ -3625,6 +4149,10 @@ globalThis.ckJourneyLand = [
 
     function drawMethods() {
       const host = find(".lab-methods");
+      if (covered()) {
+        host.replaceChildren(el("p", "Lock in your guess, or skip it, to compare the intervals."));
+        return;
+      }
       if (replicates.length < 100) {
         host.replaceChildren(el("p", "Add 1,000 resamples to compare the intervals."));
         return;
@@ -3632,7 +4160,10 @@ globalThis.ckJourneyLand = [
       const rows = METHODS.map(([id, name, note]) => ({
         name, note, range: math.interval(id, { values: dataset.values, statistic, replicates, confidence }),
       }));
+      // The guess is about the average of the first dataset, so it only shows there.
+      const made = dataset === view.lab.datasets[0] && statistic === "mean" ? activities[level].guess.value : undefined;
       const ends = rows.flatMap((row) => row.range || []);
+      if (made !== undefined) ends.push(made);
       const [low, high] = [Math.min(...ends), Math.max(...ends)];
       const share = (value) => `${3 + 94 * (value - low) / (high - low || 1)}%`;
       host.style.setProperty("--estimate", share(estimate()));
@@ -3646,6 +4177,12 @@ globalThis.ckJourneyLand = [
           bar.style.left = share(range[0]);
           bar.style.right = `calc(100% - ${share(range[1])})`;
           track.append(bar);
+        }
+        if (made !== undefined && name === "Bootstrap-t") {
+          const mark = el("span", "", "learn-mark lab-guess-mark");
+          mark.style.left = share(made);
+          mark.title = `Your guess, ${describe(made)}`;
+          track.append(mark);
         }
         const text = range ? `${describe(range[0])} to ${describe(range[1])}` : `Needs a standard error formula for the ${names[statistic]}`;
         row.append(label, track, el("p", text, "lab-range-text"));
@@ -3676,7 +4213,7 @@ globalThis.ckJourneyLand = [
         ...trials.map((trial, index) => {
           const x = 10 + (index + .5) * step;
           return svg("line", {
-            class: trial.covered ? "lab-trial-line" : "lab-trial-line lab-trial-miss",
+            class: `lab-trial-line${trial.covered ? "" : " lab-trial-miss"}${trial === shownCase ? " lab-trial-open" : ""}`,
             x1: x, x2: x, y1: y(trial.low), y2: y(trial.high), "stroke-width": Math.max(1.5, step * .5),
           });
         }),
@@ -3684,16 +4221,65 @@ globalThis.ckJourneyLand = [
       );
       find(".lab-clipped").hidden = !trials.some((trial) => trial.high > range[1]);
       find(".lab-truth-value").textContent = String(truth);
-      const covered = trials.filter((trial) => trial.covered).length;
+      const held = trials.filter((trial) => trial.covered).length;
+      for (const node of surface.querySelectorAll("[data-case]")) node.disabled = !trials.length;
       readouts(find(".lab-trial-readouts"), [
         ["Experiments", number.format(trials.length)],
-        ["Contain the true mean", trials.length ? `${Math.round(100 * covered / trials.length)}%` : "–"],
+        ["Contain the true mean", trials.length ? `${Math.round(100 * held / trials.length)}%` : "–"],
         ["Should be about", "95%"],
       ]);
     }
 
+    // Show the sample behind one interval, so a miss has a visible cause.
+    function openCase(kind, index) {
+      if (!trials.length) return;
+      const found = index === undefined ? trials.filter((trial) => trial.covered === (kind === "hit")) : [trials[index]];
+      if (!found.length) {
+        announce(`None of these experiments is a ${kind}. Run them again.`);
+        return;
+      }
+      const next = found[(found.indexOf(shownCase) + 1) % found.length];
+      shownCase = next;
+      opened = next.covered ? "hit" : "miss";
+      drawTrials();
+      drawCase();
+      progress();
+    }
+
+    function drawCase() {
+      find(".lab-case").hidden = !shownCase;
+      if (!shownCase) return;
+      const { values: sample, low, high, center, covered: held } = shownCase;
+      const truth = math.populations[trialSettings().population].mean;
+      const target = find(".lab-case-chart");
+      const width = target.clientWidth || 640;
+      const ends = math.ascending([...sample, low, high, truth]);
+      const margin = (ends.at(-1) - ends[0]) * .04;
+      const [from, to] = [ends[0] - margin, ends.at(-1) + margin];
+      const x = (value) => 10 + (value - from) / (to - from) * (width - 20);
+      target.setAttribute("viewBox", `0 0 ${width} 92`);
+      target.replaceChildren(
+        svg("rect", { class: held ? "lab-case-bar" : "lab-case-bar lab-case-miss", x: x(low), y: 20, width: Math.max(2, x(high) - x(low)), height: 8, rx: 4 }),
+        ...sample.map((value) => svg("circle", { class: "lab-case-dot", cx: x(value), cy: 48, r: 5 })),
+        svg("line", { class: "lab-truth", x1: x(truth), x2: x(truth), y1: 8, y2: 60 }),
+        svg("line", { class: "lab-axis", x1: 10, x2: width - 10, y1: 64, y2: 64 }),
+        ...niceTicks(from, to, width < 460 ? 4 : 8).map((tick) =>
+          svg("text", { class: "lab-tick", x: x(tick), y: 82, "text-anchor": "middle" }, number.format(tick))),
+      );
+      const verdict = held ? `contains the true mean of ${truth}` : `lies entirely ${high < truth ? "below" : "above"} the true mean of ${truth}`;
+      find(".lab-case-text").textContent =
+        `This sample averages ${describe(center)} and its largest value is ${describe(Math.max(...sample))}. Its interval, ${describe(low)} to ${describe(high)}, ${verdict}.`;
+    }
+
+    function clearCase() {
+      shownCase = undefined;
+      opened = undefined;
+      drawCase();
+    }
+
     function runTrials() {
       cancelAnimationFrame(trialFrame);
+      clearCase();
       trials = [];
       const settings = trialSettings();
       const step = () => {
@@ -3702,9 +4288,9 @@ globalThis.ckJourneyLand = [
         do trials.push(math.experiment(settings, random));
         while (trials.length < TRIALS && performance.now() - started < 14);
         drawTrials();
-        if (trials.length < TRIALS) trialFrame = requestAnimationFrame(step);
-        else {
-          trialFrame = 0;
+        trialFrame = trials.length < TRIALS ? requestAnimationFrame(step) : 0;
+        if (!trialFrame) {
+          progress();
           const missed = trials.filter((trial) => !trial.covered).length;
           announce(`${missed} of ${TRIALS} intervals missed the true mean. A 95% interval should miss about 5.`);
         }
@@ -3716,6 +4302,7 @@ globalThis.ckJourneyLand = [
       cancelAnimationFrame(trialFrame);
       trialFrame = 0;
       trials = [];
+      clearCase();
       announce("");
       drawTrials();
     }
@@ -3726,31 +4313,59 @@ globalThis.ckJourneyLand = [
       return node;
     }
 
-    function drawCheck(lesson) {
-      const { check } = lesson;
-      find("#lab-check-question").textContent = check.question;
-      const feedback = find(".lab-feedback");
-      feedback.replaceChildren();
-      const choices = check.options.map((option, index) => {
-        const choice = button(option, "lab-choice");
-        choice.addEventListener("click", () => {
-          const right = index === check.answer;
-          choices.forEach((other) => other.classList.remove("lab-right", "lab-wrong"));
-          choice.classList.add(right ? "lab-right" : "lab-wrong");
-          feedback.replaceChildren(el("p", right ? `Yes. ${check.explanation}` : "Not quite. Try the bench again, then pick another answer."));
-          if (!right) return;
-          feedback.append(sourceButton("Source for this explanation", lesson));
-          passed.add(lesson.scene_id);
-          drawStops();
-        });
-        return choice;
+    // Each level keeps its own guess, steps and question, so coming back shows what was done.
+    function activityOf(index) {
+      if (activities[index]) return activities[index];
+      const lesson = levels[index];
+      const activity = { lesson, tries: 0, right: false };
+      activities[index] = activity;
+      activity.guess = learn.guess(lesson.guess, {
+        format: describe,
+        onChange: (value) => {
+          sketch = value;
+          if (level === LEVEL.repeat) drawChart();
+        },
+        onSettle: () => {
+          redraw();
+          progress();
+        },
+        onShow: () => perform(lesson.guess.settled_by),
       });
-      find(".lab-choices").replaceChildren(...choices);
+      activity.steps = learn.steps(lesson.steps, { onShow: perform });
+      ask(activity);
+      return activity;
+    }
+
+    function ask(activity) {
+      const { check } = activity.lesson.scene;
+      activity.check = check && services.check(check, ({ right, tries }) => {
+        activity.tries = tries;
+        activity.right ||= right;
+        drawStops();
+        if (level === levels.length - 1) drawRecap();
+      });
+    }
+
+    function drawRecap() {
+      const rows = levels.map((lesson, index) => ({
+        title: lesson.level, spec: lesson.guess, guess: activities[index]?.guess,
+        tries: activities[index]?.tries, right: activities[index]?.right,
+      }));
+      find(".lab-recap div").replaceChildren(learn.recap(rows, {
+        format: describe,
+        onAgain: (index) => {
+          if (activities[index]?.right) ask(activities[index]);
+          openLevel(index, true);
+          const heading = find(".lab-check");
+          heading.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "center" });
+          heading.querySelector("button")?.focus({ preventScroll: true });
+        },
+      }));
     }
 
     function drawStops() {
       stops.forEach((stop, index) => {
-        const done = passed.has(levels[index].scene_id);
+        const done = Boolean(activities[index]?.right);
         stop.classList.toggle("lab-passed", done);
         stop.setAttribute("aria-label", `${levels[index].level}${done ? ", question answered" : ""}`);
         if (index === level) stop.setAttribute("aria-current", "step");
@@ -3770,49 +4385,79 @@ globalThis.ckJourneyLand = [
       find(".lab-lesson-title").textContent = scene.title;
       find("#lab-question").textContent = scene.question;
       for (const node of [find(".lab-lesson-title"), find("#lab-question")]) node.lang = services.narrativeLanguage;
-      find(".lab-answer").replaceChildren(services.reading(scene, false));
-      find(".lab-task span").textContent = lesson.task;
-      drawCheck(lesson);
+      find(".lab-answer").replaceChildren(services.reading(scene, false, false));
+      const activity = activityOf(level);
+      sketch = undefined;
+      draws = 0;
+      opened = marked = undefined;
+      find(".lab-guess").replaceChildren(activity.guess.node);
+      find(".lab-steps").replaceChildren(activity.steps.node);
+      find(".lab-check").replaceChildren(...(activity.check ? [activity.check] : []));
+      find(".lab-recap").hidden = level !== levels.length - 1;
       drawStops();
       const next = levels[level + 1];
       find(".lab-next").hidden = !next;
       if (next) find(".lab-next").textContent = `Continue to ${next.level}`;
 
-      // The first two levels keep one small sample, so only the drawing changes.
       find(".lab-options").hidden = level < LEVEL.interval || level === LEVEL.limits;
       find(".lab-pile").hidden = level === LEVEL.limits;
       find(".lab-compare").hidden = level !== LEVEL.compare;
       find(".lab-trial").hidden = level !== LEVEL.limits;
-      find(".lab-data-note").hidden = level === LEVEL.limits;
+      find(".lab-dataset-note").hidden = level === LEVEL.limits;
+      find(".lab-own").hidden = level < LEVEL.interval || level === LEVEL.limits || find(".lab-dataset").value !== "own";
       for (const node of surface.querySelectorAll("[data-draw]")) node.hidden = level === LEVEL.idea && node.dataset.draw !== "1";
       announce("");
-      if (level < LEVEL.interval && (dataset !== view.lab.datasets[0] || statistic !== "mean")) {
+      // Every level starts from the small sample, because its answer and guess refer to it.
+      setConfidence(95);
+      if (dataset !== view.lab.datasets[0] || statistic !== "mean" || find(".lab-dataset").value !== dataset.id) {
         dataset = view.lab.datasets[0];
         statistic = "mean";
         find(".lab-dataset").value = dataset.id;
         find(".lab-statistic").value = statistic;
+        find(".lab-own").hidden = true;
         resetData();
+      } else {
+        emptyResample();
       }
       if (level === LEVEL.limits) {
         find(".lab-bag").hidden = true;
         drawTrials();
       } else {
-        find(".lab-bag").hidden = dataset.values.length > 12;
+        find(".lab-bag").hidden = !isSmall();
         drawChart();
         if (level >= LEVEL.interval && replicates.length < READY) addMany(READY - replicates.length);
       }
+      progress();
       if (moved && !still.matches) {
-        find(".lab-lesson").animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
-          { duration: 300, easing: "ease-out" });
+        for (const node of [find(".lab-lesson"), find(".lab-practice")]) {
+          node.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+            { duration: 300, easing: "ease-out" });
+        }
       }
       if (moved && services.linkable) history.replaceState(null, "", `#${encodeURIComponent(lesson.scene_id)}`);
     }
 
     function changeData() {
-      dataset = datasets.get(find(".lab-dataset").value);
+      const wanted = find(".lab-dataset").value;
+      find(".lab-own").hidden = wanted !== "own";
+      if (!datasets.has(wanted)) {
+        find("#lab-own-values").focus();
+        return;
+      }
+      dataset = datasets.get(wanted);
       statistic = find(".lab-statistic").value;
       resetData();
       addMany(READY);
+    }
+
+    function useOwnNumbers(event) {
+      event.preventDefault();
+      const { values: own, error } = math.parseNumbers(find("#lab-own-values").value);
+      find("#lab-own-error").textContent = error || "";
+      find("#lab-own-values").setAttribute("aria-invalid", String(Boolean(error)));
+      if (error) return;
+      datasets.set("own", { id: "own", label: `Your ${own.length} numbers`, unit: "", note: "", values: own });
+      changeData();
     }
 
     const milestones = find(".lab-history ol");
@@ -3837,19 +4482,41 @@ globalThis.ckJourneyLand = [
     find(".lab-clear").addEventListener("click", () => {
       announce("");
       resetData();
+      progress();
+    });
+    find(".lab-own").addEventListener("submit", useOwnNumbers);
+    for (const node of surface.querySelectorAll("[data-open]")) node.addEventListener("click", () => openResample(node.dataset.open));
+    for (const node of surface.querySelectorAll("[data-case]")) node.addEventListener("click", () => openCase(node.dataset.case));
+    // Pointing at a chart is a shortcut. The buttons above reach the same information.
+    const across = (event, target) => {
+      const box = target.getBoundingClientRect();
+      return (event.clientX - box.left) / box.width * target.viewBox.baseVal.width;
+    };
+    chart.addEventListener("click", (event) => {
+      if (!isSmall() || !replicates.length || filling || drawing) return;
+      const at = domain[0] + (across(event, chart) - 12) / (chart.viewBox.baseVal.width - 24) * (domain[1] - domain[0]);
+      const far = (index) => Math.abs(replicates[index].value - at);
+      openResample("chosen", replicates.reduce((best, _, index) => (far(index) < far(best) ? index : best), 0));
+    });
+    trialChart.addEventListener("click", (event) => {
+      if (trialFrame) return;
+      const index = Math.floor((across(event, trialChart) - 10) / ((trialChart.viewBox.baseVal.width - 20) / TRIALS));
+      if (trials[index]) openCase(undefined, index);
     });
     find(".lab-dataset").addEventListener("change", changeData);
     find(".lab-statistic").addEventListener("change", changeData);
     const confidenceInput = find(".lab-confidence");
-    const showConfidence = () => {
-      confidence = Number(confidenceInput.value) / 100;
-      find(".lab-confidence-value").textContent = `${confidenceInput.value}%`;
-    };
+    function setConfidence(share) {
+      confidenceInput.value = share;
+      confidence = share / 100;
+      find(".lab-confidence-value").textContent = `${share}%`;
+      if (bins) drawChart();
+    }
     confidenceInput.addEventListener("input", () => {
-      showConfidence();
-      drawChart();
+      setConfidence(Number(confidenceInput.value));
+      progress();
     });
-    showConfidence();
+    setConfidence(95);
     find(".lab-run").addEventListener("click", runTrials);
     for (const selector of [".lab-population", ".lab-size", ".lab-method"]) find(selector).addEventListener("change", resetTrials);
     find(".lab-next").addEventListener("click", () => {
@@ -3864,12 +4531,13 @@ globalThis.ckJourneyLand = [
     const resize = new ResizeObserver(() => {
       if (surface.clientWidth === width) return;
       width = surface.clientWidth;
-      if (level === LEVEL.limits) drawTrials();
-      else drawChart();
+      redraw();
+      drawCase();
     });
 
     root.replaceChildren(surface);
     root.hidden = false;
+    activityOf(level);
     resetData();
     const focused = levels.findIndex((lesson) => lesson.scene.event_id === view.initial_state?.event_id);
     openLevel(services.linkable && linked() >= 0 ? linked() : Math.max(0, focused), false);
@@ -4146,7 +4814,7 @@ globalThis.ckJourneyLand = [
     return node;
   }
 
-  function buildSceneReading(scene, includeQuestion = true) {
+  function buildSceneReading(scene, includeQuestion = true, includeCheck = true) {
     const node = el("div", "", "scene-reading");
     if (includeQuestion) {
       const title = el("p", scene.title, "scene-kicker");
@@ -4155,12 +4823,18 @@ globalThis.ckJourneyLand = [
       question.lang = narrativeLanguage;
       node.append(title, question);
     }
-    const answer = el("p", scene.answer.text, "scene-answer");
-    answer.lang = narrativeLanguage;
-    node.append(answer);
+    const answer = el("p", "", "scene-answer");
+    const meaning = globalThis.ckLearn.explain(answer, scene.answer.text, scene.terms || [], sceneEvidence);
+    for (const part of [answer, meaning]) part.lang = narrativeLanguage;
+    node.append(answer, meaning);
     const evidence = sceneEvidence("Sources for this answer", scene.answer);
     if (evidence) node.append(evidence);
+    if (includeCheck && scene.check) node.append(buildSceneCheck(scene.check));
     return node;
+  }
+
+  function buildSceneCheck(check, onAnswer) {
+    return globalThis.ckLearn.check(check, { evidence: sceneEvidence, language: narrativeLanguage, onAnswer });
   }
 
   function buildSceneReadout(readout) {
@@ -4557,6 +5231,7 @@ globalThis.ckJourneyLand = [
     unmountLab = globalThis.ckLab?.mount(byId("lab-experience"), view, {
       inspect: inspectEvidence,
       reading: buildSceneReading,
+      check: buildSceneCheck,
       linkable,
       labelsLanguage,
       narrativeLanguage,

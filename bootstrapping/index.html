@@ -334,7 +334,8 @@ button.learn-term:hover, button.learn-term[aria-expanded="true"] { background: n
 .learn-meaning { margin: .6rem 0 1rem; padding-inline-start: .9rem; border-inline-start: 3px solid var(--accent); font-size: .95rem; }
 .learn-meaning p { margin: 0; }
 
-main .learn-check, main .learn-guess { margin: 1.3rem 0 0; padding: 0; border: 0; }
+/* Repeated classes outrank the section rules of each layout. */
+main .learn-check.learn-check, main .learn-guess.learn-guess { margin: 1.3rem 0 0; padding: 0; border: 0; }
 .learn-check h3, .learn-guess h3 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
 .learn-choices { display: grid; gap: .4rem; margin-top: .55rem; }
 button.learn-choice { background: transparent; color: inherit; border: 1.5px solid var(--line); border-radius: .5rem; text-align: start; padding: .55rem .85rem; line-height: 1.35; }
@@ -346,8 +347,13 @@ button.learn-choice[aria-disabled="true"] { cursor: default; }
 .learn-feedback { margin-top: .6rem; }
 .learn-feedback p { margin: 0 0 .3rem; }
 
+/* An open guess covers the answer and any readout that would give it away. */
+:has(> .scene-reading[data-waiting]) .scene-readout { display: none; }
+.scene-told:focus { outline: none; }
+.learn-guess + .scene-told { margin-top: 1rem; }
+
 .learn-guess-row { display: flex; align-items: center; gap: 1rem; margin-top: .4rem; }
-.learn-guess-row input { flex: 1; min-width: 0; }
+.learn-guess-row input { flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
 .learn-guess-row output { flex: 0 0 7.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .learn-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 .learn-result p { margin: .4rem 0 0; }
@@ -365,9 +371,12 @@ button.learn-choice[aria-disabled="true"] { cursor: default; }
 button.learn-show { min-height: 1.8rem; padding: .1rem .2rem; border: 0; background: none; color: var(--accent); font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
 button.learn-show:hover { background: none; color: inherit; }
 
+main .learn-summary.learn-summary { margin: 1.5rem 0 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.learn-summary h3 { margin: 0; }
 .learn-recap { list-style: none; margin: .6rem 0 0; padding: 0; }
 .learn-recap li { padding: .5rem 0; border-top: 1px solid var(--line); }
 .learn-recap p { margin: 0; }
+.learn-recap button.learn-show { padding-inline: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .learn-mark-result { animation: learn-land .5s ease-out; }
   @keyframes learn-land { from { transform: translate(-50%, -50%) scale(0); } }
@@ -591,6 +600,7 @@ main .mission .mission-controls { grid-area: controls; display: grid; grid-templ
 .mission input[type="range"]::-moz-range-track { height: .3rem; border-radius: 10px; background: #455166; }
 .mission input[type="range"]::-moz-range-progress { height: .3rem; border-radius: 10px; background: var(--accent); }
 .mission input[type="range"]::-moz-range-thumb { height: .92rem; width: .92rem; background: var(--accent); border: 2px solid #111621; border-radius: .2rem; }
+.mission .learn-guess input[type="range"] { --mission-progress: var(--learn-fill); }
 .mission-scrub input[type="range"]::-webkit-slider-runnable-track { height: .18rem; background: linear-gradient(90deg, #a4adbb var(--mission-progress), #455166 var(--mission-progress)); }
 .mission-scrub input[type="range"]::-webkit-slider-thumb { width: .8rem; height: .8rem; margin-top: -.31rem; background: #c0c6ce; }
 .mission-scrub input[type="range"]::-moz-range-track { height: .18rem; }
@@ -649,13 +659,15 @@ main .mission .mission-archive {
 
 /* Detailed reading outgrows the chart column, so the archive takes its own full-width row. */
 @media (min-width: 961px) {
+  /* The archive record sits under the chart, so a long reading leaves no empty column. */
+  .mission-workspace { grid-template-areas: "scene brief" "controls brief" "instruments brief" "archive brief"; grid-template-rows: auto auto auto 1fr; }
   .mission-technical .mission-workspace { grid-template-areas: "scene brief" "controls brief" "instruments brief" "archive archive"; grid-template-rows: auto auto 1fr auto; }
-  .mission-technical .mission-aside { display: contents; }
-  main .mission-technical .mission-brief { grid-area: brief; }
-  main .mission-technical .mission-archive { grid-area: archive; margin-top: 1.4rem; }
+  .mission-aside { display: contents; }
+  main .mission .mission-brief { grid-area: brief; }
+  main .mission .mission-archive { grid-area: archive; align-self: start; margin-top: 1.4rem; }
   .mission-technical .mission-archive-grid { gap: 1.6rem; }
   .mission-technical .mission-archive-grid:has(.mission-radio:not([hidden])) { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: start; }
-  .mission-technical .mission-archive .scene-media { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; }
+  .mission-archive .scene-media { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; }
   .mission-technical .mission-archive figure img { max-height: 24rem; }
 }
 
@@ -1353,6 +1365,7 @@ main .lab .lab-history { margin-top: clamp(2rem, 5vw, 3.6rem); }
             <dl class="mission-telemetry" aria-label="Recorded measurements" hidden></dl>
             <p class="mission-measurement-gap mission-empty" hidden>No recorded measurement is linked to this checkpoint.</p>
           </div>
+          <div class="mission-recap"></div>
           <div class="mission-brief-links">
             <button class="mission-citation" type="button">Checkpoint sources <span aria-hidden="true">↗</span></button>
             <a href="#mission-record">Mission record <span aria-hidden="true">↓</span></a>
@@ -1755,7 +1768,18 @@ SOFTWARE.
     return parts.filter((part) => part !== "");
   }
 
-  if (typeof module !== "undefined" && module.exports) module.exports = { met, splitTerms };
+  // Say how a guess compared with the result and how the question went. A row can have either or both.
+  function outcome({ spec, guess: made, asked = true, tries, right }, format, found) {
+    const parts = [];
+    if (spec) {
+      parts.push(made?.result === undefined ? "No result yet."
+        : `${made.value === undefined ? "No guess" : `You guessed ${format(made.value)}`}, and ${found} ${format(made.result)} ${spec.unit}.`);
+    }
+    if (asked) parts.push(!right ? "Question still open." : tries === 1 ? "Question right first time." : `Question right on try ${tries}.`);
+    return parts.join(" ");
+  }
+
+  if (typeof module !== "undefined" && module.exports) module.exports = { met, splitTerms, outcome };
   if (typeof document === "undefined") return;
 
   let serial = 0;
@@ -1834,8 +1858,9 @@ SOFTWARE.
     return node;
   }
 
-  // The reader commits to a number first. `reveal` then sets it beside the measured result.
-  function guess(spec, { format, onChange, onSettle, onShow }) {
+  // The reader commits to a number first. `reveal` then sets it beside the result.
+  // A recorded value is shown at once. Without one, `onShow` has to produce the result.
+  function guess(spec, { format, found = "The bench measured", evidence, onChange, onSettle, onShow }) {
     const node = el("section", "", "learn-guess");
     const heading = el("h3", spec.prompt);
     heading.id = unique("guess");
@@ -1846,6 +1871,7 @@ SOFTWARE.
     const output = el("output");
     const show = () => {
       output.textContent = amount(input.value);
+      input.style.setProperty("--learn-fill", `${100 * (input.value - spec.low) / (spec.high - spec.low)}%`);
       input.setAttribute("aria-valuetext", output.textContent);
     };
     const row = el("div", "", "learn-guess-row");
@@ -1863,6 +1889,11 @@ SOFTWARE.
       node.dataset.stage = stage;
       input.disabled = true;
       if (stage === "locked") self.value = Number(input.value);
+      if (spec.value !== undefined) {
+        reveal(spec.value);
+        onSettle(self);
+        return;
+      }
       const run = button("Show the result", "learn-show");
       run.addEventListener("click", () => onShow());
       actions.replaceChildren(run);
@@ -1889,8 +1920,9 @@ SOFTWARE.
       const answer = el("span", "", "learn-mark learn-mark-result");
       answer.style.left = place(value);
       scale.append(answer);
-      line.append(el("strong", `The bench measured ${amount(value)}.`), ` ${spec.explanation}`);
-      result.replaceChildren(scale, line);
+      line.append(el("strong", `${found} ${amount(value)}.`), ` ${spec.explanation}`);
+      const source = evidence?.("Source for this number", spec);
+      result.replaceChildren(scale, line, ...(source ? [source] : []));
     }
 
     input.addEventListener("input", () => {
@@ -1931,15 +1963,13 @@ SOFTWARE.
   }
 
   // Compare guesses with results and offer the questions that needed another try.
-  function recap(rows, { format, onAgain }) {
+  function recap(rows, { format, found = "the bench measured", onAgain }) {
     const node = el("ul", "", "learn-recap");
-    node.append(...rows.map(({ title, spec, guess: made, tries, right }, index) => {
+    node.append(...rows.map((row, index) => {
+      const { title, asked = true, tries, right } = row;
       const item = el("li");
-      const text = made?.result === undefined ? "No result yet."
-        : `${made.value === undefined ? "No guess" : `You guessed ${format(made.value)}`}, measured ${format(made.result)} ${spec.unit}.`;
-      const answer = !right ? "Question still open." : tries === 1 ? "Question right first time." : `Question right on try ${tries}.`;
-      item.append(el("strong", title), el("p", `${text} ${answer}`));
-      if (!right || tries > 1) {
+      item.append(el("strong", title), el("p", outcome(row, format, found)));
+      if (asked && (!right || tries > 1)) {
         const again = button(right ? "Ask me again" : "Go to the question", "learn-show");
         again.setAttribute("aria-label", `${again.textContent}: ${title}`);
         again.addEventListener("click", () => onAgain(index));
@@ -2300,6 +2330,7 @@ SOFTWARE.
     const scene = query(".mission-scene");
     const sceneCredit = query(".mission-texture-credit");
     const portable = query(".mission-portable");
+    const recap = query(".mission-recap");
     const craftLabel = query(".mission-craft-label");
     const vehicleKey = query(".mission-vehicle-key");
     const scenes = new Map((view.scenes || []).map((scene) => [scene.event_id, scene]));
@@ -2348,7 +2379,8 @@ SOFTWARE.
     const initial = selected;
     const linked = services.linkable ? linkedCheckpoint(events, location.hash) : -1;
     if (linked >= 0) selected = linked;
-    let playing = !reducedMotion.matches && linked < 0;
+    const waiting = () => services.waiting(scenes.get(events[selected].id));
+    let playing = !reducedMotion.matches && linked < 0 && !waiting();
     let scrubbing = false;
     let traceLength = 0;
     let progress = 0;
@@ -2675,6 +2707,16 @@ SOFTWARE.
       description.textContent = adapted?.text || authored?.text || event.description || "";
       description.lang = adapted ? view.language : lang;
       renderDepth(event);
+      renderRecap();
+    }
+
+    function renderRecap() {
+      const summary = selected === events.length - 1 && services.recap((id) => {
+        const index = events.findIndex((event) => event.id === id);
+        seek(index);
+        renderReading(events[index]);
+      });
+      recap.replaceChildren(...(summary ? [summary] : []));
     }
 
     function announceCheckpoint(event, timestamp) {
@@ -2751,7 +2793,7 @@ SOFTWARE.
       lastFrame = undefined;
       const complete = selected === events.length - 1;
       const advancing = playing && !complete && !scrubbing && !document.hidden && !services.sourceDialog.open;
-      const status = complete ? "Mission complete" : scrubbing ? "Seeking" : advancing ? "Playing" : "Paused";
+      const status = complete ? "Mission complete" : scrubbing ? "Seeking" : advancing ? "Playing" : waiting() ? "Your turn to guess" : "Paused";
       scene.dataset.playing = String(advancing);
       clearTimeout(arrivalTimer);
       scene.dataset.live = String(advancing);
@@ -2798,7 +2840,15 @@ SOFTWARE.
     function tick(now) {
       if (lastFrame !== undefined) {
         const elapsed = Math.min(now - lastFrame, 100);
+        const from = selected;
         setPosition(selected + progress + elapsed * Number(replaySpeed.value) / checkpointDuration, true);
+        // Arriving at an open guess hands over to the reader. Play moves on without an answer.
+        if (selected !== from && waiting()) {
+          setPosition(selected, true);
+          pause();
+          showArrival();
+          return;
+        }
       }
       lastFrame = now;
       if (selected === events.length - 1) {
@@ -2858,6 +2908,10 @@ SOFTWARE.
     insight.querySelector("button").addEventListener("click", (event) => {
       const note = events[selected].mission_reading?.insight;
       if (note) inspect(note, event.currentTarget);
+    });
+    layout.addEventListener("ck-practice", () => {
+      pause();
+      renderRecap();
     });
     citation.addEventListener("click", () => {
       const event = events[selected];
@@ -3317,6 +3371,7 @@ globalThis.ckJourneyLand = [
     let depth = 0;
     let playing = false;
     let timer;
+    let recap;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     surface.style.setProperty("--interval", `${PLAYBACK_INTERVAL}ms`);
 
@@ -3334,6 +3389,11 @@ globalThis.ckJourneyLand = [
       wrapper.dataset.depth = minimum;
       wrapper.append(el("h3", heading), ...content);
       account.append(wrapper);
+    }
+
+    function renderRecap() {
+      const summary = index === last && services.recap((id) => select(events.findIndex((event) => event.id === id)));
+      recap.replaceChildren(...(summary ? [summary] : []));
     }
 
     function read(event, sites) {
@@ -3360,6 +3420,9 @@ globalThis.ckJourneyLand = [
         text.lang = event.description ? services.labelsLanguage : services.narrativeLanguage;
         account.append(text);
       }
+      recap = el("div", "", "journey-recap");
+      account.append(recap);
+      renderRecap();
       const source = services.sourceButton("Checkpoint sources", event);
       if (source && !scene) account.append(source);
 
@@ -3470,13 +3533,17 @@ globalThis.ckJourneyLand = [
         return;
       }
       show(index + 1);
-      if (index === last) pause();
+      if (index === last || services.waiting(scenes.get(events[index].id))) pause();
       else timer = setTimeout(advance, PLAYBACK_INTERVAL);
     }
 
     const onVisibilityChange = () => { if (document.hidden) pause(); };
     document.addEventListener("visibilitychange", onVisibilityChange);
     account.addEventListener("focusin", pause);
+    account.addEventListener("ck-practice", () => {
+      pause();
+      renderRecap();
+    });
     progress.max = String(events.length);
     progress.addEventListener("input", () => select(Number(progress.value) - 1));
     previous.addEventListener("click", () => select(index - 1));
@@ -4645,6 +4712,7 @@ globalThis.ckJourneyLand = [
   let view;
   let state;
   let formatDate;
+  let formatNumber;
   let sourceById;
   let components;
   let opener;
@@ -4655,6 +4723,7 @@ globalThis.ckJourneyLand = [
   let unmountMission;
   let unmountJourney;
   let unmountLab;
+  let practices;
   const dialog = byId("source-dialog");
   const dateFilter = byId("date-filter");
   const from = dateFilter.elements.namedItem("from");
@@ -4814,7 +4883,76 @@ globalThis.ckJourneyLand = [
     return node;
   }
 
-  function buildSceneReading(scene, includeQuestion = true, includeCheck = true) {
+  // Each scene keeps its guess and question, so a reader who comes back finds them as they were.
+  function practiceOf(scene) {
+    if (!scene.guess && !scene.check) return undefined;
+    if (practices.has(scene.id)) return practices.get(scene.id);
+    const practice = { tries: 0, right: false };
+    practices.set(scene.id, practice);
+    if (scene.guess) {
+      practice.guess = globalThis.ckLearn.guess(scene.guess, {
+        format: formatNumber,
+        found: "The record says",
+        evidence: sceneEvidence,
+        onSettle: ({ node }) => {
+          tellAnswer(practice);
+          practice.told.focus({ preventScroll: true });
+          announcePractice(node);
+        },
+      });
+      practice.guess.node.lang = narrativeLanguage;
+    }
+    if (scene.check) askQuestion(scene, practice);
+    return practice;
+  }
+
+  function askQuestion(scene, practice) {
+    Object.assign(practice, { tries: 0, right: false });
+    practice.check = buildSceneCheck(scene.check, ({ right, tries }) => {
+      Object.assign(practice, { right, tries });
+      announcePractice(practice.check);
+    });
+  }
+
+  // Layouts listen for this to pause playback and refresh the recap.
+  function announcePractice(node) {
+    node.dispatchEvent(new CustomEvent("ck-practice", { bubbles: true }));
+  }
+
+  // An open guess covers the answer, and the stylesheet covers the readout beside it.
+  function tellAnswer(practice) {
+    const waiting = practice.guess?.stage === "open";
+    practice.told.hidden = waiting;
+    practice.told.parentElement.toggleAttribute("data-waiting", waiting);
+  }
+
+  const sceneWaiting = (scene) => Boolean(scene) && practiceOf(scene)?.guess?.stage === "open";
+
+  function buildRecap(onOpen) {
+    const scenes = (view.scenes || []).filter((scene) => scene.guess || scene.check);
+    if (!scenes.length) return null;
+    const node = el("section", "", "learn-summary");
+    const rows = scenes.map((scene) => {
+      const { guess, tries, right } = practiceOf(scene);
+      return { title: scene.title, spec: scene.guess, guess, asked: Boolean(scene.check), tries, right };
+    });
+    node.append(el("h3", "What you worked out"), globalThis.ckLearn.recap(rows, {
+      format: formatNumber,
+      found: "the record says",
+      onAgain: (index) => {
+        const scene = scenes[index];
+        const practice = practiceOf(scene);
+        if (practice.right) askQuestion(scene, practice);
+        onOpen(scene.event_id);
+        const target = sceneWaiting(scene) ? practice.guess.node : practice.check;
+        target.scrollIntoView({ block: "center" });
+        target.querySelector("input, button").focus({ preventScroll: true });
+      },
+    }));
+    return node;
+  }
+
+  function buildSceneReading(scene, includeQuestion = true, includePractice = true) {
     const node = el("div", "", "scene-reading");
     if (includeQuestion) {
       const title = el("p", scene.title, "scene-kicker");
@@ -4826,10 +4964,19 @@ globalThis.ckJourneyLand = [
     const answer = el("p", "", "scene-answer");
     const meaning = globalThis.ckLearn.explain(answer, scene.answer.text, scene.terms || [], sceneEvidence);
     for (const part of [answer, meaning]) part.lang = narrativeLanguage;
-    node.append(answer, meaning);
+    const told = el("div", "", "scene-told");
+    told.tabIndex = -1;
+    told.append(answer, meaning);
     const evidence = sceneEvidence("Sources for this answer", scene.answer);
-    if (evidence) node.append(evidence);
-    if (includeCheck && scene.check) node.append(buildSceneCheck(scene.check));
+    if (evidence) told.append(evidence);
+    const practice = includePractice ? practiceOf(scene) : undefined;
+    if (practice?.guess) node.append(practice.guess.node);
+    node.append(told);
+    if (practice?.check) told.append(practice.check);
+    if (practice) {
+      practice.told = told;
+      tellAnswer(practice);
+    }
     return node;
   }
 
@@ -5210,6 +5357,9 @@ globalThis.ckJourneyLand = [
     labelsLanguage = languageTag(view.labels_language);
     narrativeLanguage = languageTag(view.language);
     formatDate = new Intl.DateTimeFormat(labelsLanguage, { dateStyle: "long", timeZone: "UTC" });
+    const numbers = new Intl.NumberFormat(labelsLanguage, { maximumFractionDigits: 2 });
+    formatNumber = (value) => numbers.format(value);
+    practices = new Map();
     document.title = view.title;
     renderOrientation(view.orientation_places || []);
     unmountMission = globalThis.ckMission?.mount(byId("mission-experience"), view, {
@@ -5219,6 +5369,8 @@ globalThis.ckJourneyLand = [
       linkable,
       dateLabel: (date) => date ? dateLabel(date, null) : null,
       reading: buildSceneReading,
+      waiting: sceneWaiting,
+      recap: buildRecap,
       readout: buildSceneReadout,
       media: buildSceneMedia,
     });
@@ -5246,6 +5398,8 @@ globalThis.ckJourneyLand = [
       sourceDialog: dialog,
       dateLabel: (date) => dateLabel(date, null),
       reading: buildSceneReading,
+      waiting: sceneWaiting,
+      recap: buildRecap,
       readout: buildSceneReadout,
       media: buildSceneMedia,
       sourceButton: sceneEvidence,
